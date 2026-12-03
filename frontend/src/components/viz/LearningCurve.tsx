@@ -65,7 +65,7 @@ export default function LearningCurve({
       type: 'scatter',
       mode: 'lines+markers',
       name: 'Train',
-      line: { color: '#06b6d4', width: 2.5 },
+      line: { color: '#4e96e3', width: 2.5 },
       marker: { size: 7, color: '#22d3ee' },
       hovertemplate: 'Taille: %{x}<br>Score: %{y:.3f}<extra>Train</extra>',
     } as Data);

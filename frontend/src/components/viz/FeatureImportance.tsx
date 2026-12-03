@@ -35,7 +35,7 @@ export default function FeatureImportance({
       if (showSign) {
         return f.importance >= 0 ? '#22d3ee' : '#f87171';
       }
-      return '#06b6d4';
+      return '#4e96e3';
     });
 
     const tr: Data = {

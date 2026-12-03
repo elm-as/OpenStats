@@ -89,7 +89,7 @@ export default function PCABiplot({
         name: 'Individus',
         marker: {
           size: 6,
-          color: '#06b6d4',
+          color: '#4e96e3',
           opacity: 0.5,
           line: { color: 'rgba(255,255,255,0.15)', width: 0.5 },
         },

@@ -51,7 +51,7 @@ export function PlotlySettingsPanel({
     >
       {/* Palette */}
       <div className="flex flex-col gap-1">
-        <label className="text-[10px] ui-t-muted uppercase font-semibold">
+        <label className="text-[10px] ui-t-muted font-semibold">
           Palette de couleurs
         </label>
         <select
@@ -69,7 +69,7 @@ export function PlotlySettingsPanel({
 
       {/* Grille */}
       <div className="flex flex-col gap-1 justify-center">
-        <label className="text-[10px] ui-t-muted uppercase font-semibold">
+        <label className="text-[10px] ui-t-muted font-semibold">
           Grille d'arrière-plan
         </label>
         <label className="flex items-center gap-2 cursor-pointer mt-1 text-xs" style={{ color: 'var(--ui-text-secondary)' }}>
@@ -85,7 +85,7 @@ export function PlotlySettingsPanel({
 
       {/* Légende */}
       <div className="flex flex-col gap-1">
-        <label className="text-[10px] ui-t-muted uppercase font-semibold">
+        <label className="text-[10px] ui-t-muted font-semibold">
           Légende
         </label>
         <select
@@ -101,7 +101,7 @@ export function PlotlySettingsPanel({
 
       {/* Data Labels */}
       <div className="flex flex-col gap-1 justify-center">
-        <label className="text-[10px] ui-t-muted uppercase font-semibold">
+        <label className="text-[10px] ui-t-muted font-semibold">
           Valeurs des points
         </label>
         <label className="flex items-center gap-2 cursor-pointer mt-1 text-xs" style={{ color: 'var(--ui-text-secondary)' }}>
@@ -119,7 +119,7 @@ export function PlotlySettingsPanel({
       {detectedChartType !== 'pie' && detectedChartType !== 'heatmap' && (
         <>
           <div className="flex flex-col gap-1">
-            <label className="text-[10px] ui-t-muted uppercase font-semibold">
+            <label className="text-[10px] ui-t-muted font-semibold">
               Taille des marqueurs ({pointSize}px)
             </label>
             <input
@@ -133,7 +133,7 @@ export function PlotlySettingsPanel({
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className="text-[10px] ui-t-muted uppercase font-semibold">
+            <label className="text-[10px] ui-t-muted font-semibold">
               Épaisseur de trait ({lineWidth}px)
             </label>
             <input
@@ -147,7 +147,7 @@ export function PlotlySettingsPanel({
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className="text-[10px] ui-t-muted uppercase font-semibold">
+            <label className="text-[10px] ui-t-muted font-semibold">
               Opacité ({Math.round(opacity * 100)}%)
             </label>
             <input
@@ -162,7 +162,7 @@ export function PlotlySettingsPanel({
 
           {isScatterNumeric && (
             <div className="flex flex-col gap-1 justify-center">
-              <label className="text-[10px] ui-t-muted uppercase font-semibold">
+              <label className="text-[10px] ui-t-muted font-semibold">
                 Statistiques
               </label>
               <label className="flex items-center gap-2 cursor-pointer mt-1 text-xs" style={{ color: 'var(--ui-text-secondary)' }}>

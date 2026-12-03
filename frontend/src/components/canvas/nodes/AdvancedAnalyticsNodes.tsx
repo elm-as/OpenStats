@@ -43,7 +43,7 @@ export function CausalNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
   const method = (data.method as string) || 'psm';
 
   return (
-    <NodeShell id={id} data={data} color="#06b6d4" icon={GitCompare} title="Inférence Causale" hasInput>
+    <NodeShell id={id} data={data} color="#4e96e3" icon={GitCompare} title="Inférence Causale" hasInput>
       <div className="text-surface-400 text-[11px] leading-relaxed mb-2">
         Appariement sur score de propension (PSM), Diff-in-Diff ou 2SLS.
       </div>

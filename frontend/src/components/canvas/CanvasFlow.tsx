@@ -153,7 +153,14 @@ function DnDFlow() {
             background: 'var(--ui-bg-panel)',
           }}
         >
-          <TemplateSelector onSelect={graph.loadTemplate} />
+          <TemplateSelector
+            onSelect={(templateNodes, templateEdges) => {
+              graph.loadTemplate(templateNodes, templateEdges);
+              requestAnimationFrame(() => {
+                graph.reactFlowInstance?.fitView({ maxZoom: 1, padding: 0.16, duration: 150 });
+              });
+            }}
+          />
           <CanvasActionToolbar
             nodesCount={graph.nodes.length}
             isRunning={pipeline.isRunning}
@@ -211,17 +218,20 @@ function DnDFlow() {
             nodeTypes={nodeTypes as any}
             edgeTypes={edgeTypes as any}
             fitView
+            fitViewOptions={{ maxZoom: 1, padding: 0.16 }}
+            minZoom={0.35}
+            maxZoom={1.5}
             snapToGrid={true}
             snapGrid={[15, 15]}
             style={{ background: 'var(--ui-bg-app)' }}
             defaultEdgeOptions={{
               type: 'animatedDataEdge',
-              style: { stroke: isLight ? '#0284c7' : '#38bdf8', strokeWidth: 2, opacity: 0.65 },
+              style: { stroke: isLight ? '#7c786e' : '#7b766e', strokeWidth: 1.5 },
             }}
           >
-            <Background color={isLight ? '#cbd5e1' : '#1e293b'} gap={24} size={1.2} />
+            <Background color={isLight ? '#d1ccc2' : '#33312d'} gap={24} size={1.1} />
             <Controls
-              className="!rounded-[var(--ui-radius)] !shadow-sm"
+              className="!rounded-[var(--ui-radius)]"
               style={{
                 background: 'var(--ui-bg-panel)',
                 border: '1px solid var(--ui-border-strong)',
@@ -229,13 +239,13 @@ function DnDFlow() {
             />
             {showMiniMap && (
               <MiniMap
-                nodeStrokeColor={isLight ? '#64748b' : '#94a3b8'}
-                nodeColor={isLight ? '#ffffff' : '#1e293b'}
-                maskColor={isLight ? 'rgba(241,245,249,0.72)' : 'rgba(15,23,42,0.6)'}
+                nodeStrokeColor={isLight ? '#6b675e' : '#969188'}
+                nodeColor={isLight ? '#eae7e0' : '#2a2825'}
+                maskColor={isLight ? 'rgba(243, 241, 236, 0.72)' : 'rgba(20, 19, 18, 0.68)'}
                 className="!rounded-[var(--ui-radius)] overflow-hidden"
                 style={{
-                  left: 56,
-                  bottom: 16,
+                  width: 176,
+                  height: 108,
                   background: 'var(--ui-bg-panel)',
                   border: '1px solid var(--ui-border-strong)',
                 }}

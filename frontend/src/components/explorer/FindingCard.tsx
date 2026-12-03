@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import {
-  ChevronRight, ShieldCheck, ShieldAlert, Info, TrendingUp, GitBranch,
-  Layers, Activity, AlertTriangle, Gauge, Waves, Sigma, Split, Copy, Check,
+  ChevronRight, TrendingUp, GitBranch, Layers, Activity, AlertTriangle,
+  Gauge, Waves, Sigma, Split, Copy, Check, Info,
 } from 'lucide-react';
 import { factLabel, type Finding } from './explorerTypes';
+import { StatusDot, type StatusTone } from '../ui';
 import { HelpTip } from '../ui/Tooltip';
+import FindingMiniChart from './FindingMiniChart';
 
 const KIND_ICONS: Record<string, typeof TrendingUp> = {
   association_lineaire: TrendingUp,
@@ -32,41 +34,52 @@ const KIND_ICONS: Record<string, typeof TrendingUp> = {
   colonnes_constantes: Info,
 };
 
-const EFFECT_TONE: Record<string, { tag: string; bar: string }> = {
-  fort: { tag: 'ui-tag-success', bar: 'var(--ui-success)' },
-  modéré: { tag: 'ui-tag-accent', bar: 'var(--ui-accent)' },
-  faible: { tag: 'ui-tag-warning', bar: 'var(--ui-warning)' },
-  négligeable: { tag: 'ui-tag-neutral', bar: 'var(--ui-text-faint)' },
+const EFFECT_STYLE: Record<string, { tone: StatusTone; color: string }> = {
+  fort: { tone: 'success', color: 'var(--ui-success)' },
+  modéré: { tone: 'accent', color: 'var(--ui-accent)' },
+  faible: { tone: 'warning', color: 'var(--ui-warning)' },
+  négligeable: { tone: 'neutral', color: 'var(--ui-text-faint)' },
 };
 
-function fdrTag(finding: Finding) {
+function getFdrMeta(finding: Finding): { tone: StatusTone; text: string; title: string } {
   if (finding.survives_fdr === null) {
     return {
-      cls: 'ui-tag-neutral', Icon: Info, text: 'descriptif',
-      title: 'Mesure descriptive : pas de test d’hypothèse, donc pas de correction applicable.',
+      tone: 'neutral',
+      text: 'Descriptif',
+      title: 'Mesure descriptive : pas de test d’hypothèse, donc pas de correction FDR.',
     };
   }
   if (finding.survives_fdr) {
     return {
-      cls: 'ui-tag-success', Icon: ShieldCheck, text: 'confirmé',
+      tone: 'success',
+      text: 'Confirmé',
       title: `Survit à la correction de Benjamini-Hochberg (q = ${finding.q_value})`,
     };
   }
   return {
-    cls: 'ui-tag-warning', Icon: ShieldAlert, text: 'non confirmé',
+    tone: 'warning',
+    text: 'Non confirmé',
     title: `Ne survit pas à la correction pour tests multiples (q = ${finding.q_value})`,
   };
 }
 
-const formatP = (p: number) => (p < 0.001 ? p.toExponential(1) : p.toFixed(3));
+function formatPValue(p: number): string {
+  if (p < 0.0001) return '< 0,0001';
+  if (p < 0.001) return p.toExponential(1);
+  return p.toFixed(3);
+}
 
+/**
+ * Ligne dépliable d'une découverte statistique (Explorateur FDR).
+ * Affiche rang, intensité en barre fine, p-value tabulaire et mini-graphe inline à l'ouverture.
+ */
 export default function FindingCard({ finding, rank }: { finding: Finding; rank: number }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const tone = EFFECT_TONE[finding.effect_label] ?? EFFECT_TONE['négligeable'];
+  const effect = EFFECT_STYLE[finding.effect_label] ?? EFFECT_STYLE['négligeable'];
   const Icon = KIND_ICONS[finding.kind] ?? Sigma;
-  const fdr = fdrTag(finding);
+  const fdr = getFdrMeta(finding);
 
   const copySummary = async (event: React.MouseEvent) => {
     event.stopPropagation();
@@ -74,7 +87,7 @@ export default function FindingCard({ finding, rank }: { finding: Finding; rank:
       finding.headline,
       finding.detail,
       `${finding.effect_metric} = ${finding.effect_size.toFixed(4)} · n = ${finding.n}`
-        + (finding.p_value !== null ? ` · p = ${formatP(finding.p_value)}` : '')
+        + (finding.p_value !== null ? ` · p = ${formatPValue(finding.p_value)}` : '')
         + (finding.q_value !== null ? ` · q = ${finding.q_value}` : ''),
     ];
     try {
@@ -88,24 +101,25 @@ export default function FindingCard({ finding, rank }: { finding: Finding; rank:
 
   return (
     <article
-      className="ui-panel overflow-hidden"
-      style={{ opacity: finding.survives_fdr === false ? 0.72 : 1 }}
+      className="ui-panel overflow-hidden transition-colors"
+      style={{ opacity: finding.survives_fdr === false ? 0.74 : 1 }}
     >
       <button
+        type="button"
         onClick={() => setOpen(o => !o)}
-        className="ui-focusable w-full flex items-center gap-2 text-left"
-        style={{ padding: '6px var(--ui-pad-x)', minHeight: 38 }}
+        className="ui-focusable w-full flex items-center gap-2.5 text-left transition-colors hover:bg-[var(--ui-bg-hover)]"
+        style={{ padding: '7px var(--ui-pad-x)', minHeight: 38 }}
         aria-expanded={open}
       >
         <ChevronRight
-          className="w-3 h-3 shrink-0"
+          className="w-3.5 h-3.5 shrink-0"
           style={{
             color: 'var(--ui-text-faint)',
             transform: open ? 'rotate(90deg)' : undefined,
-            transition: 'transform 0.12s',
+            transition: 'transform var(--ui-dur-fast) var(--ui-ease)',
           }}
         />
-        <span className="ui-num shrink-0 ui-t-faint" style={{ fontSize: 'var(--ui-fs-xs)', width: 18 }}>
+        <span className="ui-mono ui-num shrink-0 ui-t-faint" style={{ width: 18 }}>
           {rank}
         </span>
         <Icon className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--ui-accent)' }} />
@@ -118,43 +132,41 @@ export default function FindingCard({ finding, rank }: { finding: Finding; rank:
           {finding.headline}
         </span>
 
-        <span className="ui-num shrink-0 ui-t-muted hidden md:inline" style={{ fontSize: 'var(--ui-fs-xs)' }}>
-          n={finding.n}
-          {finding.p_value !== null && <> · p={formatP(finding.p_value)}</>}
+        <span className="ui-mono ui-num shrink-0 ui-t-muted hidden md:inline">
+          n={finding.n.toLocaleString('fr-FR')}
+          {finding.p_value !== null && <> · p={formatPValue(finding.p_value)}</>}
         </span>
 
-        <span className={`ui-tag ${tone.tag} shrink-0`}>{finding.effect_label}</span>
-        <span className={`ui-tag ${fdr.cls} shrink-0`} title={fdr.title}>
-          <fdr.Icon className="w-2.5 h-2.5" />
-          <span className="hidden lg:inline">{fdr.text}</span>
-        </span>
+        <StatusDot tone={effect.tone} label={finding.effect_label} className="shrink-0" />
+        <StatusDot tone={fdr.tone} label={fdr.text} title={fdr.title} className="shrink-0 hidden lg:inline-flex" />
       </button>
 
-      {/* Barre d'intensité : poids relatif lisible sans lire les chiffres. */}
-      <div style={{ height: 2, background: 'var(--ui-bg-raised)' }}>
+      <div style={{ height: 3, background: 'var(--ui-bg-raised)' }}>
         <div
           style={{
             height: '100%',
-            width: `${Math.round(finding.magnitude * 100)}%`,
-            background: tone.bar,
-            transition: 'width 0.4s ease',
+            width: `${Math.max(4, Math.round(finding.magnitude * 100))}%`,
+            background: effect.color,
+            transition: 'width var(--ui-dur-base) var(--ui-ease)',
           }}
         />
       </div>
 
       {open && (
-        <div style={{ padding: 'var(--ui-gap-2) var(--ui-pad-x) var(--ui-gap-3) 30px' }}>
-          <p className="ui-t-secondary" style={{ fontSize: 'var(--ui-fs-sm)', lineHeight: 1.65 }}>
+        <div style={{ padding: 'var(--ui-gap-2) var(--ui-pad-x) var(--ui-gap-3) 34px' }}>
+          <p className="ui-t-secondary" style={{ fontSize: 'var(--ui-fs-sm)', lineHeight: 1.6 }}>
             {finding.detail}
           </p>
 
+          <FindingMiniChart finding={finding} toneColor={effect.color} />
+
           <dl
-            className="grid mt-2.5"
-            style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(128px, 1fr))', gap: 'var(--ui-gap-2)' }}
+            className="grid mt-3"
+            style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(124px, 1fr))', gap: 'var(--ui-gap-2)' }}
           >
             <Metric label={finding.effect_metric} value={finding.effect_size.toFixed(4)} />
-            <Metric label="observations" value={finding.n.toLocaleString('fr-FR')} />
-            {finding.p_value !== null && <Metric label="p-value" value={formatP(finding.p_value)} />}
+            <Metric label="Observations" value={finding.n.toLocaleString('fr-FR')} />
+            {finding.p_value !== null && <Metric label="p-value" value={formatPValue(finding.p_value)} />}
             {finding.q_value !== null && (
               <Metric
                 label="q-value (FDR)"
@@ -164,22 +176,25 @@ export default function FindingCard({ finding, rank }: { finding: Finding; rank:
             )}
           </dl>
 
-          <div className="flex items-center flex-wrap gap-1.5 mt-2.5">
-            {finding.variables.map(v => (
-              <span key={v} className="ui-tag ui-tag-neutral ui-mono">{v}</span>
-            ))}
+          <div className="flex items-center justify-between gap-3 flex-wrap mt-3 pt-2" style={{ borderTop: '1px solid var(--ui-border)' }}>
+            <div className="flex items-center flex-wrap gap-2">
+              {finding.variables.map(variable => (
+                <span key={variable} className="ui-mono" style={{ color: 'var(--ui-text-secondary)' }}>
+                  {variable}
+                </span>
+              ))}
+              {finding.establishes.length > 0 && (
+                <span style={{ fontSize: 'var(--ui-fs-xs)', color: 'var(--ui-text-faint)' }}>
+                  · Ouvre : {finding.establishes.map(factLabel).join(', ')}
+                </span>
+              )}
+            </div>
+
+            <button type="button" onClick={copySummary} className="ui-btn ui-btn-ghost ui-focusable">
+              {copied ? <Check className="w-3.5 h-3.5" style={{ color: 'var(--ui-success)' }} /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copied ? 'Copié' : 'Copier le résultat'}</span>
+            </button>
           </div>
-
-          {finding.establishes.length > 0 && (
-            <p className="ui-t-faint mt-2.5" style={{ fontSize: 'var(--ui-fs-xs)' }}>
-              Ouvre la piste : <span className="ui-t-muted">{finding.establishes.map(factLabel).join(', ')}</span>
-            </p>
-          )}
-
-          <button onClick={copySummary} className="ui-btn ui-btn-ghost ui-focusable mt-2.5">
-            {copied ? <Check className="w-3 h-3" style={{ color: 'var(--ui-success)' }} /> : <Copy className="w-3 h-3" />}
-            {copied ? 'Copié' : 'Copier le résultat'}
-          </button>
         </div>
       )}
     </article>
@@ -189,11 +204,11 @@ export default function FindingCard({ finding, rank }: { finding: Finding; rank:
 function Metric({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div>
-      <dt className="ui-label flex items-center gap-1" style={{ fontSize: '9.5px' }}>
+      <dt className="ui-label flex items-center gap-1">
         <span>{label}</span>
         {hint && <HelpTip label={label} content={hint} />}
       </dt>
-      <dd className="ui-num" style={{ fontSize: 'var(--ui-fs-md)', fontWeight: 700, color: 'var(--ui-text)' }}>
+      <dd className="ui-mono ui-num mt-0.5" style={{ fontSize: 'var(--ui-fs-base)', fontWeight: 600, color: 'var(--ui-text)' }}>
         {value}
       </dd>
     </div>

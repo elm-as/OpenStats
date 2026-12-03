@@ -71,7 +71,7 @@ export function SqlSnippetsList({
 }) {
   return (
     <div className="space-y-2 nodrag nopan nowheel">
-      <span className="text-[10px] font-semibold text-surface-400 uppercase tracking-wider block">
+      <span className="text-[10px] font-semibold text-surface-400 block">
         Modèles Prêts à l'emploi (DuckDB) :
       </span>
       <div className="space-y-2 max-h-56 overflow-y-auto pr-1">

@@ -7,6 +7,8 @@ import {
   clearAllPinnedItems,
   setPinnedDrawerOpen,
 } from '../../store/slices/pinnedNotesSlice';
+import { StatusDot } from '../ui/StatusDot';
+import { EmptyState } from '../ui/EmptyState';
 
 export function PinnedDrawer() {
   const dispatch = useDispatch();
@@ -20,7 +22,7 @@ export function PinnedDrawer() {
     markdown += `*Généré le ${new Date().toLocaleDateString('fr-FR')} à ${new Date().toLocaleTimeString('fr-FR')}*\n\n`;
 
     items.forEach((item, idx) => {
-      markdown += `### ${idx + 1}. [${item.category.toUpperCase()}] ${item.title}\n`;
+      markdown += `### ${idx + 1}. [${item.category}] ${item.title}\n`;
       if (item.badge) markdown += `**Statut / Métrique :** \`${item.badge}\`\n`;
       if (item.details) markdown += `\n${item.details}\n`;
       markdown += `\n*Épinglé à ${item.created_at}*\n\n---\n\n`;
@@ -34,14 +36,14 @@ export function PinnedDrawer() {
   return (
     <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true" aria-label="Carnet de bord de l’Analyste">
       <div
-        className="absolute inset-0 transition-opacity"
-        style={{ background: 'rgba(2, 6, 16, 0.55)' }}
+        className="absolute inset-0 transition-opacity duration-150"
+        style={{ background: 'var(--ui-backdrop)' }}
         onClick={() => dispatch(setPinnedDrawerOpen(false))}
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
         <div
-          className="w-screen max-w-md flex flex-col"
+          className="w-screen max-w-md flex flex-col animate-slide-in-right"
           style={{
             background: 'var(--ui-bg-panel)',
             borderLeft: '1px solid var(--ui-border-strong)',
@@ -57,17 +59,12 @@ export function PinnedDrawer() {
             }}
           >
             <div className="flex items-center gap-2.5">
-              <div
-                className="w-7 h-7 rounded-[var(--ui-radius-sm)] flex items-center justify-center"
-                style={{ background: 'var(--ui-accent-soft)', color: 'var(--ui-accent-text)' }}
-              >
-                <Bookmark className="w-3.5 h-3.5" />
-              </div>
+              <Bookmark className="w-4 h-4 shrink-0" style={{ color: 'var(--ui-accent)' }} aria-hidden="true" />
               <div>
-                <h3 className="text-xs font-bold ui-t">
+                <h3 className="font-semibold ui-t" style={{ fontSize: 'var(--ui-fs-sm)' }}>
                   Carnet de bord de l’Analyste
                 </h3>
-                <p className="text-[11px] ui-t-muted ui-num">
+                <p className="ui-t-muted ui-num" style={{ fontSize: 'var(--ui-fs-xs)' }}>
                   {items.length} élément{items.length > 1 ? 's' : ''} épinglé{items.length > 1 ? 's' : ''}
                 </p>
               </div>
@@ -77,6 +74,7 @@ export function PinnedDrawer() {
               {items.length > 0 && (
                 <>
                   <button
+                    type="button"
                     onClick={handleCopyMemo}
                     className="ui-btn ui-btn-ghost ui-btn-icon ui-focusable"
                     title="Copier le mémo complet en Markdown"
@@ -85,6 +83,7 @@ export function PinnedDrawer() {
                     {copied ? <Check className="w-3.5 h-3.5 ui-t-success" /> : <Copy className="w-3.5 h-3.5" />}
                   </button>
                   <button
+                    type="button"
                     onClick={() => dispatch(clearAllPinnedItems())}
                     className="ui-btn ui-btn-ghost ui-btn-icon ui-focusable"
                     title="Tout effacer"
@@ -95,6 +94,7 @@ export function PinnedDrawer() {
                 </>
               )}
               <button
+                type="button"
                 onClick={() => dispatch(setPinnedDrawerOpen(false))}
                 className="ui-btn ui-btn-ghost ui-btn-icon ui-focusable"
                 title="Fermer"
@@ -108,12 +108,13 @@ export function PinnedDrawer() {
           {/* Liste des éléments */}
           <div className="flex-1 overflow-y-auto ui-scroll p-3 space-y-2.5">
             {items.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-center p-6">
-                <Bookmark className="w-9 h-9 ui-t-faint mb-3 stroke-[1.5]" />
-                <p className="text-xs font-semibold ui-t">Aucun élément épinglé</p>
-                <p className="text-[11px] ui-t-muted mt-1 max-w-[230px]">
-                  Épinglez des coefficients, tests statistiques ou résumés pour constituer votre mémo d’analyse.
-                </p>
+              <div className="h-full flex items-center justify-center">
+                <EmptyState
+                  compact
+                  icon={<Bookmark />}
+                  title="Aucun élément épinglé"
+                  description="Épinglez des coefficients, tests statistiques ou résumés pour constituer votre mémo d’analyse."
+                />
               </div>
             ) : (
               items.map((item) => (
@@ -123,12 +124,15 @@ export function PinnedDrawer() {
                   style={{ background: 'var(--ui-bg-raised)' }}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <span className="ui-tag ui-tag-neutral uppercase">{item.category}</span>
+                    <StatusDot tone="neutral" label={item.category} />
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] ui-t-faint ui-num">{item.created_at}</span>
+                      <span className="ui-t-muted ui-num" style={{ fontSize: 'var(--ui-fs-xs)' }}>
+                        {item.created_at}
+                      </span>
                       <button
+                        type="button"
                         onClick={() => dispatch(removePinnedItem(item.id))}
-                        className="ui-t-faint hover:text-[var(--ui-danger)] transition-colors"
+                        className="ui-focusable ui-t-muted hover:text-[var(--ui-danger)] transition-colors duration-150 rounded-[3px] p-0.5"
                         title="Retirer du carnet"
                         aria-label="Retirer du carnet"
                       >
@@ -137,17 +141,17 @@ export function PinnedDrawer() {
                     </div>
                   </div>
 
-                  <h4 className="text-xs font-semibold ui-t">{item.title}</h4>
+                  <h4 className="font-semibold ui-t" style={{ fontSize: 'var(--ui-fs-sm)' }}>{item.title}</h4>
 
                   {item.badge && (
-                    <span className="ui-tag ui-tag-accent ui-mono font-bold">
+                    <div className="ui-mono ui-t-accent font-semibold">
                       {item.badge}
-                    </span>
+                    </div>
                   )}
 
                   {item.details && (
                     <p
-                      className="text-[11px] ui-t-secondary line-clamp-3 ui-mono p-2 rounded-[var(--ui-radius-sm)]"
+                      className="ui-t-secondary line-clamp-3 ui-mono p-2 rounded-[var(--ui-radius-sm)]"
                       style={{ background: 'var(--ui-bg-sunken)', border: '1px solid var(--ui-border)' }}
                     >
                       {item.details}
@@ -161,6 +165,7 @@ export function PinnedDrawer() {
           {items.length > 0 && (
             <div className="p-3" style={{ borderTop: '1px solid var(--ui-border)', background: 'var(--ui-bg-raised)' }}>
               <button
+                type="button"
                 onClick={handleCopyMemo}
                 className="ui-btn ui-btn-primary w-full justify-center ui-focusable"
               >

@@ -32,7 +32,7 @@ export function MultivariateOverviewTab(props: MultivariateOverviewTabProps) {
         <div className="flex items-center gap-2.5">
           <CheckCircle2 className="w-4 h-4 text-accent-400 shrink-0" />
           <div>
-            <span className="text-[11px] ui-t-muted uppercase tracking-wide mr-2">Modèle sélectionné :</span>
+            <span className="text-[11px] ui-t-muted tracking-wide mr-2">Modèle sélectionné :</span>
             <strong className="text-sm text-[var(--ui-text)]">
               {results.best_model?.toUpperCase() || 'Aucun'}
             </strong>
@@ -109,12 +109,12 @@ export function MultivariateOverviewTab(props: MultivariateOverviewTabProps) {
               <div
                 key={name}
                 className={`p-3 rounded-lg border text-sm ${
-                  suit.recommended
-                    ? 'border-emerald-500/35 bg-emerald-500/10'
-                    : suit.suitable
-                    ? 'border-white/10 bg-surface-800/40'
-                    : 'border-red-500/30 bg-red-500/10'
-                }`}
+ suit.recommended
+ ? 'border-emerald-500/35 bg-emerald-500/10'
+ : suit.suitable
+ ? 'border-white/10 bg-surface-800/40'
+ : 'border-red-500/30 bg-red-500/10'
+ }`}
               >
                 <div className="flex items-center justify-between mb-1">
                   <span className="font-medium text-surface-100">{name.toUpperCase()}</span>
@@ -144,7 +144,7 @@ export function MultivariateOverviewTab(props: MultivariateOverviewTabProps) {
 
       {results.methodological_pivot && (
         <div className="ui-panel p-4 bg-sky-500/10 border-sky-500/30">
-          <p className="text-xs font-semibold text-sky-400 uppercase tracking-wide mb-2">
+          <p className="text-xs font-semibold text-sky-400 tracking-wide mb-2">
             Pivot méthodologique appliqué
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-surface-200">

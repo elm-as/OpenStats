@@ -140,7 +140,7 @@ export const ComputeVariableResultView = ({ resultData }: { resultData: any }) =
         />
         {resultData.formula && (
           <div className="bg-black/20 p-3 rounded-lg border border-white/[0.06]">
-            <div className="text-[10px] text-muted font-bold uppercase tracking-wider mb-1">
+            <div className="text-[10px] text-muted font-bold mb-1">
               Formule appliquée
             </div>
             <code className="text-xs font-mono text-accent-300">{resultData.formula}</code>

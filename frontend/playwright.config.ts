@@ -1,34 +1,34 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig } from '@playwright/test';
 
-/**
- * Playwright config — E2E tests for the OpenStats frontend.
- * Tests live in `e2e/`. Requires the dev server (and backend) to be reachable.
- *
- * Run:
- *   npx playwright install        (first time only)
- *   npm run test:e2e
- *
- * The backend at http://localhost:5000 must be running for full parcours;
- * the smoke test only needs the frontend (started automatically by webServer).
- */
+const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000';
+
 export default defineConfig({
   testDir: './e2e',
-  timeout: 30_000,
-  expect: { timeout: 5_000 },
-  fullyParallel: true,
+  workers: 1,
+  fullyParallel: false,
+  timeout: 120_000,
+  expect: { timeout: 10_000 },
   retries: process.env.CI ? 2 : 0,
   reporter: [['list']],
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000',
+    baseURL: BASE_URL,
+    channel: 'msedge',
+    viewport: { width: 1440, height: 900 },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    {
+      name: 'msedge',
+      use: {
+        channel: 'msedge',
+        viewport: { width: 1440, height: 900 },
+      },
+    },
   ],
   webServer: {
     command: 'npm run dev',
-    url: process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000',
+    url: BASE_URL,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
   },

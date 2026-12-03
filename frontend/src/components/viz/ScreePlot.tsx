@@ -46,7 +46,7 @@ export default function ScreePlot({
       name: yLabel,
       marker: {
         color: yValues.map((_, i) => `rgba(6,182,212,${Math.max(0.3, 1 - i * 0.08)})`),
-        line: { color: '#06b6d4', width: 1 },
+        line: { color: '#4e96e3', width: 1 },
       },
       hovertemplate: '<b>Composante %{x}</b><br>%{y:.2f}' + (isRatio ? '%' : '') + '<extra></extra>',
     };

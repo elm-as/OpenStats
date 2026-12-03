@@ -123,7 +123,7 @@ export default function FactorAnalysisPanel(props: Props) {
       </div>
 
       <div className="ui-panel p-4">
-        <h4 className="font-semibold text-xs uppercase tracking-wider ui-t-muted mb-3">Configuration</h4>
+        <h4 className="font-semibold text-xs ui-t-muted mb-3">Configuration</h4>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {method === 'pca' && (
             <div>

@@ -157,10 +157,10 @@ export default function ScenarioBuilder({ datasetId, onBack }: Props) {
               key={t.key}
               onClick={() => setActiveTab(t.key)}
               className={`flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium transition-colors focus-ring ${
-                active
-                  ? 'bg-accent-500/15 text-accent-200 shadow-[0_0_0_1px_rgba(6,182,212,0.25)]'
-                  : 'text-muted hover:text-default hover:bg-white/5'
-              }`}
+ active
+ ? 'bg-accent-500/15 text-accent-200 shadow-[0_0_0_1px_rgba(6,182,212,0.25)]'
+ : 'text-muted hover:text-default hover:bg-white/5'
+ }`}
             >
               {t.icon} {t.label}
             </button>
@@ -252,7 +252,7 @@ export default function ScenarioBuilder({ datasetId, onBack }: Props) {
           </div>
           <div className="flex flex-wrap gap-3 items-end mb-4">
             <div>
-              <label className="block text-xs font-medium text-muted mb-1.5 uppercase tracking-wider">
+              <label className="block text-xs font-medium text-muted mb-1.5">
                 Simulations
               </label>
               <input
@@ -271,7 +271,7 @@ export default function ScenarioBuilder({ datasetId, onBack }: Props) {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-muted mb-1.5 uppercase tracking-wider">
+              <label className="block text-xs font-medium text-muted mb-1.5">
                 Bruit (σ)
               </label>
               <input

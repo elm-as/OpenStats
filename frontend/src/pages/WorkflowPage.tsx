@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Navigate, Link } from 'react-router-dom';
+import { Upload, Sparkles, Workflow, ArrowRight, FileSpreadsheet, Clock } from 'lucide-react';
 import { useGetDatasetQuery } from '../store/api';
 import { useAppDispatch } from '../hooks';
 import { setCurrentDataset } from '../store/slices/datasetSlice';
@@ -7,12 +8,11 @@ import FileUpload from '../components/dataset/FileUpload';
 import DataProfile from '../components/dataset/DataProfile';
 import CleaningPanel from '../components/transform/CleaningPanel';
 import HistoryPanel from '../components/dataset/HistoryPanel';
-import {
-  Upload, Sparkles, Workflow, ArrowRight, FileSpreadsheet, Clock,
-} from 'lucide-react';
+import { ErrorState, SegmentedControl, SkeletonTable } from '../components/ui';
 
 const VALID_STEPS = new Set<string>(['upload', 'profile', 'clean']);
 type StepKey = 'upload' | 'profile' | 'clean';
+type WorkflowSubMode = 'profile' | 'clean' | 'history';
 
 export default function WorkflowPage() {
   const { datasetId, step: urlStep } = useParams<{ datasetId: string; step: string }>();
@@ -22,7 +22,7 @@ export default function WorkflowPage() {
 
   const currentStep: StepKey = (urlStep && VALID_STEPS.has(urlStep) ? urlStep : 'upload') as StepKey;
 
-  const { data: dataset, isLoading } = useGetDatasetQuery(datasetId!, { skip: !datasetId });
+  const { data: dataset, isLoading, error, refetch } = useGetDatasetQuery(datasetId!, { skip: !datasetId });
 
   useEffect(() => {
     if (datasetId) {
@@ -52,72 +52,52 @@ export default function WorkflowPage() {
     }
   };
 
-  const showProfile = currentStep === 'profile' && activeTab === 'profile';
-  const showHistory = currentStep === 'profile' && activeTab === 'history';
-  const showClean = currentStep === 'clean';
+  const subMode: WorkflowSubMode = currentStep === 'clean' ? 'clean' : activeTab;
+
+  const handleSubModeChange = (next: WorkflowSubMode) => {
+    if (next === 'clean') {
+      goToStep('clean');
+      return;
+    }
+    setActiveTab(next);
+    goToStep('profile');
+  };
 
   return (
     <div className="flex flex-col space-y-3 animate-fade-in">
       {!datasetId ? (
-        <>
-          <header className="ui-panel px-4 py-2.5 flex items-center justify-between gap-3">
-            <h1 className="text-sm font-bold text-surface-100">
-              Importer un jeu de données
-              <span className="font-normal text-muted ml-2">
-                — CSV, Parquet, Excel (.xlsx) ou JSON
-              </span>
-            </h1>
-          </header>
-          <FileUpload onUploaded={handleUploaded} />
-        </>
+        <FileUpload onUploaded={handleUploaded} />
       ) : (
         <>
           <div
-            className="ui-panel px-2.5 flex flex-wrap items-center justify-between gap-2"
+            className="ui-panel px-3 py-1.5 flex flex-wrap items-center justify-between gap-2"
             style={{ minHeight: 42 }}
           >
-            <div className="flex items-center gap-1" role="tablist">
-              <button
-                role="tab"
-                aria-selected={showProfile}
-                onClick={() => { setActiveTab('profile'); goToStep('profile'); }}
-                className={`ui-btn text-xs ${showProfile ? 'ui-btn-primary' : 'ui-btn-ghost'}`}
-              >
-                <FileSpreadsheet className="w-3.5 h-3.5" />
-                Variables &amp; Typage
-              </button>
-              <button
-                role="tab"
-                aria-selected={showClean}
-                onClick={() => goToStep('clean')}
-                className={`ui-btn text-xs ${showClean ? 'ui-btn-primary' : 'ui-btn-ghost'}`}
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                Nettoyage rapide
-              </button>
-              <button
-                role="tab"
-                aria-selected={showHistory}
-                onClick={() => { setActiveTab('history'); goToStep('profile'); }}
-                className={`ui-btn text-xs ${showHistory ? 'ui-btn-primary' : 'ui-btn-ghost'}`}
-              >
-                <Clock className="w-3.5 h-3.5" />
-                Versions
-              </button>
-            </div>
+            <SegmentedControl<WorkflowSubMode>
+              value={subMode}
+              onChange={handleSubModeChange}
+              role="tablist"
+              ariaLabel="Sous-modes typage et nettoyage"
+              options={[
+                { value: 'profile', label: 'Variables & Typage', icon: <FileSpreadsheet className="w-3.5 h-3.5" /> },
+                { value: 'clean', label: 'Nettoyage rapide', icon: <Sparkles className="w-3.5 h-3.5" /> },
+                { value: 'history', label: 'Versions', icon: <Clock className="w-3.5 h-3.5" /> },
+              ]}
+            />
 
             <div className="flex items-center gap-2 shrink-0">
-              <Link to="/workflow" className="ui-btn ui-focusable text-xs">
+              <Link to="/workflow" className="ui-btn ui-focusable">
                 <Upload className="w-3.5 h-3.5" />
-                Nouveau fichier
+                <span>Nouveau fichier</span>
               </Link>
               <button
+                type="button"
                 onClick={() => navigate(`/analyzer?dataset=${encodeURIComponent(datasetId)}`)}
-                className="ui-btn ui-btn-primary ui-focusable text-xs"
+                className="ui-btn ui-btn-primary ui-focusable"
                 title="Lancer l'audit qualité et les 11 étapes méthodiques"
               >
                 <Workflow className="w-3.5 h-3.5" />
-                Lancer la Méthodologie
+                <span>Lancer la méthodologie</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -126,9 +106,15 @@ export default function WorkflowPage() {
           {currentStep === 'upload' && <FileUpload onUploaded={handleUploaded} />}
 
           {currentStep === 'profile' && isLoading && !dataset && (
-            <div className="ui-panel p-8 text-center text-xs ui-t-muted">
-              Chargement du profil du jeu de données…
-            </div>
+            <SkeletonTable rows={8} columns={6} />
+          )}
+
+          {currentStep === 'profile' && Boolean(error) && !dataset && (
+            <ErrorState
+              title="Impossible de charger le profil du jeu de données"
+              error={error}
+              onRetry={() => refetch()}
+            />
           )}
 
           {currentStep === 'profile' && dataset && (
@@ -140,7 +126,7 @@ export default function WorkflowPage() {
             </>
           )}
 
-          {showClean && (
+          {currentStep === 'clean' && (
             <CleaningPanel datasetId={datasetId} onCleaned={() => goToStep('profile')} />
           )}
         </>

@@ -1,14 +1,9 @@
 import React, { ChangeEvent } from 'react';
 import { Handle, Position, useNodes, useEdges } from '@xyflow/react';
+import { Trash2, Loader2, CheckCircle2, XCircle, AlertCircle } from 'lucide-react';
 import { useGetDatasetQuery } from '../../../store/api';
-import {
-  Trash2,
-  Loader2,
-  CheckCircle2,
-  XCircle,
-  AlertCircle,
-} from 'lucide-react';
 import { resolveColumnTypes, resolveUpstreamContext } from './canvasColumnResolver';
+import { INPUT_PORT_META, resolveCategoryFromTitle } from '../canvasCategories';
 
 export {
   NodeLabel,
@@ -73,22 +68,26 @@ export interface NodeShellProps {
   badge?: string;
 }
 
-function getStatusAccent(status?: string): string {
+function getStatusBorder(status?: string): string {
   if (status === 'processing') return 'var(--ui-accent)';
-  if (status === 'success') return 'var(--ui-success)';
-  if (status === 'error') return 'var(--ui-danger)';
-  if (status === 'skipped') return 'var(--ui-warning)';
+  if (status === 'success') return 'var(--ui-status-ok)';
+  if (status === 'error') return 'var(--ui-status-err)';
+  if (status === 'skipped') return 'var(--ui-status-warn)';
   return 'var(--ui-border-strong)';
 }
 
 function StatusIcon({ status }: { status?: string }) {
-  if (status === 'processing') return <Loader2 size={13} className="animate-spin shrink-0" style={{ color: 'var(--ui-accent)' }} />;
-  if (status === 'success') return <CheckCircle2 size={13} className="shrink-0" style={{ color: 'var(--ui-success)' }} />;
-  if (status === 'error') return <XCircle size={13} className="shrink-0" style={{ color: 'var(--ui-danger)' }} />;
-  if (status === 'skipped') return <AlertCircle size={13} className="shrink-0" style={{ color: 'var(--ui-warning)' }} />;
+  if (status === 'processing') return <Loader2 size={12} className="animate-spin shrink-0" style={{ color: 'var(--ui-accent)' }} />;
+  if (status === 'success') return <CheckCircle2 size={12} className="shrink-0" style={{ color: 'var(--ui-status-ok)' }} />;
+  if (status === 'error') return <XCircle size={12} className="shrink-0" style={{ color: 'var(--ui-status-err)' }} />;
+  if (status === 'skipped') return <AlertCircle size={12} className="shrink-0" style={{ color: 'var(--ui-status-warn)' }} />;
   return null;
 }
 
+/**
+ * Enveloppe compacte de taille fixe (244 px, hauteur bornée <= 204 px) pour chaque nœud du Canvas.
+ * Applique l'en-tête coloré par catégorie, les ports typés et l'état d'exécution visible.
+ */
 export function NodeShell(props: NodeShellProps) {
   const Icon = props.icon;
   const hasInput = props.hasInput ?? false;
@@ -98,40 +97,47 @@ export function NodeShell(props: NodeShellProps) {
   const runError = props.data.runError as string | undefined;
   const onOpenResult = props.data.onOpenResult as ((id: string) => void) | undefined;
   const summaryText = runStatus === 'success' ? getNodeSummaryText(runResult) : null;
+  const category = resolveCategoryFromTitle(props.title);
 
   return (
-    <div className="relative group" style={{ minWidth: 248, maxWidth: 310 }}>
+    <div className="relative group" style={{ width: 244, minWidth: 244, maxWidth: 244 }}>
       {hasInput && (
         <Handle
           type="target"
           position={Position.Left}
           id="in"
+          data-port-type={INPUT_PORT_META.type}
+          title={INPUT_PORT_META.label}
+          aria-label={INPUT_PORT_META.label}
           className="!w-2.5 !h-2.5 transition-colors"
-          style={{ background: 'var(--ui-accent)', border: '2px solid var(--ui-bg-panel)' }}
+          style={{ background: INPUT_PORT_META.color, border: '2px solid var(--ui-bg-panel)' }}
         />
       )}
 
       <div
-        className="ui-panel overflow-hidden transition-colors"
+        className="ui-panel overflow-hidden flex flex-col transition-colors"
         style={{
+          maxHeight: 204,
           background: 'var(--ui-bg-panel)',
-          borderColor: getStatusAccent(runStatus),
+          borderColor: getStatusBorder(runStatus),
           color: 'var(--ui-text)',
         }}
       >
-        <div className="h-[3px] w-full" style={{ background: props.color }} />
+        <div className="h-[3px] w-full shrink-0" style={{ background: category.color }} />
 
         <div
-          className="flex items-center gap-2 px-3 py-1.5"
+          className="flex items-center gap-1.5 px-2.5 shrink-0"
           style={{
+            height: 30,
             background: 'var(--ui-bg-raised)',
             borderBottom: '1px solid var(--ui-border)',
           }}
         >
-          <Icon size={14} className="shrink-0" style={{ color: props.color }} />
+          <Icon size={13} className="shrink-0" style={{ color: category.color }} />
           <span
-            className="font-semibold text-[12px] tracking-tight truncate"
-            style={{ color: 'var(--ui-text)' }}
+            className="font-semibold truncate flex-1 min-w-0"
+            style={{ fontSize: 'var(--ui-fs-xs)', color: 'var(--ui-text)' }}
+            title={`${props.title} (${category.label})`}
           >
             {props.title}
           </span>
@@ -140,75 +146,81 @@ export function NodeShell(props: NodeShellProps) {
             <button
               type="button"
               onClick={() => props.data.onDelete!(props.id)}
-              className="ml-auto p-1 rounded-[var(--ui-radius-sm)] transition-colors shrink-0 hover:text-red-500"
+              className="ui-focusable p-0.5 rounded-[var(--ui-radius-sm)] transition-colors shrink-0 hover:text-[var(--ui-danger)]"
               style={{ color: 'var(--ui-text-faint)' }}
               title="Supprimer ce bloc"
+              aria-label={`Supprimer ${props.title}`}
             >
-              <Trash2 size={13} />
+              <Trash2 size={12} />
             </button>
           )}
         </div>
 
-        <div className="px-3 py-2.5 space-y-2.5 text-[12px]" style={{ color: 'var(--ui-text)' }}>
+        <div
+          className="px-2.5 py-2 space-y-2 overflow-y-auto ui-scroll"
+          style={{ maxHeight: 122, fontSize: 'var(--ui-fs-xs)', color: 'var(--ui-text)' }}
+        >
           {props.children}
+        </div>
 
-          {runStatus === 'success' && (
-            <div
-              className="-mx-3 -mb-2.5 px-3 py-2 flex flex-col gap-1"
-              style={{
-                background: 'var(--ui-success-soft)',
-                borderTop: '1px solid var(--ui-border)',
-              }}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span
-                  className="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1"
-                  style={{ color: 'var(--ui-success)' }}
-                >
-                  <CheckCircle2 size={11} /> Résultat prêt
-                </span>
-                {onOpenResult && (
-                  <button
-                    type="button"
-                    onClick={e => {
-                      e.stopPropagation();
-                      onOpenResult(props.id);
-                    }}
-                    className="ui-btn ui-btn-primary text-[10px]"
-                    style={{ height: 22, padding: '0 8px' }}
-                  >
-                    Ouvrir
-                  </button>
-                )}
-              </div>
+        {runStatus === 'success' && (
+          <div
+            className="px-2.5 py-1.5 flex items-center justify-between gap-2 shrink-0"
+            style={{
+              background: 'var(--ui-success-soft)',
+              borderTop: '1px solid var(--ui-border)',
+            }}
+          >
+            <div className="min-w-0 flex-1">
+              <span
+                className="flex items-center gap-1 font-medium"
+                style={{ fontSize: 'var(--ui-fs-xs)', color: 'var(--ui-success)' }}
+              >
+                <CheckCircle2 size={11} className="shrink-0" />
+                <span className="truncate">Résultat prêt</span>
+              </span>
               {summaryText && (
-                <p className="text-[11px] ui-num truncate" style={{ color: 'var(--ui-text-secondary)' }}>
+                <p className="ui-mono ui-num truncate" style={{ fontSize: 11, color: 'var(--ui-text-secondary)' }}>
                   {summaryText}
                 </p>
               )}
             </div>
-          )}
-
-          {runStatus === 'error' && (
-            <div
-              className="-mx-3 -mb-2.5 px-3 py-2 flex flex-col gap-1"
-              style={{
-                background: 'var(--ui-danger-soft)',
-                borderTop: '1px solid var(--ui-border)',
-              }}
-            >
-              <span
-                className="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1"
-                style={{ color: 'var(--ui-danger)' }}
+            {onOpenResult && (
+              <button
+                type="button"
+                onClick={e => {
+                  e.stopPropagation();
+                  onOpenResult(props.id);
+                }}
+                className="ui-btn ui-btn-primary ui-focusable shrink-0"
+                style={{ height: 22, padding: '0 8px', fontSize: 11 }}
               >
-                <XCircle size={11} /> Erreur
-              </span>
-              <p className="text-[11px] truncate" style={{ color: 'var(--ui-danger)' }}>
-                {runError || "Une erreur est survenue lors de l'exécution."}
-              </p>
-            </div>
-          )}
-        </div>
+                Ouvrir
+              </button>
+            )}
+          </div>
+        )}
+
+        {runStatus === 'error' && (
+          <div
+            className="px-2.5 py-1.5 shrink-0"
+            style={{
+              background: 'var(--ui-danger-soft)',
+              borderTop: '1px solid var(--ui-border)',
+            }}
+          >
+            <span
+              className="flex items-center gap-1 font-medium"
+              style={{ fontSize: 'var(--ui-fs-xs)', color: 'var(--ui-danger)' }}
+            >
+              <XCircle size={11} className="shrink-0" />
+              <span>Erreur</span>
+            </span>
+            <p className="truncate" style={{ fontSize: 11, color: 'var(--ui-danger)' }}>
+              {runError || 'Échec lors de l’exécution.'}
+            </p>
+          </div>
+        )}
       </div>
 
       {hasOutput && (
@@ -216,8 +228,11 @@ export function NodeShell(props: NodeShellProps) {
           type="source"
           position={Position.Right}
           id="out"
+          data-port-type={category.outPortType}
+          title={category.outPortLabel}
+          aria-label={category.outPortLabel}
           className="!w-2.5 !h-2.5 transition-colors"
-          style={{ background: 'var(--ui-accent)', border: '2px solid var(--ui-bg-panel)' }}
+          style={{ background: category.outPortColor, border: '2px solid var(--ui-bg-panel)' }}
         />
       )}
     </div>

@@ -44,7 +44,7 @@ export function CanvasPipelineResultsPanel(props: CanvasPipelineResultsPanelProp
           <div>
             <h3 className="text-xs font-bold text-[var(--ui-text)]">Résultats du Pipeline</h3>
             {summary && (
-              <p className="text-[10px] ui-t-muted uppercase tracking-wider font-semibold mt-0.5 ui-num">
+              <p className="text-[10px] ui-t-muted font-semibold mt-0.5 ui-num">
                 {summary.success} OK · {summary.error > 0 ? `${summary.error} FAIL · ` : ''}
                 {summary.skipped > 0 ? `${summary.skipped} SKIP` : ''}
               </p>
@@ -102,12 +102,12 @@ export function CanvasPipelineResultsPanel(props: CanvasPipelineResultsPanelProp
                   </div>
                   <p
                     className={`text-[11px] mt-1 ml-5 leading-snug ${
-                      result.status === 'success'
-                        ? 'ui-t-secondary'
-                        : result.status === 'error'
-                        ? 'text-red-400 font-medium'
-                        : 'text-amber-400'
-                    }`}
+ result.status === 'success'
+ ? 'ui-t-secondary'
+ : result.status === 'error'
+ ? 'text-red-400 font-medium'
+ : 'text-amber-400'
+ }`}
                   >
                     {result.message || result.error || 'Exécuté'}
                   </p>

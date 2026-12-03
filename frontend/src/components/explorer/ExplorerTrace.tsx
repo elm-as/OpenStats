@@ -1,54 +1,82 @@
-import {
-  CheckCircle2, CircleDashed, Loader2, XCircle, MinusCircle, Lock, Unlock, Timer,
-} from 'lucide-react';
+import { CheckCircle2, Lock, MinusCircle, Unlock, Timer } from 'lucide-react';
 import { HelpTip } from '../ui/Tooltip';
 import { factLabel, type CovariateScore, type ProbeInfo, type TraceStep } from './explorerTypes';
 
-/** Le raisonnement en direct : quelle sonde tourne, et pourquoi elle s'est débloquée. */
+function getStepDotColor(status: TraceStep['status']): string {
+  if (status === 'running') return 'var(--ui-accent)';
+  if (status === 'success') return 'var(--ui-status-ok)';
+  if (status === 'error') return 'var(--ui-status-err)';
+  return 'var(--ui-text-faint)';
+}
+
+/**
+ * Raisonnement en direct présenté en timeline verticale sobre.
+ * Chaque sonde apparaît comme un jalon relié par un rail vertical continu.
+ */
 export function ReasoningTrace({ trace, running }: { trace: TraceStep[]; running: boolean }) {
   if (trace.length === 0) {
     return (
-      <p className="text-xs ui-t-faint py-6 text-center">
+      <p className="ui-t-faint py-5 text-center" style={{ fontSize: 'var(--ui-fs-xs)' }}>
         {running ? 'Préparation du contexte…' : 'Le raisonnement s’affichera ici pendant la recherche.'}
       </p>
     );
   }
 
   return (
-    <ol className="space-y-1.5">
+    <ol
+      className="relative space-y-2.5 pl-4 ml-1.5"
+      style={{ borderLeft: '2px solid var(--ui-border-strong)' }}
+    >
       {trace.map((step, index) => {
-        const { Icon, spin, color } = statusVisual(step.status);
+        const dotColor = getStepDotColor(step.status);
+        const isRunning = step.status === 'running';
+
         return (
           <li
             key={`${step.key}-${index}`}
-            className="flex items-start gap-2.5 rounded-lg px-2.5 py-2"
-            style={{ background: step.status === 'running' ? 'var(--ui-bg-raised)' : 'transparent' }}
+            className="relative rounded-[var(--ui-radius-sm)] px-2 py-1.5 transition-colors"
+            style={{ background: isRunning ? 'var(--ui-bg-raised)' : 'transparent' }}
           >
-            <Icon className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${color} ${spin ? 'animate-spin' : ''}`} />
+            <span
+              aria-hidden="true"
+              className={`absolute -left-[22px] top-2.5 w-2.5 h-2.5 rounded-full ${isRunning ? 'animate-pulse' : ''}`}
+              style={{
+                background: dotColor,
+                boxShadow: '0 0 0 2px var(--ui-bg-panel)',
+              }}
+            />
 
-            <div className="flex-1 min-w-0">
+            <div className="min-w-0">
               <div className="flex items-baseline gap-2 flex-wrap">
-                <span className="text-xs font-semibold ui-t">{step.label}</span>
+                <span className="font-semibold ui-t" style={{ fontSize: 'var(--ui-fs-xs)' }}>
+                  {step.label}
+                </span>
                 {step.durationMs !== undefined && (
-                  <span className="text-[10px] ui-t-faint ui-num">{step.durationMs} ms</span>
+                  <span className="ui-mono ui-num ui-t-faint">{step.durationMs} ms</span>
                 )}
                 {step.nFindings !== undefined && step.nFindings > 0 && (
-                  <span className="text-[10px] font-semibold ui-t-success">
+                  <span className="ui-mono ui-num ui-t-success font-medium">
                     +{step.nFindings} découverte{step.nFindings > 1 ? 's' : ''}
                   </span>
                 )}
               </div>
 
               {step.triggeredBy.length > 0 ? (
-                <p className="text-[10px] ui-t-accent mt-0.5 flex items-center gap-1">
-                  <Unlock className="w-2.5 h-2.5 shrink-0" />
-                  débloquée par : {step.triggeredBy.map(factLabel).join(', ')}
+                <p className="ui-t-accent mt-0.5 flex items-center gap-1" style={{ fontSize: 'var(--ui-fs-xs)' }}>
+                  <Unlock className="w-3 h-3 shrink-0" />
+                  <span>Débloquée par : {step.triggeredBy.map(factLabel).join(', ')}</span>
                 </p>
               ) : (
-                <p className="text-[10px] ui-t-faint mt-0.5">{step.explains}</p>
+                <p className="ui-t-faint mt-0.5" style={{ fontSize: 'var(--ui-fs-xs)', lineHeight: 1.45 }}>
+                  {step.explains}
+                </p>
               )}
 
-              {step.error && <p className="text-[10px] ui-t-danger mt-0.5">{step.error}</p>}
+              {step.error && (
+                <p className="ui-t-danger mt-0.5" style={{ fontSize: 'var(--ui-fs-xs)' }}>
+                  {step.error}
+                </p>
+              )}
             </div>
           </li>
         );
@@ -57,41 +85,37 @@ export function ReasoningTrace({ trace, running }: { trace: TraceStep[]; running
   );
 }
 
-function statusVisual(status: TraceStep['status']) {
-  switch (status) {
-    case 'running':
-      return { Icon: Loader2, spin: true, color: 'ui-t-accent' };
-    case 'success':
-      return { Icon: CheckCircle2, spin: false, color: 'ui-t-success' };
-    case 'empty':
-      return { Icon: MinusCircle, spin: false, color: 'ui-t-faint' };
-    case 'error':
-      return { Icon: XCircle, spin: false, color: 'ui-t-danger' };
-    default:
-      return { Icon: CircleDashed, spin: false, color: 'ui-t-faint' };
-  }
-}
-
 /** Classement des covariables : la réponse à « sur quoi je vais chercher ». */
 export function CovariateRanking({ ranking }: { ranking: CovariateScore[] }) {
   if (ranking.length === 0) {
-    return <p className="text-xs ui-t-faint">Choisissez une cible pour classer les variables.</p>;
+    return (
+      <p className="ui-t-faint" style={{ fontSize: 'var(--ui-fs-xs)' }}>
+        Choisissez une cible pour classer les variables.
+      </p>
+    );
   }
 
   return (
     <ul className="space-y-2">
       {ranking.slice(0, 10).map(item => (
         <li key={item.column} className="flex items-center gap-2.5">
-          <span className="text-[11px] ui-mono ui-t-secondary break-all shrink-0 max-w-[160px]" title={item.column}>
+          <span
+            className="ui-mono ui-t-secondary truncate shrink-0 max-w-[144px]"
+            title={item.column}
+          >
             {item.column}
           </span>
-          <span className="flex-1 h-1.5 rounded-sm overflow-hidden" style={{ background: 'var(--ui-bg-raised)' }}>
+          <span className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--ui-bg-raised)' }}>
             <span
-              className="block h-full bg-[var(--ui-accent)] transition-all duration-500"
-              style={{ width: `${Math.max(2, Math.round(item.mutual_info * 100))}%` }}
+              className="block h-full transition-all"
+              style={{
+                width: `${Math.max(4, Math.round(item.mutual_info * 100))}%`,
+                background: 'var(--ui-accent)',
+                transitionDuration: 'var(--ui-dur-base)',
+              }}
             />
           </span>
-          <span className="text-[10px] ui-t-muted ui-num w-9 text-right shrink-0">
+          <span className="ui-mono ui-t-muted ui-num w-9 text-right shrink-0">
             {item.mutual_info.toFixed(2)}
           </span>
         </li>
@@ -107,19 +131,21 @@ export function ProbePlan({ probes }: { probes: ProbeInfo[] }) {
 
   return (
     <div className="space-y-3">
-      <ul className="space-y-1.5">
+      <ul className="space-y-2">
         {admissible.map(probe => (
           <li key={probe.key} className="flex items-start gap-2">
             {probe.gated ? (
-              <Lock className="w-3 h-3 ui-t-warning shrink-0 mt-0.5" />
+              <Lock className="w-3.5 h-3.5 ui-t-warning shrink-0 mt-0.5" />
             ) : (
-              <CheckCircle2 className="w-3 h-3 ui-t-success shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-3.5 h-3.5 ui-t-success shrink-0 mt-0.5" />
             )}
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold ui-t-secondary leading-tight">{probe.label}</p>
-              <p className="text-[10px] ui-t-faint leading-snug">
+              <p className="font-medium ui-t-secondary leading-tight" style={{ fontSize: 'var(--ui-fs-xs)' }}>
+                {probe.label}
+              </p>
+              <p className="ui-t-faint leading-snug mt-0.5" style={{ fontSize: 'var(--ui-fs-xs)' }}>
                 {probe.gated
-                  ? `attend : ${probe.triggered_by.map(factLabel).join(' ou ')}`
+                  ? `Attend : ${probe.triggered_by.map(factLabel).join(' ou ')}`
                   : probe.explains}
               </p>
             </div>
@@ -129,14 +155,14 @@ export function ProbePlan({ probes }: { probes: ProbeInfo[] }) {
 
       {excluded.length > 0 && (
         <details className="pt-1">
-          <summary className="text-[10px] ui-t-faint cursor-pointer hover:ui-t-muted transition-colors">
+          <summary className="ui-t-faint cursor-pointer hover:ui-t-muted transition-colors" style={{ fontSize: 'var(--ui-fs-xs)' }}>
             {excluded.length} sonde{excluded.length > 1 ? 's' : ''} sans objet sur ce dataset
           </summary>
           <ul className="mt-2 space-y-1 pl-1">
             {excluded.map(probe => (
-              <li key={probe.key} className="text-[10px] ui-t-faint flex items-center gap-1.5">
-                <MinusCircle className="w-2.5 h-2.5 shrink-0" />
-                {probe.label}
+              <li key={probe.key} className="ui-t-faint flex items-center gap-1.5" style={{ fontSize: 'var(--ui-fs-xs)' }}>
+                <MinusCircle className="w-3 h-3 shrink-0" />
+                <span>{probe.label}</span>
               </li>
             ))}
           </ul>
@@ -162,15 +188,20 @@ export function HonestyPanel(props: {
       style={{ padding: 'var(--ui-gap-2) var(--ui-pad-x)' }}
     >
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <p className="text-[13px] ui-t-secondary flex items-center gap-1.5 flex-wrap">
+        <p className="ui-t-secondary flex items-center gap-1.5 flex-wrap" style={{ fontSize: 'var(--ui-fs-sm)' }}>
           <span>
-            <span className="font-bold ui-t ui-num">{props.tested}</span> hypothèse
+            <span className="font-semibold ui-t ui-mono ui-num">{props.tested}</span> hypothèse
             {props.tested > 1 ? 's' : ''} testée{props.tested > 1 ? 's' : ''} sur{' '}
-            <span className="font-bold ui-t ui-num">{props.probesRun}/{props.probesAvailable}</span> sondes —{' '}
-            <span className="font-bold ui-t-success ui-num">{props.surviving}</span> retenue
+            <span className="font-semibold ui-t ui-mono ui-num">
+              {props.probesRun}/{props.probesAvailable}
+            </span>{' '}
+            sondes —{' '}
+            <span className="font-semibold ui-t-success ui-mono ui-num">{props.surviving}</span> retenue
             {props.surviving > 1 ? 's' : ''} (FDR 5 %)
             {props.descriptive > 0 && (
-              <span className="ui-t-muted ui-num">, +{props.descriptive} descriptive{props.descriptive > 1 ? 's' : ''}</span>
+              <span className="ui-t-muted ui-num">
+                , +{props.descriptive} descriptive{props.descriptive > 1 ? 's' : ''}
+              </span>
             )}
             .
           </span>
@@ -182,7 +213,7 @@ export function HonestyPanel(props: {
             }
           />
         </p>
-        <span className="flex items-center gap-1.5 text-[11px] ui-t-muted ui-num shrink-0">
+        <span className="flex items-center gap-1.5 ui-mono ui-t-muted ui-num shrink-0">
           <Timer className="w-3.5 h-3.5" />
           {props.elapsed.toFixed(1)} s
         </span>

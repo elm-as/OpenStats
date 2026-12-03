@@ -1,148 +1,105 @@
 import React from 'react';
 import {
-  Grid3x3,
-  Hash,
-  SlidersHorizontal,
-  Stethoscope,
-  Gauge,
-  Equal,
-  Database, LineChart, Brain, FileOutput, Eraser,
-  BarChart2, Network, Type, Activity, Layers,
-  Wand2, PlayCircle, PieChart, TrendingUp, Link2,
-  AlertTriangle, GitCompare, Grid3X3, Sparkles,
-  Target, Shuffle, FlaskConical, Zap, Code2,
-  FileBarChart, Radar
+  Grid3x3, Hash, SlidersHorizontal, Stethoscope, Gauge, Equal,
+  Database, LineChart, Brain, FileOutput, Eraser, BarChart2,
+  Type, Activity, Layers, Wand2, PlayCircle, PieChart, TrendingUp,
+  Link2, AlertTriangle, GitCompare, Grid3X3, Sparkles, Target,
+  Shuffle, FlaskConical, Zap, Code2, FileBarChart, Radar,
 } from 'lucide-react';
+import { CANVAS_CATEGORIES, type CanvasCategoryKey } from './canvasCategories';
 
-interface SidebarCategory {
-  title: string;
-  items: {
-    type: string;
-    label: string;
-    icon: React.ElementType;
-    color: string;
-    badge?: string;
-  }[];
+interface SidebarItem {
+  type: string;
+  label: string;
+  icon: React.ElementType;
 }
 
-const categories: SidebarCategory[] = [
-  {
-    title: 'Source',
-    items: [
-      { type: 'dataset', label: 'Source de données', icon: Database, color: '#10b981' },
-    ],
-  },
-  {
-    title: 'Préparation',
-    items: [
-      { type: 'typing', label: 'Détection de types', icon: Type, color: '#6366f1', badge: 'Auto' },
-      { type: 'cleaning', label: 'Nettoyage', icon: Eraser, color: '#f59e0b' },
-      { type: 'transform', label: 'Transformation', icon: Wand2, color: '#ec4899' },
-      { type: 'computeVariable', label: 'Variable calculée', icon: Code2, color: '#a855f7' },
-    ],
-  },
-  {
-    title: 'Statistiques descriptives',
-    items: [
-      { type: 'descriptiveNumeric', label: 'Stats numériques', icon: BarChart2, color: '#10b981' },
-      { type: 'descriptiveCategorical', label: 'Stats catégorielles', icon: PieChart, color: '#14b8a6' },
-      { type: 'bootstrap', label: 'Bootstrap IC (0.95)', icon: FlaskConical, color: '#a855f7', badge: 'IC' },
-    ],
-  },
-  {
-    title: 'Corrélations & Diagnostic',
-    items: [
-      { type: 'correlation', label: 'Matrice de corrélation', icon: TrendingUp, color: '#3b82f6' },
-      { type: 'vif', label: 'VIF (Multicolinéarité)', icon: AlertTriangle, color: '#f97316' },
-      { type: 'outliers', label: 'Détection d\'anomalies', icon: AlertTriangle, color: '#f97316', badge: 'Outliers' },
-    ],
-  },
-  {
-    title: 'Tests d\'hypothèses',
-    items: [
-      { type: 'testCompareMeans', label: 'Comparaison moyennes', icon: GitCompare, color: '#ef4444' },
-      { type: 'testAnova', label: 'ANOVA & Kruskal-Wallis', icon: GitCompare, color: '#ef4444' },
-      { type: 'testCorrelation', label: 'Test de corrélation', icon: Link2, color: '#ef4444' },
-      { type: 'testIndependence', label: 'Test d\'indépendance', icon: Grid3X3, color: '#ef4444' },
-      { type: 'powerAnalysis', label: 'Puissance & Effet Détectable', icon: Gauge, color: '#f59e0b', badge: 'Puissance' },
-      { type: 'equivalenceTest', label: "Test d'Équivalence (TOST)", icon: Equal, color: '#10b981', badge: 'Équivalence' },
-      { type: 'testStationarity', label: 'Test stationnarité', icon: Activity, color: '#ef4444' },
-      { type: 'testNormality', label: 'Test de normalité', icon: Activity, color: '#ef4444' },
-    ],
-  },
-  {
-    title: 'Factoriel & Clustering',
-    items: [
-      { type: 'pca', label: 'ACP', icon: Layers, color: '#06b6d4' },
-      { type: 'ca', label: 'AFC', icon: Grid3X3, color: '#06b6d4' },
-      { type: 'mca', label: 'ACM', icon: Layers, color: '#06b6d4' },
-      { type: 'clustering', label: 'Clustering K-Means', icon: Radar, color: '#06b6d4' },
-      { type: 'hierarchicalClustering', label: 'Clustering Hiérarchique (CAH)', icon: Radar, color: '#0ea5e9', badge: 'Dendro' },
-    ],
-  },
-  {
-    title: 'Machine Learning',
-    items: [
-      { type: 'regression', label: 'Régression', icon: TrendingUp, color: '#8b5cf6' },
-      { type: 'classification', label: 'Classification', icon: Target, color: '#8b5cf6' },
-      { type: 'explainability', label: 'Explicabilité SHAP', icon: Target, color: '#8b5cf6', badge: 'XAI' },
-      { type: 'regressionDiagnostics', label: 'Diagnostics de Régression', icon: Stethoscope, color: '#ef4444', badge: 'Hypothèses' },
-    ],
-  },
-  {
-    title: 'Analyses Avancées & Causalité',
-    items: [
-      { type: 'panel', label: 'Économétrie de Panel (FE/RE)', icon: Grid3x3, color: '#f97316', badge: 'Panel' },
-      { type: 'countModel', label: 'Modèle de Comptage (Poisson)', icon: Hash, color: '#14b8a6', badge: 'Comptage' },
-      { type: 'quantileRegression', label: 'Régression Quantile', icon: SlidersHorizontal, color: '#8b5cf6', badge: 'Quantiles' },
-      { type: 'survival', label: 'Analyse de Survie (KM & Cox)', icon: Activity, color: '#ec4899', badge: 'Survie' },
-      { type: 'causal', label: 'Inférence Causale (PSM / DiD)', icon: GitCompare, color: '#06b6d4', badge: 'Causal' },
-      { type: 'manifold', label: 't-SNE & DBSCAN', icon: Layers, color: '#8b5cf6', badge: 'Manifold' },
+interface SidebarGroup {
+  category: CanvasCategoryKey;
+  items: SidebarItem[];
+}
 
+const SIDEBAR_GROUPS: readonly SidebarGroup[] = [
+  {
+    category: 'source',
+    items: [
+      { type: 'dataset', label: 'Source de données', icon: Database },
+      { type: 'sql', label: 'Requête SQL', icon: Database },
     ],
   },
   {
-    title: 'Séries temporelles',
+    category: 'preparation',
     items: [
-      { type: 'timeseries', label: 'Univariée (ARIMA)', icon: LineChart, color: '#f59e0b' },
-      { type: 'tsDecomposition', label: 'Décomposition STL', icon: LineChart, color: '#f59e0b' },
-      { type: 'garch', label: 'Volatilité GARCH(1,1)', icon: TrendingUp, color: '#f59e0b', badge: 'Risk' },
-      { type: 'multivariateTimeseries', label: 'Multivariée (VAR)', icon: Shuffle, color: '#f59e0b' },
-      { type: 'granger', label: 'Causalité de Granger', icon: Shuffle, color: '#f59e0b' },
-      { type: 'cointegration', label: 'Cointégration (Johansen)', icon: Shuffle, color: '#f59e0b' },
-      { type: 'chowTest', label: 'Rupture de Chow', icon: Shuffle, color: '#f59e0b', badge: 'Chow' },
+      { type: 'typing', label: 'Détection de types', icon: Type },
+      { type: 'cleaning', label: 'Nettoyage', icon: Eraser },
+      { type: 'transform', label: 'Transformation', icon: Wand2 },
+      { type: 'computeVariable', label: 'Variable calculée', icon: Code2 },
+      { type: 'python', label: 'Script Python', icon: Code2 },
     ],
   },
   {
-    title: 'Simulation',
+    category: 'stats',
     items: [
-      { type: 'simulation', label: 'Simulation & Scénarios', icon: PlayCircle, color: '#f97316' },
+      { type: 'descriptiveNumeric', label: 'Stats numériques', icon: BarChart2 },
+      { type: 'descriptiveCategorical', label: 'Stats catégorielles', icon: PieChart },
+      { type: 'bootstrap', label: 'Bootstrap IC (0.95)', icon: FlaskConical },
+      { type: 'correlation', label: 'Matrice de corrélation', icon: TrendingUp },
+      { type: 'vif', label: 'VIF (Multicolinéarité)', icon: AlertTriangle },
+      { type: 'outliers', label: 'Détection d’anomalies', icon: AlertTriangle },
+      { type: 'pca', label: 'ACP', icon: Layers },
+      { type: 'ca', label: 'AFC', icon: Grid3X3 },
+      { type: 'mca', label: 'ACM', icon: Layers },
+      { type: 'visualization', label: 'Graphique', icon: FileBarChart },
+      { type: 'insights', label: 'Insights narratifs', icon: Zap },
+      { type: 'output', label: 'Rapport / Export', icon: FileOutput },
     ],
   },
   {
-    title: 'Avancé',
+    category: 'tests',
     items: [
-      { type: 'sql', label: 'Requête SQL', icon: Database, color: '#3b82f6' },
-      { type: 'python', label: 'Script Python', icon: Code2, color: '#f59e0b' },
+      { type: 'testCompareMeans', label: 'Comparaison moyennes', icon: GitCompare },
+      { type: 'testAnova', label: 'ANOVA & Kruskal-Wallis', icon: GitCompare },
+      { type: 'testCorrelation', label: 'Test de corrélation', icon: Link2 },
+      { type: 'testIndependence', label: 'Test d’indépendance', icon: Grid3X3 },
+      { type: 'powerAnalysis', label: 'Puissance & Effet', icon: Gauge },
+      { type: 'equivalenceTest', label: 'Test d’équivalence (TOST)', icon: Equal },
+      { type: 'testStationarity', label: 'Test stationnarité', icon: Activity },
+      { type: 'testNormality', label: 'Test de normalité', icon: Activity },
+      { type: 'granger', label: 'Causalité de Granger', icon: Shuffle },
+      { type: 'cointegration', label: 'Cointégration (Johansen)', icon: Shuffle },
+      { type: 'chowTest', label: 'Rupture de Chow', icon: Shuffle },
+      { type: 'causal', label: 'Inférence causale (PSM / DiD)', icon: GitCompare },
     ],
   },
   {
-    title: 'Visualisation',
+    category: 'ml',
     items: [
-      { type: 'visualization', label: 'Graphique', icon: FileBarChart, color: '#14b8a6' },
-    ],
-  },
-  {
-    title: 'IA & Export',
-    items: [
-      { type: 'ai', label: 'Assistant IA', icon: Brain, color: '#a855f7' },
-      { type: 'extension', label: 'Extension IA', icon: Sparkles, color: '#a855f7' },
-      { type: 'insights', label: 'Insights narratifs', icon: Zap, color: '#a855f7' },
-      { type: 'output', label: 'Rapport / Export', icon: FileOutput, color: '#ef4444' },
+      { type: 'regression', label: 'Régression', icon: TrendingUp },
+      { type: 'classification', label: 'Classification', icon: Target },
+      { type: 'explainability', label: 'Explicabilité SHAP', icon: Target },
+      { type: 'regressionDiagnostics', label: 'Diagnostics régression', icon: Stethoscope },
+      { type: 'clustering', label: 'Clustering K-Means', icon: Radar },
+      { type: 'hierarchicalClustering', label: 'Clustering CAH', icon: Radar },
+      { type: 'timeseries', label: 'Univariée (ARIMA)', icon: LineChart },
+      { type: 'tsDecomposition', label: 'Décomposition STL', icon: LineChart },
+      { type: 'garch', label: 'Volatilité GARCH(1,1)', icon: TrendingUp },
+      { type: 'multivariateTimeseries', label: 'Multivariée (VAR)', icon: Shuffle },
+      { type: 'panel', label: 'Panel (FE / RE)', icon: Grid3x3 },
+      { type: 'countModel', label: 'Comptage (Poisson)', icon: Hash },
+      { type: 'quantileRegression', label: 'Régression quantile', icon: SlidersHorizontal },
+      { type: 'survival', label: 'Survie (KM & Cox)', icon: Activity },
+      { type: 'manifold', label: 't-SNE & DBSCAN', icon: Layers },
+      { type: 'simulation', label: 'Simulation & Scénarios', icon: PlayCircle },
+      { type: 'ai', label: 'Assistant IA', icon: Brain },
+      { type: 'extension', label: 'Extension IA', icon: Sparkles },
     ],
   },
 ];
 
+/**
+ * Palette latérale du Canvas Nodal regroupée en 5 catégories canoniques
+ * (Source, Préparation, Stats, Tests, ML) avec pastilles d'icônes sobres.
+ */
 export default function Sidebar() {
   const onDragStart = (event: React.DragEvent, nodeType: string) => {
     event.dataTransfer.setData('application/reactflow', nodeType);
@@ -153,43 +110,60 @@ export default function Sidebar() {
     <aside
       className="w-56 shrink-0 flex flex-col z-10 overflow-hidden"
       style={{
-        background: 'var(--ui-bg-panel)',
+        background: 'var(--ui-bg-sunken)',
         borderRight: '1px solid var(--ui-border)',
         color: 'var(--ui-text)',
       }}
+      aria-label="Palette des blocs du pipeline"
     >
-      <div className="px-3 py-2 flex items-center justify-between" style={{ borderBottom: '1px solid var(--ui-border)' }}>
-        <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--ui-text)' }}>
+      <div
+        className="px-3 flex items-center justify-between shrink-0"
+        style={{ height: 36, borderBottom: '1px solid var(--ui-border)' }}
+      >
+        <span className="font-semibold ui-t" style={{ fontSize: 'var(--ui-fs-xs)' }}>
           Blocs du pipeline
         </span>
+        <span className="ui-mono ui-num ui-t-faint">5</span>
       </div>
 
-      <div className="flex-1 overflow-y-auto no-scrollbar px-2 py-2 space-y-3">
-        {categories.map((cat) => (
-          <div key={cat.title}>
-            <h3 className="text-[10px] uppercase font-bold tracking-wider mb-1 px-1.5" style={{ color: 'var(--ui-text-faint)' }}>
-              {cat.title}
-            </h3>
-            <div className="space-y-0.5">
-              {cat.items.map((item) => (
-                <div
-                  key={item.type}
-                  className="flex items-center gap-2 px-2 py-1.5 rounded-[var(--ui-radius-sm)] cursor-grab text-[12px] font-medium transition-colors"
-                  style={{
-                    background: 'var(--ui-bg-sunken)',
-                    border: '1px solid var(--ui-border)',
-                    color: 'var(--ui-text-secondary)',
-                  }}
-                  onDragStart={(event) => onDragStart(event, item.type)}
-                  draggable
-                >
-                  <item.icon size={13} className="shrink-0" style={{ color: item.color }} />
-                  <span className="truncate">{item.label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
+      <div className="flex-1 overflow-y-auto ui-scroll px-2 py-2.5 space-y-3.5">
+        {SIDEBAR_GROUPS.map(group => {
+          const meta = CANVAS_CATEGORIES[group.category];
+          return (
+            <section key={group.category} className="space-y-1">
+              <div className="flex items-center gap-1.5 px-1.5">
+                <span
+                  aria-hidden="true"
+                  className="w-1.5 h-1.5 rounded-full shrink-0"
+                  style={{ background: meta.color }}
+                />
+                <h3 className="ui-label">{meta.label}</h3>
+              </div>
+
+              <div className="space-y-0.5">
+                {group.items.map(item => {
+                  const Icon = item.icon;
+                  return (
+                    <div
+                      key={item.type}
+                      draggable
+                      onDragStart={e => onDragStart(e, item.type)}
+                      className="flex items-center gap-2 px-2 py-1.5 rounded-[var(--ui-radius-sm)] cursor-grab transition-colors hover:bg-[var(--ui-bg-hover)]"
+                      style={{
+                        fontSize: 'var(--ui-fs-xs)',
+                        color: 'var(--ui-text-secondary)',
+                      }}
+                      title={`Glisser ${item.label} sur le canvas`}
+                    >
+                      <Icon size={13} className="shrink-0" style={{ color: meta.color }} />
+                      <span className="truncate">{item.label}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
       </div>
     </aside>
   );

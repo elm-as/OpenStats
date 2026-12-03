@@ -41,7 +41,8 @@
   .animate-scale-in,
   .animate-slide-in-right,
   .animate-slide-out-right,
-  .skeleton {
+  .skeleton,
+  .ui-skeleton {
     animation: none !important;
   }
   *, *::before, *::after {

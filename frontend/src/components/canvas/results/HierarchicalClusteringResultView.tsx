@@ -63,7 +63,7 @@ export const HierarchicalClusteringResultView: React.FC<HierarchicalClusteringRe
   });
 
   const scatterTraces: any[] = Object.entries(clusterGroups).map(([clusterName, coords], idx) => {
-    const colors = ['#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#f97316', '#06b6d4', '#14b8a6'];
+    const colors = ['#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#f97316', '#4e96e3', '#14b8a6'];
     return {
       x: coords.x,
       y: coords.y,

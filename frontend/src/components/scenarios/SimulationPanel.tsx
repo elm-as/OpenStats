@@ -121,7 +121,7 @@ export default function SimulationPanel({ datasetId, onBack }: Props) {
 
       <div className="ui-panel p-4">
         <div className="flex items-center justify-between mb-3">
-          <h4 className="font-semibold text-xs uppercase tracking-wider ui-t-muted ui-num">
+          <h4 className="font-semibold text-xs ui-t-muted ui-num">
             Variables explicatives ({activeFeatures.length}/{rangeData.features.length})
           </h4>
           <button onClick={handleInitialize} className="ui-btn ui-btn-ghost text-xs text-accent-400">

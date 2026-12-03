@@ -83,7 +83,7 @@ export default function SharedCanvasPage() {
       >
         <div className="flex items-center gap-2.5">
           <span className="font-bold text-xs ui-t">OpenStats Studio</span>
-          <span className="ui-tag ui-tag-accent uppercase">Lecture seule</span>
+          <span className="ui-tag ui-tag-accent">Lecture seule</span>
         </div>
         <Link to="/" className="ui-btn ui-focusable text-xs">
           Ouvrir l'espace de travail

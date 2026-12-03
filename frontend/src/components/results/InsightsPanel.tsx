@@ -122,7 +122,7 @@ function InsightCard({ insight }: { insight: Insight }) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <h4 className="text-sm font-semibold text-surface-100">{insight.title}</h4>
-            <span className={`text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded border ${meta.pillBg} ${meta.pillText}`}>
+            <span className={`text-[10px] px-1.5 py-0.5 rounded border ${meta.pillBg} ${meta.pillText}`}>
               {meta.label}
             </span>
             {insight.confidence === 'high' && (

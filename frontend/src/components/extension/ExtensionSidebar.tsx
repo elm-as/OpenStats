@@ -32,7 +32,7 @@ export function ExtensionSidebar(props: ExtensionSidebarProps) {
       <div className="ui-panel border-accent-500/25">
         <div className="p-3 border-b border-white/10 flex items-center gap-2">
           <BookOpen className="w-4 h-4 text-accent-400" />
-          <h3 className="font-bold text-surface-100 text-xs uppercase tracking-wider">
+          <h3 className="font-bold text-surface-100 text-xs">
             Modèles d'extension
           </h3>
         </div>
@@ -56,7 +56,7 @@ export function ExtensionSidebar(props: ExtensionSidebarProps) {
       <div className="ui-panel overflow-hidden border-accent-500/25">
         <div className="p-3 border-b border-white/10 flex items-center gap-2">
           <Wand2 className="w-4 h-4 text-accent-400" />
-          <h3 className="font-bold text-surface-100 text-xs uppercase tracking-wider">
+          <h3 className="font-bold text-surface-100 text-xs">
             Générateur de script
           </h3>
         </div>
@@ -87,7 +87,7 @@ export function ExtensionSidebar(props: ExtensionSidebarProps) {
       <div className="ui-panel">
         <div className="p-3.5 border-b border-white/10 flex items-center gap-2">
           <History className="w-4 h-4 text-surface-400" />
-          <h3 className="font-bold text-surface-100 text-xs uppercase tracking-wider">
+          <h3 className="font-bold text-surface-100 text-xs">
             Mes Sauvegardes
           </h3>
         </div>

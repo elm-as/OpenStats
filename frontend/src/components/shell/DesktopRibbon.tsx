@@ -8,6 +8,7 @@ interface RibbonTab {
   key: string;
   label: string;
   hint: string;
+  shortcut: string;
   icon: typeof Table2;
   path: string;
 }
@@ -18,13 +19,13 @@ interface Props {
 }
 
 const RIBBON_TABS: readonly RibbonTab[] = [
-  { key: 'data', label: 'Données', hint: 'Tableur & variables du jeu actif', icon: Table2, path: '/' },
-  { key: 'prep', label: 'Typage & Nettoyage', hint: 'Profilage, types statistiques & versions', icon: FileSpreadsheet, path: '/workflow' },
-  { key: 'explorer', label: 'Explorateur FDR', hint: 'Sondes adaptatives & contrôle Benjamini-Hochberg', icon: Compass, path: '/explorer' },
-  { key: 'methodology', label: 'Méthodologie (11 ét.)', hint: 'Pipeline guidé, remédiations & benchmark', icon: Workflow, path: '/analyzer' },
-  { key: 'studio', label: 'Tests, Séries & Modèles', hint: 'Tests d’hypothèses, OLS/Panel, ACP, ARIMA/VAR, Python/R', icon: Sliders, path: '/analyzer?tab=studio' },
-  { key: 'canvas', label: 'Canvas Nodal', hint: 'Graphe visuel DuckDB & export code', icon: Network, path: '/canvas' },
-  { key: 'marketplace', label: 'Recettes', hint: 'Modèles réutilisables & extensions', icon: Store, path: '/marketplace' },
+  { key: 'data', label: 'Données', hint: 'Tableur & variables du jeu actif', shortcut: 'Alt+1', icon: Table2, path: '/' },
+  { key: 'prep', label: 'Typage & Nettoyage', hint: 'Profilage, types statistiques & versions', shortcut: 'Alt+2', icon: FileSpreadsheet, path: '/workflow' },
+  { key: 'explorer', label: 'Explorateur FDR', hint: 'Sondes adaptatives & contrôle Benjamini-Hochberg', shortcut: 'Alt+3', icon: Compass, path: '/explorer' },
+  { key: 'methodology', label: 'Méthodologie (11 ét.)', hint: 'Pipeline guidé, remédiations & benchmark', shortcut: 'Alt+4', icon: Workflow, path: '/analyzer' },
+  { key: 'studio', label: 'Tests, Séries & Modèles', hint: 'Tests d’hypothèses, OLS/Panel, ACP, ARIMA/VAR, Python/R', shortcut: 'Alt+Shift+4', icon: Sliders, path: '/analyzer?tab=studio' },
+  { key: 'canvas', label: 'Canvas Nodal', hint: 'Graphe visuel DuckDB & export code', shortcut: 'Alt+5', icon: Network, path: '/canvas' },
+  { key: 'marketplace', label: 'Recettes', hint: 'Modèles réutilisables & extensions', shortcut: 'Alt+6', icon: Store, path: '/marketplace' },
 ];
 
 function resolveRibbonPath(tab: RibbonTab, datasetId: string | null): string {
@@ -34,22 +35,26 @@ function resolveRibbonPath(tab: RibbonTab, datasetId: string | null): string {
   return tab.path;
 }
 
+const STUDIO_TABS = new Set(['studio', 'overview', 'insights']);
+
 function isRibbonTabActive(key: string, pathname: string, search: string): boolean {
   const inAnalyzer = pathname.startsWith('/analyzer');
-  const isStudioSub = inAnalyzer && search.includes('tab=') && !search.includes('tab=methodology');
+  const tab = new URLSearchParams(search).get('tab');
+  const isPrepSub = inAnalyzer && tab === 'prep';
+  const isStudioSub = inAnalyzer && tab !== null && STUDIO_TABS.has(tab);
   if (key === 'data') return pathname === '/';
-  if (key === 'prep') return pathname.startsWith('/workflow');
+  if (key === 'prep') return pathname.startsWith('/workflow') || isPrepSub;
   if (key === 'explorer') return pathname.startsWith('/explorer');
   if (key === 'studio') return isStudioSub;
-  if (key === 'methodology') return inAnalyzer && !isStudioSub;
+  if (key === 'methodology') return inAnalyzer && !isPrepSub && !isStudioSub;
   if (key === 'canvas') return pathname.startsWith('/canvas');
   if (key === 'marketplace') return pathname.startsWith('/marketplace');
   return false;
 }
 
 /**
- * Ruban logiciel d'analyses (inspiration Jamovi).
- * Donne un accès direct en un clic aux modules d'exploration, tests, modèles et canvas.
+ * Ruban logiciel d'analyses (navigation principale unique).
+ * Donne un accès direct en un clic et au clavier (`Alt+1..6`) aux modules.
  */
 export default function DesktopRibbon({ activeDatasetId, buildHref }: Props) {
   const { pathname, search } = useLocation();
@@ -75,8 +80,9 @@ export default function DesktopRibbon({ activeDatasetId, buildHref }: Props) {
             <Link
               key={tab.key}
               to={target}
-              title={tab.hint}
-              className="ui-focusable flex items-center gap-1.5 px-2.5 shrink-0 transition-colors"
+              title={`${tab.hint} (${tab.shortcut})`}
+              aria-current={active ? 'page' : undefined}
+              className="ui-focusable flex items-center gap-1.5 px-2.5 shrink-0 transition-colors duration-150"
               style={{
                 height: 30,
                 fontSize: 'var(--ui-fs-sm)',
@@ -89,8 +95,13 @@ export default function DesktopRibbon({ activeDatasetId, buildHref }: Props) {
                 borderRadius: '2px 2px 0 0',
               }}
             >
-              <Icon className="w-3.5 h-3.5 shrink-0" style={{ color: active ? 'var(--ui-accent)' : 'var(--ui-text-faint)' }} />
+              <Icon
+                className="w-3.5 h-3.5 shrink-0"
+                style={{ color: active ? 'var(--ui-accent)' : 'var(--ui-text-faint)' }}
+                aria-hidden="true"
+              />
               <span>{tab.label}</span>
+              <span className="hidden 2xl:inline ui-mono ui-t-muted">{tab.shortcut}</span>
             </Link>
           );
         })}
@@ -105,7 +116,7 @@ export default function DesktopRibbon({ activeDatasetId, buildHref }: Props) {
           style={{ height: 26, padding: '0 8px' }}
           title="Importer un nouveau fichier (CSV, XLSX, JSON, Parquet)"
         >
-          <Upload className="w-3 h-3" />
+          <Upload className="w-3 h-3" aria-hidden="true" />
           <span className="hidden lg:inline">Importer</span>
         </Link>
 
@@ -119,8 +130,9 @@ export default function DesktopRibbon({ activeDatasetId, buildHref }: Props) {
           }}
           title="Guide des méthodes statistiques (F1)"
         >
-          <BookOpen className="w-3.5 h-3.5" />
+          <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
           <span className="hidden xl:inline">Guide</span>
+          <span className="hidden 2xl:inline ui-mono ui-t-muted">F1</span>
         </Link>
 
         <Link
@@ -134,7 +146,7 @@ export default function DesktopRibbon({ activeDatasetId, buildHref }: Props) {
           title="Paramètres & diagnostics locaux"
           aria-label="Paramètres"
         >
-          <Settings className="w-3.5 h-3.5" />
+          <Settings className="w-3.5 h-3.5" aria-hidden="true" />
         </Link>
       </div>
     </div>

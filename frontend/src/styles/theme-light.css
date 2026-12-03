@@ -1,19 +1,22 @@
 /* ═══════════════════════════════════════════
    LIGHT THEME — pont minimal pour classes héritées
-   Les composants studio utilisent var(--ui-*) nativement.
+   Palette papier chaud (#f3f1ec / #fcfbf8 / #ffffff / #1c1b18).
    ═══════════════════════════════════════════ */
 
 /* ── Tailwind surface bg bridges for light ── */
 [data-theme="light"] .bg-surface-950 { background-color: var(--ui-bg-app) !important; }
 [data-theme="light"] .bg-surface-900 { background-color: var(--ui-bg-panel) !important; }
 [data-theme="light"] .bg-surface-800 { background-color: var(--ui-bg-raised) !important; }
-[data-theme="light"] .bg-surface-950\/80 { background-color: rgba(244, 246, 249, 0.88) !important; }
-[data-theme="light"] .bg-surface-950\/40 { background-color: rgba(244, 246, 249, 0.5) !important; }
-[data-theme="light"] .bg-surface-900\/50 { background-color: rgba(255, 255, 255, 0.72) !important; }
-[data-theme="light"] .bg-surface-900\/80 { background-color: rgba(255, 255, 255, 0.9) !important; }
-[data-theme="light"] .bg-surface-900\/40 { background-color: rgba(255, 255, 255, 0.6) !important; }
-[data-theme="light"] .bg-surface-800\/60 { background-color: rgba(240, 243, 248, 0.75) !important; }
-[data-theme="light"] .bg-surface-800\/80 { background-color: rgba(240, 243, 248, 0.9) !important; }
+[data-theme="light"] .bg-surface-700 { background-color: var(--ui-bg-sunken) !important; }
+[data-theme="light"] .bg-surface-950\/80 { background-color: rgba(243, 241, 236, 0.92) !important; }
+[data-theme="light"] .bg-surface-950\/40 { background-color: rgba(243, 241, 236, 0.6) !important; }
+[data-theme="light"] .bg-surface-900\/90 { background-color: rgba(252, 251, 248, 0.95) !important; }
+[data-theme="light"] .bg-surface-900\/80 { background-color: rgba(252, 251, 248, 0.92) !important; }
+[data-theme="light"] .bg-surface-900\/75 { background-color: rgba(252, 251, 248, 0.88) !important; }
+[data-theme="light"] .bg-surface-900\/50 { background-color: rgba(252, 251, 248, 0.78) !important; }
+[data-theme="light"] .bg-surface-900\/40 { background-color: rgba(252, 251, 248, 0.68) !important; }
+[data-theme="light"] .bg-surface-800\/80 { background-color: rgba(255, 255, 255, 0.92) !important; }
+[data-theme="light"] .bg-surface-800\/60 { background-color: rgba(255, 255, 255, 0.82) !important; }
 
 /* ── Surface & neutral text contrast bridges ── */
 [data-theme="light"] .text-surface-50,
@@ -26,15 +29,7 @@
 [data-theme="light"] .text-surface-600,
 [data-theme="light"] .text-surface-700 { color: var(--ui-text-muted) !important; }
 
-[data-theme="light"] .text-gray-300 { color: #475569 !important; }
-[data-theme="light"] .text-gray-400 { color: #334155 !important; }
-[data-theme="light"] .text-gray-500,
-[data-theme="light"] .text-gray-600,
-[data-theme="light"] .text-gray-700,
-[data-theme="light"] .text-gray-800,
-[data-theme="light"] .text-gray-900 { color: #0f172a !important; }
-
-/* ── Conserver le texte blanc sur boutons primaires en Light ── */
+/* ── Conserver le texte clair sur boutons primaires en Light ── */
 [data-theme="light"] .ui-btn-primary,
 [data-theme="light"] .btn-primary,
 [data-theme="light"] .ui-btn-primary .text-white,
@@ -42,17 +37,17 @@
   color: var(--ui-on-accent) !important;
 }
 
-/* ── White-opacity backgrounds & borders ── */
+/* ── Warm ink opacity backgrounds & borders ── */
 [data-theme="light"] .bg-white\/5,
 [data-theme="light"] .bg-white\/\[0\.02\],
-[data-theme="light"] .bg-white\/\[0\.03\] { background-color: rgba(15, 23, 42, 0.04) !important; }
+[data-theme="light"] .bg-white\/\[0\.03\] { background-color: rgba(28, 27, 24, 0.04) !important; }
 [data-theme="light"] .bg-white\/10,
-[data-theme="light"] .bg-white\/8 { background-color: rgba(15, 23, 42, 0.07) !important; }
+[data-theme="light"] .bg-white\/8 { background-color: rgba(28, 27, 24, 0.07) !important; }
 
 [data-theme="light"] .hover\:bg-white\/5:hover,
 [data-theme="light"] .hover\:bg-white\/\[0\.02\]:hover,
-[data-theme="light"] .hover\:bg-white\/\[0\.03\]:hover { background-color: rgba(15, 23, 42, 0.05) !important; }
-[data-theme="light"] .hover\:bg-white\/10:hover { background-color: rgba(15, 23, 42, 0.09) !important; }
+[data-theme="light"] .hover\:bg-white\/\[0\.03\]:hover { background-color: rgba(28, 27, 24, 0.05) !important; }
+[data-theme="light"] .hover\:bg-white\/10:hover { background-color: rgba(28, 27, 24, 0.09) !important; }
 
 [data-theme="light"] .border-white\/5,
 [data-theme="light"] .border-white\/\[0\.04\],
@@ -61,13 +56,23 @@
 [data-theme="light"] .border-white\/10 { border-color: var(--ui-border) !important; }
 [data-theme="light"] .hover\:border-white\/10:hover { border-color: var(--ui-border-strong) !important; }
 
+/* ── Prussian blue accent & primary bridges in Light ── */
 [data-theme="light"] .hover\:text-accent-300:hover,
 [data-theme="light"] .hover\:text-accent-400:hover { color: var(--ui-accent-hover) !important; }
 [data-theme="light"] .text-accent-200,
 [data-theme="light"] .text-accent-300,
-[data-theme="light"] .text-accent-400 { color: var(--ui-accent-text) !important; }
+[data-theme="light"] .text-accent-400,
+[data-theme="light"] .text-primary-600 { color: var(--ui-accent-text) !important; }
+[data-theme="light"] .bg-accent-500\/10,
+[data-theme="light"] .bg-accent-500\/15,
+[data-theme="light"] .bg-accent-500\/20 { background-color: var(--ui-accent-soft) !important; }
+[data-theme="light"] .border-accent-500\/20,
+[data-theme="light"] .border-accent-500\/30,
+[data-theme="light"] .border-accent-500\/40,
+[data-theme="light"] .border-primary-200 { border-color: rgba(29, 95, 167, 0.28) !important; }
+[data-theme="light"] .border-t-primary-600 { border-top-color: var(--ui-accent) !important; }
 
-/* ── Semantic colored badges contrast in Light ── */
+/* ── Semantic colored indicators contrast in Light ── */
 [data-theme="light"] .text-emerald-300,
 [data-theme="light"] .text-emerald-400 { color: var(--ui-success) !important; }
 [data-theme="light"] .text-amber-300,
@@ -78,3 +83,16 @@
 [data-theme="light"] .text-blue-400,
 [data-theme="light"] .text-sky-300,
 [data-theme="light"] .text-sky-400 { color: var(--ui-info) !important; }
+
+/* ── Priorité sémantique M1 sur les balises p/h1..h4 en mode clair (spécificité > canvas-theme.css) ── */
+:root[data-theme='light'] .ui-t { color: var(--ui-text); }
+:root[data-theme='light'] .ui-t-secondary { color: var(--ui-text-secondary); }
+:root[data-theme='light'] .ui-t-muted { color: var(--ui-text-muted); }
+:root[data-theme='light'] .ui-t-faint { color: var(--ui-text-faint); }
+:root[data-theme='light'] .ui-t-accent { color: var(--ui-accent-text); }
+:root[data-theme='light'] .ui-t-success { color: var(--ui-success); }
+:root[data-theme='light'] .ui-t-warning { color: var(--ui-warning); }
+:root[data-theme='light'] .ui-t-danger { color: var(--ui-danger); }
+:root[data-theme='light'] .ui-label { color: var(--ui-text-muted); }
+:root[data-theme='light'] .section-title { color: var(--ui-text); }
+:root[data-theme='light'] .section-subtitle { color: var(--ui-text-muted); }

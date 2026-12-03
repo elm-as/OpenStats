@@ -192,7 +192,7 @@ export default function CanvasResultModal(props: CanvasResultModalProps) {
               <div key={nodeId} className={idx > 0 ? 'pt-8' : ''}>
                 <div className="flex items-center gap-2.5 mb-5">
                   <div className="w-1.5 h-5 bg-accent-500 rounded-full" />
-                  <h3 className="text-sm font-bold text-strong uppercase tracking-wider">{title}</h3>
+                  <h3 className="text-sm font-bold text-strong">{title}</h3>
                 </div>
                 {renderNodeResult(type, r.result)}
               </div>
@@ -219,7 +219,7 @@ export default function CanvasResultModal(props: CanvasResultModalProps) {
 
     return (
       <div className="mt-6 border-t border-white/[0.06] pt-6">
-        <Section title={`${insights.length} insight(s) généré(s)`} icon={Zap} color="#06b6d4">
+        <Section title={`${insights.length} insight(s) généré(s)`} icon={Zap} color="#4e96e3">
           <div className="space-y-3">
             {insights.map((ins: any, idx: number) => {
               const sev = ins.severity || ins.type || 'info';

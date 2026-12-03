@@ -32,7 +32,11 @@ export function Tabs({ defaultValue, value: controlled, onChange, children, clas
 
 export function TabList({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <div role="tablist" className={`flex items-center gap-1 border-b border-ui-border ${className}`}>
+    <div
+      role="tablist"
+      className={`flex items-center gap-1 ${className}`}
+      style={{ borderBottom: '1px solid var(--ui-border)' }}
+    >
       {children}
     </div>
   );
@@ -56,7 +60,7 @@ export function Tab({ value, icon, children, disabled = false }: TabProps) {
       aria-selected={active}
       disabled={disabled}
       onClick={() => ctx.setValue(value)}
-      className={`relative inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium transition-colors ui-focusable ${
+      className={`relative inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium transition-colors duration-150 ui-focusable ${
         active ? 'ui-t-accent' : 'ui-t-muted hover:text-ui-text'
       } ${disabled ? 'opacity-40 cursor-not-allowed' : ''}`}
     >

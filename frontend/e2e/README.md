@@ -1,33 +1,37 @@
-# E2E tests (Playwright)
+# Suite E2E & Vérification Visuelle (4 Tiers)
 
-## Installation initiale (une fois)
+Suite opaque-box Playwright (`channel: 'msedge'`) + vérifications statiques pour la refonte « Instrument de Laboratoire » d'OpenStats.
+
+## Prérequis
+
+- Frontend actif sur `http://localhost:3000` (ou démarré automatiquement par `webServer`)
+- Backend local actif sur `http://127.0.0.1:5000` avec les jeux de démo (`openstats_panel`, `openstats_series`, `openstats_clients`) pour le client `snap0001`
+- Microsoft Edge installé localement (`channel: 'msedge'`)
+
+## Commandes
 
 ```powershell
-npx playwright install
-```
+# Tier 1 — Conformité statique (tsc, vitest, <= 350 lignes, frontière R1, scan R2)
+node e2e/tier1-compliance.mjs
 
-## Exécution
+# Tier 2 + Tier 4 — Parcours métier & captures light/dark (captures/final-redesign/)
+npx playwright test donnees-cleaning.spec.ts explorer-guide.spec.ts analyzer-results.spec.ts canvas-shell.spec.ts
 
-```powershell
-# Frontend uniquement (smoke)
+# Tier 3 — Invariants stricts post-refonte (R2/R3/R4) en light et dark
+npx playwright test redesign-invariants.spec.ts redesign-canvas-wizard.spec.ts
+
+# Suite Playwright complète
 npm run test:e2e
-
-# Mode UI interactif
-npx playwright test --ui
-
-# Un seul fichier
-npx playwright test smoke
 ```
 
-## Notes
+## Architecture des fichiers
 
-- `playwright.config.ts` lance automatiquement `npm run dev` (port 3000)
-- Le backend (port 5000) doit tourner pour les parcours qui touchent l'API
-- Les traces et screenshots sont conservés en cas d'échec dans `playwright-report/`
-
-## Parcours à ajouter
-
-- [ ] Login → dashboard (avec backend)
-- [ ] Upload dataset → workflow profile
-- [ ] Lancer une analyse simple (descriptif)
-- [ ] Génération de rapport
+- `tier1-compliance.mjs` : Runner ESM de conformité statique (`tsc`, `vitest`, `<= 350` lignes, R1 git diff, scan R2)
+- `workspace-session.ts` : Initialisation `localStorage` (`snap0001`), collecte erreurs console/5xx, export captures PNG
+- `presentation-assertions.ts` : Assertions DOM & styles calculés (zéro pastille bordée, casse normale, focus clavier `Tab`, `tabular-nums`, palette papier/graphite)
+- `donnees-cleaning.spec.ts` : `/` (`Données`), `/workflow`, `/workflow/:id/profile`, `/workflow/:id/clean`, états skeleton & erreur HTTP 500
+- `explorer-guide.spec.ts` : `/explorer` (`Rapide`, `ReasoningTrace`) & `/docs` (`ANOVA`, KaTeX)
+- `analyzer-results.spec.ts` : `/analyzer` (Méthodologie, Studio stationnarité) & AutoPipeline → `/analyzer/results`
+- `canvas-shell.spec.ts` : `/canvas` (modèle `"Analyse des Ventes"`, exécution complète) & palette `Ctrl+K`
+- `redesign-invariants.spec.ts` : Gate strict R2/R3/R4 (Shell/Données, Typage & Nettoyage, Guide, Explorateur FDR) en `light` & `dark`
+- `redesign-canvas-wizard.spec.ts` : Gate strict R4 (Tests & Séries, Résultats, Canvas Nodal) en `light` & `dark`

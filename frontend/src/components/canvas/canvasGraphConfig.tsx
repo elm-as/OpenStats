@@ -137,39 +137,20 @@ export const AnimatedDataEdge = (props: any) => {
     targetY,
   });
 
-  const edgeColor = data?.color || '#38bdf8';
-  const edgeSpeed = data?.speed || '2.5s';
-  const edgeSpeedOffset = data?.speedOffset || '1.25s';
+  const edgeColor = data?.color || 'var(--ui-border-strong)';
 
   return (
-    <>
-      <BaseEdge
-        path={edgePath}
-        markerEnd={markerEnd}
-        style={{
-          ...style,
-          stroke: edgeColor,
-          strokeWidth: 2,
-          strokeLinecap: 'round',
-          opacity: 0.5,
-        }}
-      />
-      <circle r="3" fill={edgeColor} style={{ filter: `drop-shadow(0 0 5px ${edgeColor})` }}>
-        <animateMotion dur={edgeSpeed} repeatCount="indefinite" path={edgePath} />
-      </circle>
-      <circle
-        r="2"
-        fill="#ffffff"
-        style={{ filter: 'drop-shadow(0 0 4px rgba(255,255,255,0.8))' }}
-      >
-        <animateMotion
-          dur={edgeSpeed}
-          begin={edgeSpeedOffset}
-          repeatCount="indefinite"
-          path={edgePath}
-        />
-      </circle>
-    </>
+    <BaseEdge
+      path={edgePath}
+      markerEnd={markerEnd}
+      style={{
+        ...style,
+        stroke: edgeColor,
+        strokeWidth: 1.5,
+        strokeLinecap: 'round',
+        filter: 'none',
+      }}
+    />
   );
 };
 

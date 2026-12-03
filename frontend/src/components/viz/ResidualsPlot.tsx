@@ -42,7 +42,7 @@ export default function ResidualsPlot({ fitted, residuals, height = 380, title =
       y: residuals,
       mode: 'markers',
       type: 'scatter',
-      marker: { size: 5, color: '#06b6d4', opacity: 0.5, line: { color: 'rgba(255,255,255,0.15)', width: 0.5 } },
+      marker: { size: 5, color: '#4e96e3', opacity: 0.5, line: { color: 'rgba(255,255,255,0.15)', width: 0.5 } },
       name: 'Résidus',
       hovertemplate: 'Prédit: %{x:.3f}<br>Résidu: %{y:.3f}<extra></extra>',
     };

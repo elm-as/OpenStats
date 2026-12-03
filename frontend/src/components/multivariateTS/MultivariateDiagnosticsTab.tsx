@@ -94,17 +94,17 @@ export function MultivariateDiagnosticsTab(props: MultivariateDiagnosticsTabProp
           <div className="space-y-4">
             <div
               className={`p-3.5 border rounded text-xs ${
-                currentModel.diagnostics.summary.model_adequate
-                  ? 'bg-emerald-500/10 border-emerald-500/30'
-                  : 'bg-red-500/10 border-red-500/30'
-              }`}
+ currentModel.diagnostics.summary.model_adequate
+ ? 'bg-emerald-500/10 border-emerald-500/30'
+ : 'bg-red-500/10 border-red-500/30'
+ }`}
             >
               <h5
                 className={`font-bold mb-1 ${
-                  currentModel.diagnostics.summary.model_adequate
-                    ? 'text-emerald-400'
-                    : 'text-red-400'
-                }`}
+ currentModel.diagnostics.summary.model_adequate
+ ? 'text-emerald-400'
+ : 'text-red-400'
+ }`}
               >
                 Verdict :{' '}
                 {currentModel.diagnostics.summary.model_adequate
@@ -125,7 +125,7 @@ export function MultivariateDiagnosticsTab(props: MultivariateDiagnosticsTabProp
             </div>
 
             <div>
-              <h5 className="font-semibold text-xs uppercase tracking-wider ui-t-muted mb-2">
+              <h5 className="font-semibold text-xs ui-t-muted mb-2">
                 Détails par variable
               </h5>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

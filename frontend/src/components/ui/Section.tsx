@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-interface SectionProps {
+export interface SectionProps {
   title?: ReactNode;
   subtitle?: ReactNode;
   icon?: ReactNode;
@@ -9,6 +9,7 @@ interface SectionProps {
   className?: string;
 }
 
+/** Bloc de section avec en-tête sémantique et zone d'actions alignée. */
 export function Section({ title, subtitle, icon, actions, children, className = '' }: SectionProps) {
   return (
     <section className={`section ${className}`}>
@@ -24,7 +25,7 @@ export function SectionHeader({ title, subtitle, icon, actions }: Omit<SectionPr
   return (
     <div className="section-header">
       <div className="flex items-center gap-2 min-w-0">
-        {icon && <span className="text-accent-400 flex-shrink-0">{icon}</span>}
+        {icon && <span className="ui-t-accent flex-shrink-0" aria-hidden="true">{icon}</span>}
         <div className="min-w-0">
           {title && <h3 className="section-title truncate">{title}</h3>}
           {subtitle && <p className="section-subtitle truncate">{subtitle}</p>}

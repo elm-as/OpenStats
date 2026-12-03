@@ -167,7 +167,7 @@ export const ScriptAndCustomResultView = ({
           />
           {resultData.stdout && (
             <div className="bg-black/40 p-3 rounded-lg border border-white/[0.06]">
-              <div className="text-[10px] text-surface-400 font-bold uppercase tracking-wider mb-1">
+              <div className="text-[10px] text-surface-400 font-bold mb-1">
                 Sortie Console (stdout)
               </div>
               <pre className="text-xs font-mono text-emerald-400 whitespace-pre-wrap break-all">
@@ -197,13 +197,13 @@ export const ScriptAndCustomResultView = ({
           />
           {(resultData.query || resultData.code) && (
             <div className="bg-black/20 p-3 rounded-lg border border-white/[0.06]">
-              <div className="text-[10px] text-surface-400 font-bold uppercase tracking-wider mb-1">
+              <div className="text-[10px] text-surface-400 font-bold mb-1">
                 {isSql ? 'Requête exécutée' : 'Code exécuté'}
               </div>
               <pre
                 className={`text-xs font-mono ${
-                  isSql ? 'text-accent-300' : 'text-amber-300'
-                } whitespace-pre-wrap break-all`}
+ isSql ? 'text-accent-300' : 'text-amber-300'
+ } whitespace-pre-wrap break-all`}
               >
                 {resultData.query || resultData.code}
               </pre>

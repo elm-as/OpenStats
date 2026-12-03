@@ -1,0 +1,111 @@
+@layer components {
+  /* ═══════════════════════════════════════════
+     STRUCTURE, SKELETON, FORMULAIRES & TABLEAUX
+     ═══════════════════════════════════════════ */
+
+  .skeleton {
+    @apply rounded-[var(--ui-radius-sm)];
+    background: linear-gradient(90deg, var(--ui-bg-raised) 0%, var(--ui-bg-hover) 50%, var(--ui-bg-raised) 100%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.4s infinite linear;
+  }
+  @keyframes skeleton-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  .divider {
+    @apply h-px w-full;
+    background: var(--ui-border);
+  }
+  .divider-v {
+    @apply w-px self-stretch;
+    background: var(--ui-border);
+  }
+
+  .container-app {
+    width: 100%;
+    max-width: var(--content-max-w);
+    margin-inline: auto;
+    padding-inline: clamp(0.75rem, 2vw, 2rem);
+  }
+
+  .grid-auto-fit {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: var(--pad-comfy);
+  }
+  .grid-auto-fit-sm {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+    gap: 0.5rem;
+  }
+  .grid-auto-fit-lg {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
+    gap: var(--pad-comfy);
+  }
+
+  .empty-state {
+    @apply flex flex-col items-center justify-center text-center py-8 px-6 rounded-[var(--ui-radius)] border border-dashed;
+    background: var(--ui-bg-panel);
+    border-color: var(--ui-border-strong);
+    color: var(--ui-text-muted);
+  }
+
+  .focus-ring:focus-visible {
+    outline: 2px solid var(--ui-border-focus);
+    outline-offset: 1px;
+  }
+
+  /* ── Champs de formulaire ── */
+  select, input[type="text"], input[type="number"], input[type="password"], textarea {
+    @apply rounded-[var(--ui-radius-sm)] px-2.5 py-1.5 transition-colors duration-150 w-full outline-none border;
+    font-size: var(--ui-fs-sm);
+    background: var(--ui-bg-input);
+    border-color: var(--ui-border);
+    color: var(--ui-text);
+  }
+  select:focus, input[type="text"]:focus, input[type="number"]:focus, input[type="password"]:focus, textarea:focus {
+    border-color: var(--ui-border-focus);
+  }
+  select:focus-visible,
+  input[type="text"]:focus-visible,
+  input[type="number"]:focus-visible,
+  input[type="password"]:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--ui-border-focus);
+    outline-offset: 1px;
+  }
+
+  /* ── Tableaux standards ── */
+  .table-container {
+    @apply overflow-x-auto rounded-[var(--ui-radius)] border;
+    border-color: var(--ui-border);
+    background: var(--ui-bg-panel);
+  }
+  table { @apply w-full text-left border-collapse; }
+  thead th {
+    @apply py-2 px-3 font-semibold border-b;
+    font-size: var(--ui-fs-xs);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ui-text-muted);
+    border-color: var(--ui-border-strong);
+    background: var(--ui-bg-sunken);
+  }
+  tbody td {
+    @apply py-2 px-3 border-b;
+    font-size: var(--ui-fs-xs);
+    border-color: var(--ui-border);
+    color: var(--ui-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  tbody tr { @apply transition-colors duration-150; }
+  tbody tr:hover { background: var(--ui-bg-hover); }
+
+  .num {
+    font-family: var(--ui-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}

@@ -68,7 +68,7 @@ export default function QQPlot({ values, height = 400, title = 'Q-Q Plot (Normal
       y: subStandardized,
       mode: 'markers',
       type: 'scatter',
-      marker: { size: 5, color: '#06b6d4', opacity: 0.7, line: { color: 'rgba(255,255,255,0.2)', width: 0.5 } },
+      marker: { size: 5, color: '#4e96e3', opacity: 0.7, line: { color: 'rgba(255,255,255,0.2)', width: 0.5 } },
       name: 'Échantillon',
       hovertemplate: 'Théorique: %{x:.3f}<br>Observé: %{y:.3f}<extra></extra>',
     };

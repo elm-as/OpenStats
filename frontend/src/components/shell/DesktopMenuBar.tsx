@@ -146,7 +146,7 @@ export default function DesktopMenuBar({ isDesktop, onAction }: Props) {
                     >
                       <span className="truncate">{item.label}</span>
                       {item.shortcut && (
-                        <span className="ui-mono shrink-0" style={{ fontSize: 'var(--ui-fs-xs)', color: 'var(--ui-text-faint)' }}>
+                        <span className="ui-mono shrink-0" style={{ fontSize: 'var(--ui-fs-xs)', color: 'var(--ui-text-muted)' }}>
                           {item.shortcut}
                         </span>
                       )}

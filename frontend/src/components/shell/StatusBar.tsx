@@ -95,7 +95,7 @@ export default function StatusBar({ datasetLabel, rows, columns }: Props) {
         background: 'var(--ui-bg-sunken)',
         borderTop: '1px solid var(--ui-border)',
         fontSize: 'var(--ui-fs-xs)',
-        color: 'var(--ui-text-faint)',
+        color: 'var(--ui-text-muted)',
       }}
       role="status"
       aria-live="polite"
@@ -126,6 +126,8 @@ export default function StatusBar({ datasetLabel, rows, columns }: Props) {
       ))}
 
       <span className="flex-1" />
+
+      <span className="hidden xl:inline ui-mono ui-t-muted shrink-0">F1 Guide</span>
 
       {datasetLabel && (
         <span className="truncate max-w-[280px]" title={datasetLabel}>
