@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ChevronRight } from 'lucide-react';
 import {
   Grid3x3, Hash, SlidersHorizontal, Stethoscope, Gauge, Equal,
   Database, LineChart, Brain, FileOutput, Eraser, BarChart2,
@@ -98,26 +99,56 @@ const SIDEBAR_GROUPS: readonly SidebarGroup[] = [
 
 const normalize = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
+const OPEN_KEY = 'openstats_canvas_open_families';
+const DEFAULT_OPEN: CanvasCategoryKey[] = ['source', 'preparation', 'stats'];
+
+function readOpen(): Set<CanvasCategoryKey> {
+  try {
+    const saved = JSON.parse(localStorage.getItem(OPEN_KEY) ?? 'null');
+    if (Array.isArray(saved)) return new Set(saved);
+  } catch { /* préférence illisible : valeurs par défaut */ }
+  return new Set(DEFAULT_OPEN);
+}
+
+function BlockItem({ item, color }: { item: SidebarItem; color: string }) {
+  const Icon = item.icon;
+  return (
+    <li
+      draggable
+      onDragStart={event => {
+        event.dataTransfer.setData('application/reactflow', item.type);
+        event.dataTransfer.effectAllowed = 'move';
+      }}
+      className="os-blocks-item"
+      title={`Glisser « ${item.label} » sur le canvas`}
+    >
+      <Icon aria-hidden="true" style={{ color }} />
+      <span>{item.label}</span>
+    </li>
+  );
+}
+
 /**
- * Palette latérale du Canvas : recherche, onglets de famille, puis les blocs
- * de la famille choisie seulement, pour que la liste tienne sans défiler.
+ * Palette latérale du Canvas : recherche, puis familles repliables.
+ * Toutes les familles restent visibles ; on ouvre celles dont on a besoin
+ * (choix mémorisé), la recherche parcourt tous les blocs.
  */
 export default function Sidebar() {
-  const [family, setFamily] = useState<CanvasCategoryKey>('source');
+  const [open, setOpen] = useState<Set<CanvasCategoryKey>>(readOpen);
   const [query, setQuery] = useState('');
   const needle = normalize(query.trim());
 
-  const visible = needle
-    ? SIDEBAR_GROUPS.flatMap(group => group.items
-      .filter(item => normalize(item.label).includes(needle))
-      .map(item => ({ item, category: group.category })))
-    : (SIDEBAR_GROUPS.find(group => group.category === family)?.items ?? [])
-      .map(item => ({ item, category: family }));
+  const toggle = (category: CanvasCategoryKey) => setOpen(prev => {
+    const next = new Set(prev);
+    if (next.has(category)) next.delete(category); else next.add(category);
+    localStorage.setItem(OPEN_KEY, JSON.stringify([...next]));
+    return next;
+  });
 
-  const onDragStart = (event: React.DragEvent, nodeType: string) => {
-    event.dataTransfer.setData('application/reactflow', nodeType);
-    event.dataTransfer.effectAllowed = 'move';
-  };
+  const groups = SIDEBAR_GROUPS.map(group => ({
+    ...group,
+    items: needle ? group.items.filter(item => normalize(item.label).includes(needle)) : group.items,
+  })).filter(group => !needle || group.items.length > 0);
 
   return (
     <aside className="os-blocks" aria-label="Palette des blocs du pipeline">
@@ -132,45 +163,33 @@ export default function Sidebar() {
         />
       </label>
 
-      {!needle && (
-        <div className="os-blocks-tabs" role="tablist" aria-label="Familles de blocs">
-          {SIDEBAR_GROUPS.map(group => {
-            const meta = CANVAS_CATEGORIES[group.category];
-            return (
-              <button
-                key={group.category}
-                type="button"
-                role="tab"
-                aria-selected={family === group.category}
-                className="os-blocks-tab ui-focusable"
-                style={{ '--family': meta.color } as React.CSSProperties}
-                onClick={() => setFamily(group.category)}
-              >
-                {meta.label}<span>{group.items.length}</span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      <ul className="os-blocks-list ui-scroll" role={needle ? undefined : 'tabpanel'}>
-        {visible.map(({ item, category }) => {
-          const Icon = item.icon;
+      <div className="os-blocks-list ui-scroll">
+        {groups.map(group => {
+          const meta = CANVAS_CATEGORIES[group.category];
+          const expanded = needle !== '' || open.has(group.category);
           return (
-            <li
-              key={item.type}
-              draggable
-              onDragStart={event => onDragStart(event, item.type)}
-              className="os-blocks-item"
-              title={`Glisser « ${item.label} » sur le canvas`}
-            >
-              <Icon aria-hidden="true" style={{ color: CANVAS_CATEGORIES[category].color }} />
-              <span>{item.label}</span>
-            </li>
+            <section key={group.category} className="os-blocks-group" style={{ '--family': meta.color } as React.CSSProperties}>
+              <button
+                type="button"
+                className="os-blocks-family ui-focusable"
+                aria-expanded={expanded}
+                onClick={() => toggle(group.category)}
+                disabled={needle !== ''}
+              >
+                <ChevronRight aria-hidden="true" />
+                {meta.label}
+                <span>{group.items.length}</span>
+              </button>
+              {expanded && (
+                <ul>
+                  {group.items.map(item => <BlockItem key={item.type} item={item} color={meta.color} />)}
+                </ul>
+              )}
+            </section>
           );
         })}
-        {visible.length === 0 && <li className="os-blocks-empty">Aucun bloc ne correspond.</li>}
-      </ul>
+        {groups.length === 0 && <p className="os-blocks-empty">Aucun bloc ne correspond.</p>}
+      </div>
     </aside>
   );
 }
