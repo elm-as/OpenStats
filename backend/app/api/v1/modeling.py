@@ -41,6 +41,7 @@ def train_models(dataset_id):
         response = {
             "task_type": results["task_type"],
             "ranking": results["ranking"],
+            "baselines": results.get("baselines", []),
             "failed": results["failed"],
             "best_model_key": results["best_model_key"],
             "shap": results.get("shap"),
@@ -69,6 +70,7 @@ def get_model_results(dataset_id):
     response = {
         "task_type": results.get("task_type"),
         "ranking": results.get("ranking", []),
+        "baselines": results.get("baselines", []),
         "failed": results.get("failed", []),
         "best_model_key": results.get("best_model_key"),
         "shap": results.get("shap"),

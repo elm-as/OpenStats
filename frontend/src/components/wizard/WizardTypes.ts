@@ -58,9 +58,13 @@ export function fmt(val: number | undefined): string {
   return val.toFixed(3);
 }
 
-export function fmtMetric(val: number | undefined): string {
-  if (val == null) return '—';
-  return val.toFixed(4);
+/** Métrique lisible : milliers groupés sans décimales, petites valeurs à 3 décimales. */
+export function fmtMetric(val: number | undefined | null): string {
+  if (val == null || !Number.isFinite(val)) return '—';
+  const abs = Math.abs(val);
+  if (abs >= 1000) return val.toLocaleString('fr-FR', { maximumFractionDigits: 0 });
+  if (abs >= 100) return val.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+  return val.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 }
 
 export function getModelsForType(analysisKey: string) {

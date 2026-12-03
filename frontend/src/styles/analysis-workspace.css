@@ -167,3 +167,12 @@
 .os-chart-busy { position: absolute; top: 12px; right: 12px; z-index: 2; width: 16px; height: 16px; color: var(--ui-text-muted); }
 .os-chart-error { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 10px; border-radius: var(--ui-radius); background: var(--ui-danger-soft); font-size: 13px; color: var(--ui-text); }
 .os-chart-error svg { width: 15px; height: 15px; color: var(--ui-danger); }
+
+/* Verdict d'un classement de modèles */
+.os-model-verdict { margin-bottom: 12px; }
+.os-verdict.is-critical { background: var(--ui-danger-soft); }
+.os-verdict.is-critical .os-verdict-mark { background: var(--ui-danger); }
+.os-model-reasons { margin: 0; padding: 10px 16px 12px 34px; display: grid; gap: 4px; font-size: 13px; color: var(--ui-text-secondary); }
+.os-model-reasons li { list-style: disc; }
+.os-row-baseline td { font-style: italic; color: var(--ui-text-muted); background: var(--ui-bg-sunken); }
+.os-row-beats { color: var(--ui-success); font-weight: 700; }

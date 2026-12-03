@@ -3,24 +3,21 @@ import { Trophy, Target, Zap } from 'lucide-react';
 import type { ModelResults } from '../../types';
 import { FeatureImportance } from '../viz';
 import { fmtMetric } from './WizardTypes';
+import { ModelVerdict } from '../results/ModelVerdict';
 
 export function ModelingResults({ results }: { results: ModelResults }) {
-  const isCriticalR2 =
-    results.task_type === 'regression' &&
-    results.ranking.length > 0 &&
-    (results.ranking[0].metrics.r2 as number) < 0;
+  const isRegression = results.task_type === 'regression';
+  const rows = [...results.ranking, ...(results.baselines ?? []).map(b => ({ ...b, rank: 0, cv_scores: undefined }))];
 
   return (
     <>
+      <ModelVerdict {...results} />
       <div className="ui-panel overflow-hidden mb-3">
         <header className="ui-panel-header">
           <span className="flex items-center gap-2" style={{ color: 'var(--ui-text)' }}>
             <Trophy className="w-4 h-4 text-amber-500" />
             Classement des modèles ({results.task_type})
           </span>
-          {isCriticalR2 && (
-            <span className="ui-tag ui-tag-warning">R² test négatif vs moyenne</span>
-          )}
         </header>
         <div className="overflow-x-auto">
           <table className="ui-table w-full text-sm">
@@ -28,7 +25,7 @@ export function ModelingResults({ results }: { results: ModelResults }) {
               <tr>
                 <th className="ui-th-num text-right py-2 px-3 w-12">#</th>
                 <th className="text-left py-2 px-3">Modèle</th>
-                {results.task_type === 'regression' ? (
+                {isRegression ? (
                   <>
                     <th className="ui-th-num text-right py-2 px-3">R²</th>
                     <th className="ui-th-num text-right py-2 px-3">RMSE</th>
@@ -45,20 +42,26 @@ export function ModelingResults({ results }: { results: ModelResults }) {
               </tr>
             </thead>
             <tbody>
-              {results.ranking.map(r => (
+              {rows.map(r => (
                 <tr
                   key={r.model_key}
+                  className={'baseline' in r ? 'os-row-baseline' : undefined}
                   style={r.rank === 1 ? { background: 'var(--ui-accent-soft)' } : undefined}
                 >
                   <td className="py-2 px-3 ui-td-num">
                     {r.rank === 1 ? (
                       <Trophy className="w-3.5 h-3.5 text-amber-500 inline-block" />
                     ) : (
-                      r.rank
+                      r.rank || ''
                     )}
                   </td>
-                  <td className="py-2 px-3 font-medium">{r.model_name}</td>
-                  {results.task_type === 'regression' ? (
+                  <td className="py-2 px-3 font-medium">
+                    {r.model_name}
+                    {'beats_baseline' in r && r.beats_baseline && (
+                      <span className="os-row-beats" title="Fait mieux que la prévision naïve"> ✓</span>
+                    )}
+                  </td>
+                  {isRegression ? (
                     <>
                       <td className={`py-2 px-3 ui-td-num text-xs ${(r.metrics.r2 as number) < 0 ? 'ui-t-danger font-semibold' : ''}`}>
                         {fmtMetric(r.metrics.r2 as number)}
@@ -84,9 +87,9 @@ export function ModelingResults({ results }: { results: ModelResults }) {
                     </>
                   )}
                   <td className="py-2 px-3 ui-td-num text-xs">
-                    {r.cv_scores?.mean != null ? (
+                    {r.cv_scores && r.cv_scores.mean != null ? (
                       <span title={(r.cv_scores as any)?.rmse_mean ? `CV RMSE: ${(r.cv_scores as any).rmse_mean}` : undefined}>
-                        {r.cv_scores.mean.toFixed(4)}
+                        {fmtMetric(r.cv_scores.mean)}
                       </span>
                     ) : (
                       '—'

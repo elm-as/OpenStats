@@ -152,6 +152,14 @@ def _dispatch(step: PipelineStep, df: pd.DataFrame, ctx: dict[str, Any]) -> Any:
         )
         if result.get("ranking"):
             result["best"] = result["ranking"][0]
+        split = data.get("split_info", {})
+        result["data_split"] = {
+            "train_size": len(data["X_train"]),
+            "test_size": len(data["X_test"]),
+            "features": data["feature_names"],
+            "strategy": split.get("strategy"),
+            "temporal_column": split.get("temporal_column"),
+        }
         result["target"] = target
         return result
 
