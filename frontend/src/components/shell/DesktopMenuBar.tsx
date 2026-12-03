@@ -31,10 +31,11 @@ const MENU_GROUPS: readonly MenuGroup[] = [
     label: 'Analyses',
     items: [
       { id: 'explorer', label: 'Explorateur Adaptatif (FDR)', shortcut: 'Alt+3', action: 'navigate:/explorer' },
-      { id: 'method', label: 'Méthodologie guidée (11 étapes)', shortcut: 'Alt+5', action: 'navigate:/analyzer' },
       { id: 'studio', label: 'Catalogue des analyses', shortcut: 'Alt+4', action: 'navigate:/analyzer?tab=studio' },
-      { id: 'canvas', label: 'Canvas nodal', shortcut: 'Alt+6', action: 'navigate:/canvas', separatorBefore: true },
-      { id: 'recipes', label: 'Recettes & extensions', shortcut: 'Alt+7', action: 'navigate:/marketplace' },
+      { id: 'auto', label: 'Pipeline automatique & insights', shortcut: 'Alt+5', action: 'navigate:/analyzer?tab=overview' },
+      { id: 'method', label: 'Méthodologie guidée (11 étapes)', shortcut: 'Alt+6', action: 'navigate:/analyzer' },
+      { id: 'canvas', label: 'Canvas nodal', shortcut: 'Alt+7', action: 'navigate:/canvas', separatorBefore: true },
+      { id: 'recipes', label: 'Recettes & extensions', shortcut: 'Alt+8', action: 'navigate:/marketplace' },
     ],
   },
   {

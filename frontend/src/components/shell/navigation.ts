@@ -1,5 +1,5 @@
 import {
-  Table2, ScanSearch, Compass, Workflow, FlaskConical, Network, Store, BookOpen, Settings,
+  Table2, ScanSearch, Compass, Workflow, FlaskConical, Sparkles, Network, Store, BookOpen, Settings,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -24,9 +24,10 @@ export const WORKBENCH_MODULES: readonly WorkbenchModule[] = [
   { key: 'prep', label: 'Typage & Nettoyage', shortLabel: 'Typage', hint: 'Profilage, types statistiques et versions', icon: ScanSearch, path: '/workflow', shortcut: '2' },
   { key: 'explorer', label: 'Explorateur FDR', shortLabel: 'Explorer', hint: 'Sondes adaptatives et contrôle Benjamini-Hochberg', icon: Compass, path: '/explorer', shortcut: '3' },
   { key: 'studio', label: 'Analyses', shortLabel: 'Analyses', hint: 'Tests, modèles, factorielle et séries temporelles', icon: FlaskConical, path: '/analyzer?tab=studio', shortcut: '4' },
-  { key: 'methodology', label: 'Méthodologie guidée', shortLabel: 'Méthode', hint: 'Pipeline en 11 étapes, remédiations et benchmark', icon: Workflow, path: '/analyzer', shortcut: '5' },
-  { key: 'canvas', label: 'Canvas nodal', shortLabel: 'Canvas', hint: 'Graphe visuel DuckDB et export de code', icon: Network, path: '/canvas', shortcut: '6' },
-  { key: 'marketplace', label: 'Recettes', shortLabel: 'Recettes', hint: 'Modèles réutilisables et extensions', icon: Store, path: '/marketplace', shortcut: '7' },
+  { key: 'auto', label: 'Automatique', shortLabel: 'Auto', hint: 'Pipeline automatique et synthèse des insights', icon: Sparkles, path: '/analyzer?tab=overview', shortcut: '5' },
+  { key: 'methodology', label: 'Méthodologie guidée', shortLabel: 'Méthode', hint: 'Pipeline en 11 étapes, remédiations et benchmark', icon: Workflow, path: '/analyzer', shortcut: '6' },
+  { key: 'canvas', label: 'Canvas nodal', shortLabel: 'Canvas', hint: 'Graphe visuel DuckDB et export de code', icon: Network, path: '/canvas', shortcut: '7' },
+  { key: 'marketplace', label: 'Recettes', shortLabel: 'Recettes', hint: 'Modèles réutilisables et extensions', icon: Store, path: '/marketplace', shortcut: '8' },
 ];
 
 export const UTILITY_MODULES: readonly WorkbenchModule[] = [
@@ -34,20 +35,22 @@ export const UTILITY_MODULES: readonly WorkbenchModule[] = [
   { key: 'settings', label: 'Paramètres', shortLabel: 'Réglages', hint: 'Apparence et moteur analytique', icon: Settings, path: '/settings' },
 ];
 
-const STUDIO_TABS = new Set(['studio', 'overview', 'insights']);
+const AUTO_TABS = new Set(['overview', 'insights']);
 
 /** Indique si un module correspond à l'emplacement courant. */
 export function isModuleActive(key: string, pathname: string, search: string): boolean {
   const inAnalyzer = pathname.startsWith('/analyzer');
   const tab = new URLSearchParams(search).get('tab');
   const isPrepTab = inAnalyzer && tab === 'prep';
-  const isStudioTab = inAnalyzer && tab !== null && STUDIO_TABS.has(tab);
+  const isStudioTab = inAnalyzer && tab === 'studio';
+  const isAutoTab = inAnalyzer && tab !== null && AUTO_TABS.has(tab);
   switch (key) {
     case 'data': return pathname === '/';
     case 'prep': return pathname.startsWith('/workflow') || isPrepTab;
     case 'explorer': return pathname.startsWith('/explorer');
     case 'studio': return isStudioTab;
-    case 'methodology': return inAnalyzer && !isPrepTab && !isStudioTab;
+    case 'auto': return isAutoTab;
+    case 'methodology': return inAnalyzer && !isPrepTab && !isStudioTab && !isAutoTab;
     case 'canvas': return pathname.startsWith('/canvas');
     case 'marketplace': return pathname.startsWith('/marketplace');
     case 'docs': return pathname.startsWith('/docs');

@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Activity, BarChart2, Database, Upload, Sliders } from 'lucide-react';
+import { Activity, BarChart2, Database, Upload } from 'lucide-react';
 import AutoPipelinePanel from '../components/pipeline/AutoPipelinePanel';
 import InsightsPanel from '../components/results/InsightsPanel';
 import DataPrepPanel from '../components/transform/DataPrepPanel';
@@ -10,13 +10,15 @@ import { EmptyState, PageHeader, SkeletonTable } from '../components/ui';
 
 const AnalysisWizard = lazy(() => import('../components/wizard/AnalysisWizard'));
 
-const STUDIO_TABS = [
-  { key: 'studio', label: 'Catalogue', icon: Sliders },
+// Module « Automatique » : pipeline de bout en bout et synthèse des insights.
+const AUTO_TABS = [
   { key: 'overview', label: 'Pipeline automatique', icon: Activity },
   { key: 'insights', label: 'Synthèse des insights', icon: BarChart2 },
 ] as const;
 
-type StudioSubMode = (typeof STUDIO_TABS)[number]['key'];
+type AutoSubMode = (typeof AUTO_TABS)[number]['key'];
+type StudioSubMode = 'studio' | AutoSubMode;
+const STUDIO_TABS = [{ key: 'studio' }, ...AUTO_TABS] as const;
 type AnalyzerTab = 'methodology' | 'prep' | StudioSubMode;
 const STUDIO_KEYS = new Set<string>(STUDIO_TABS.map(t => t.key));
 
@@ -66,12 +68,20 @@ export default function AnalyzerPage() {
 
   return (
     <div className="flex flex-col" style={{ gap: 'var(--ui-gap-3)' }}>
-      {tab !== 'methodology' && tab !== 'prep' && (
-        <PageHeader<StudioSubMode>
+      {tab === 'studio' && (
+        <PageHeader
           eyebrow={<>Jeu actif · <span className="ui-num">{active.name}</span></>}
           title="Analyses"
           description="Les méthodes compatibles avec les variables du jeu actif sont activées."
-          tabs={STUDIO_TABS.map(entry => ({
+        />
+      )}
+
+      {(tab === 'overview' || tab === 'insights') && (
+        <PageHeader<AutoSubMode>
+          eyebrow={<>Jeu actif · <span className="ui-num">{active.name}</span></>}
+          title="Automatique"
+          description="OpenStats enchaîne seul profilage, tests et modèles, puis résume ce qu’il a trouvé."
+          tabs={AUTO_TABS.map(entry => ({
             value: entry.key,
             label: entry.label,
             icon: <entry.icon className="w-4 h-4" aria-hidden="true" />,
