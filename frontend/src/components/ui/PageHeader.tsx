@@ -7,8 +7,6 @@ export interface PageTab<T extends string> {
 }
 
 interface Props<T extends string> {
-  /** Surtitre court (module, jeu actif). */
-  eyebrow?: ReactNode;
   title: string;
   description?: ReactNode;
   actions?: ReactNode;
@@ -18,22 +16,17 @@ interface Props<T extends string> {
 }
 
 /**
- * En-tête de page de l'atelier : titre éditorial en serif,
- * description, actions à droite et onglets soulignés en pied.
+ * En-tête de page compact, sur une seule ligne : titre en serif,
+ * onglets soulignés, actions à droite. La description passe en infobulle
+ * pour laisser la hauteur au contenu ; le surtitre n'est plus affiché
+ * (le jeu actif est déjà dans la barre de titre).
  */
 export function PageHeader<T extends string>({
-  eyebrow, title, description, actions, tabs, activeTab, onTabChange,
+  title, description, actions, tabs, activeTab, onTabChange,
 }: Props<T>) {
   return (
-    <header className={`os-page-header${tabs ? ' has-tabs' : ''}`}>
-      <div className="os-page-header-main">
-        <div className="os-page-header-text">
-          {eyebrow && <p className="os-page-eyebrow">{eyebrow}</p>}
-          <h1 className="os-page-title">{title}</h1>
-          {description && <p className="os-page-description">{description}</p>}
-        </div>
-        {actions && <div className="os-page-actions">{actions}</div>}
-      </div>
+    <header className="os-page-header">
+      <h1 className="os-page-title" title={typeof description === 'string' ? description : undefined}>{title}</h1>
       {tabs && (
         <div className="os-page-tabs" role="tablist" aria-label={title}>
           {tabs.map(tab => (
@@ -51,6 +44,7 @@ export function PageHeader<T extends string>({
           ))}
         </div>
       )}
+      {actions && <div className="os-page-actions">{actions}</div>}
     </header>
   );
 }

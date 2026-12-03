@@ -12,8 +12,8 @@ const AnalysisWizard = lazy(() => import('../components/wizard/AnalysisWizard'))
 
 // Module « Automatique » : pipeline de bout en bout et synthèse des insights.
 const AUTO_TABS = [
-  { key: 'overview', label: 'Pipeline automatique', icon: Activity },
-  { key: 'insights', label: 'Synthèse des insights', icon: BarChart2 },
+  { key: 'overview', label: 'Pipeline', icon: Activity },
+  { key: 'insights', label: 'Insights', icon: BarChart2 },
 ] as const;
 
 type AutoSubMode = (typeof AUTO_TABS)[number]['key'];
@@ -70,7 +70,6 @@ export default function AnalyzerPage() {
     <div className="flex flex-col" style={{ gap: 'var(--ui-gap-3)' }}>
       {tab === 'studio' && (
         <PageHeader
-          eyebrow={<>Jeu actif · <span className="ui-num">{active.name}</span></>}
           title="Analyses"
           description="Les méthodes compatibles avec les variables du jeu actif sont activées."
         />
@@ -78,7 +77,6 @@ export default function AnalyzerPage() {
 
       {(tab === 'overview' || tab === 'insights') && (
         <PageHeader<AutoSubMode>
-          eyebrow={<>Jeu actif · <span className="ui-num">{active.name}</span></>}
           title="Automatique"
           description="OpenStats enchaîne seul profilage, tests et modèles, puis résume ce qu’il a trouvé."
           tabs={AUTO_TABS.map(entry => ({

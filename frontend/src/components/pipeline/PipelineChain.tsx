@@ -48,10 +48,10 @@ export function PipelineChain({ steps, onToggleEnabled, onToggleExpanded, onMove
                   <span className="os-chain-art"><StatGlyph name={look.glyph} /></span>
                   <div className="os-chain-text">
                     <strong>{plainText(step.label)}</strong>
-                    <span>{plainText(step.rationale)}</span>
                     {chips.length > 0 && (
                       <span className="os-chain-params">{chips.map(chip => <span key={chip}>{chip}</span>)}</span>
                     )}
+                    <span title={plainText(step.rationale)}>{plainText(step.rationale)}</span>
                   </div>
                   <div className="os-chain-tools">
                     <button type="button" className="os-chain-tool ui-focusable" aria-pressed={!!step.isExpanded} onClick={() => onToggleExpanded(index)} title="Réglages de l’étape" aria-label={`Réglages : ${step.label}`}>

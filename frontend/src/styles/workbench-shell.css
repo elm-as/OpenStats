@@ -255,7 +255,7 @@
   width: 100%;
   max-width: 1680px;
   margin: 0 auto;
-  padding: clamp(14px, 2vw, 28px) clamp(14px, 2.4vw, 36px) 40px;
+  padding: clamp(10px, 1.4vw, 18px) clamp(14px, 2.4vw, 32px) 24px;
 }
 
 /* ── Repli responsive ───────────────────────────────────────────── */

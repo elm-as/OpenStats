@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
-import { ArrowRight, Loader2, Sparkles } from 'lucide-react';
+import { ArrowRight, Loader2 } from 'lucide-react';
 import { StatGlyph } from '../viz/StatGlyph';
-import { TargetPicker } from './TargetPicker';
+import { TargetPicker, TypeLegend } from './TargetPicker';
 import { ModulePicker, type PipelineModule } from './ModulePicker';
 import { TASK_MODES, type TaskType } from './pipelinePresentation';
 
@@ -27,9 +27,9 @@ const PRESETS = [
   { id: 'minimal', label: 'Minimal' },
 ] as const;
 
-function SectionHead({ index, title, hint, children }: { index: number; title: string; hint?: string; children?: React.ReactNode }) {
+function SectionHead({ index, title, hint, tooltip, children }: { index: number; title: string; hint?: string; tooltip?: string; children?: React.ReactNode }) {
   return (
-    <header className="os-auto-section-head">
+    <header className="os-auto-section-head" title={tooltip}>
       <span className="os-auto-section-index ui-num">{index}</span>
       <h2>{title}</h2>
       {hint && <p>{hint}</p>}
@@ -45,10 +45,9 @@ export function AutoPipelineConfigStage(props: AutoPipelineConfigStageProps) {
   return (
     <div className="os-auto-config">
       <section className="os-auto-section">
-        <SectionHead index={1} title="Variable à expliquer" hint="Le choix de la cible oriente les modules recommandés." />
-        {props.smartFeedback && (
-          <p className="os-auto-feedback"><Sparkles aria-hidden="true" />{props.smartFeedback}</p>
-        )}
+        <SectionHead index={1} title="Variable à expliquer" tooltip={props.smartFeedback ?? undefined}>
+          <TypeLegend />
+        </SectionHead>
         <TargetPicker
           profile={props.profile}
           columns={props.allColumns}
@@ -69,12 +68,10 @@ export function AutoPipelineConfigStage(props: AutoPipelineConfigStageProps) {
               className="os-mode ui-focusable"
               style={{ '--family': mode.tone } as CSSProperties}
               onClick={() => props.onSelectTaskType(mode.id)}
+              title={mode.hint}
             >
               <span className="os-mode-art"><StatGlyph name={mode.glyph} /></span>
-              <span className="os-mode-text">
-                <strong>{mode.label}</strong>
-                <span>{mode.hint}</span>
-              </span>
+              <strong className="os-mode-text">{mode.label}</strong>
             </button>
           ))}
         </div>
@@ -84,7 +81,7 @@ export function AutoPipelineConfigStage(props: AutoPipelineConfigStageProps) {
         <SectionHead
           index={3}
           title="Modules"
-          hint={`${moduleCount} activé${moduleCount > 1 ? 's' : ''} · dépendances gérées automatiquement`}
+          hint={`${moduleCount} activé${moduleCount > 1 ? 's' : ''}`}
         >
           {PRESETS.map(preset => (
             <button
