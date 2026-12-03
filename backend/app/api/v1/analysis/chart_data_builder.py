@@ -193,6 +193,9 @@ def _build_continuous_series(req: _ChartRequest, df_work: pd.DataFrame, x_work_c
     return {**req.base_result, "data": records, "series": req.y_cols}
 
 
+MAX_SERIES_POINTS = 1000
+
+
 def build_chart_data(df: pd.DataFrame, chart_type: str = "auto", **opts: Any) -> dict:
     """Construit les données de graphique selon le type demandé."""
     aggregation = opts.get("aggregation", "mean")
@@ -252,6 +255,9 @@ def build_chart_data(df: pd.DataFrame, chart_type: str = "auto", **opts: Any) ->
                 df_work["__x_time_bucket__"] = bucketed
                 x_work_col = "__x_time_bucket__"
 
+    # La limite « top N » vaut pour des catégories ; une courbe dans le temps se trace en entier.
+    if req.chart_type in ("line", "area") or x_work_col == "__x_time_bucket__":
+        req.top_n = max(req.top_n, MAX_SERIES_POINTS)
     if not pd.api.types.is_numeric_dtype(df_work[x_work_col]) or df_work[x_work_col].nunique() <= 30:
         return _build_grouped_categories(req, df_work, x_work_col)
     return _build_continuous_series(req, df_work, x_work_col)
