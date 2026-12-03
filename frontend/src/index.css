@@ -5,6 +5,8 @@
 @import './styles/legacy-palette-bridge.css';
 @import './styles/studio-primitives.css';
 @import './styles/studio-data.css';
+@import './styles/ui-overlays.css';
+@import './styles/ui-controls.css';
 @import './styles/base.css';
 @import './styles/components.css';
 @import './styles/components-layout.css';

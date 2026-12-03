@@ -8,7 +8,7 @@
   color: var(--ui-text);
   font-family: var(--ui-font);
   font-size: var(--ui-fs-base);
-  font-feature-settings: 'cv02', 'cv03', 'cv04', 'tnum';
+  font-feature-settings: 'tnum', 'lnum';
 }
 
 /* Ergonomie bureau : le chrome applicatif ne se sélectionne pas au clic-glissé. */
