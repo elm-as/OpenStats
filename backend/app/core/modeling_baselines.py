@@ -47,6 +47,10 @@ def classification_baselines(data: dict) -> list[dict[str, Any]]:
              "baseline": True, "metrics": {"accuracy": round(accuracy, 6)}}]
 
 
+def _fr(value: float) -> str:
+    return f"{value:.2f}".replace(".", ",").replace("-", "−")
+
+
 def _cv_contradiction(ranking: list[dict]) -> str | None:
     """Le gagnant du test est-il nettement battu en validation croisée ? Choix alors fragile."""
     scored = [r for r in ranking if (r.get("cv_scores") or {}).get("mean") is not None]
@@ -59,8 +63,8 @@ def _cv_contradiction(ranking: list[dict]) -> str | None:
         return None
     return (
         f"{ranking[0]['model_name']} gagne sur le test mais se classe mal en validation croisée "
-        f"(CV {winner_cv:.2f}) : choix fragile, {by_cv['model_name']} est plus stable "
-        f"(CV {by_cv['cv_scores']['mean']:.2f})."
+        f"(score de validation croisée {_fr(winner_cv)}) : choix fragile, {by_cv['model_name']} est plus stable "
+        f"({_fr(by_cv['cv_scores']['mean'])})."
     )
 
 

@@ -16,6 +16,22 @@ def _build_export_filename(dataset_id: str, ext: str) -> str:
     return f"export_{dataset_id}_{timestamp}.{ext}"
 
 
+def _send_report(dataset_id: str, fmt: str, title: str | None = None, figures: list | None = None):
+    """Rapport d'analyse (moteur app.core.report) envoyé en pièce jointe."""
+    from app.services.report_service import dataset_report
+    if title == "Rapport d'Analyse":  # valeur par défaut du schéma : on garde le titre du rapport
+        title = None
+    try:
+        path, filename, mime = dataset_report(dataset_id, fmt, title=title, figures=figures)
+    except LookupError as e:
+        return jsonify({"error": str(e)}), 404
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    except Exception as e:
+        return jsonify({"error": f"Erreur de génération du rapport : {e}"}), 500
+    return send_file(path, as_attachment=True, download_name=filename, mimetype=mime)
+
+
 @api_v1_bp.route("/datasets/<dataset_id>/report", methods=["POST"])
 def generate_report(dataset_id):
     """
@@ -30,23 +46,7 @@ def generate_report(dataset_id):
     if err:
         return jsonify(err), 400
 
-    try:
-        output_path = dataset_manager.generate_pdf_report(
-            dataset_id=dataset_id,
-            title=data["title"],
-            organization=data["organization"],
-        )
-
-        return send_file(
-            output_path,
-            as_attachment=True,
-            download_name=output_path.split("/")[-1].split("\\")[-1],
-            mimetype="application/pdf",
-        )
-    except ValueError as e:
-        return jsonify({"error": str(e)}), 404
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
+    return _send_report(dataset_id, "pdf", data.get("title"))
 
 
 @api_v1_bp.route("/datasets/<dataset_id>/export/<fmt>", methods=["POST"])
@@ -97,15 +97,7 @@ def export_dataset(dataset_id, fmt):
             )
 
         elif fmt == "html":
-            from app.core.export import export_html
-            filename = _build_export_filename(dataset_id, "html")
-            output_path = os.path.join(base_dir, filename)
-            export_html(output_path, bundle)
-            return send_file(
-                output_path, as_attachment=True,
-                download_name=filename,
-                mimetype="text/html",
-            )
+            return _send_report(dataset_id, "html", data.get("title"))
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
@@ -121,8 +113,11 @@ def professional_report(dataset_id, fmt):
     Formats : pdf | docx | pptx
     """
     fmt = (fmt or "").lower()
-    if fmt not in ("pdf", "docx", "pptx"):
-        return jsonify({"error": f"Format '{fmt}' non supporté. Utilisez pdf, docx ou pptx."}), 400
+    if fmt not in ("pdf", "docx", "pptx", "html"):
+        return jsonify({"error": f"Format '{fmt}' non supporté. Utilisez pdf, docx, html ou pptx."}), 400
+    if fmt != "pptx":
+        body = request.get_json(silent=True) or {}
+        return _send_report(dataset_id, fmt, body.get("title"), body.get("figures"))
 
     ds = dataset_manager.get(dataset_id)
     if ds is None:
