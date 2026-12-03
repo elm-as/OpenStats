@@ -5,6 +5,7 @@ __pycache__/
 .env
 uploads/
 data/
+!frontend/src/docs/data/
 reports/
 *.egg-info/
 dist/
