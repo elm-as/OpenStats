@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import ContextBar from './ContextBar';
-import DesktopRibbon from './DesktopRibbon';
-import WorkflowStepper from './WorkflowStepper';
-import { NAV_ENTRIES } from './NavRail';
+import TitleBar from './TitleBar';
+import ActivityBar from './ActivityBar';
+import { WORKBENCH_MODULES } from './navigation';
 import CommandPalette, { type Command } from './CommandPalette';
 import StatusBar, { StatusProvider } from './StatusBar';
 import { useWorkspace } from './useWorkspace';
@@ -32,8 +31,8 @@ function readStored<T extends string>(key: string, allowed: readonly T[], fallba
 }
 
 /**
- * Châssis applicatif bureau : barre de contexte, ruban d'analyses,
- * stepper analytique discret, zone de travail et barre de statut.
+ * Châssis de l'atelier : barre de titre unique, barre d'activité verticale,
+ * zone de travail et barre de statut.
  */
 export default function AppShell() {
   const navigate = useNavigate();
@@ -141,7 +140,7 @@ export default function AppShell() {
       label: 'Atelier statistique libre (Tests, Séries, R/Python)',
       hint: 'Tests d’hypothèses, graphiques, ACP/AFC, scénarios & extensions',
       keywords: 'wizard test chi2 anova acp afc scenario monte carlo monaco',
-      shortcut: 'Alt+Shift+4',
+      shortcut: 'Alt+4',
       run: () => goTo('/analyzer?tab=studio'),
     },
     {
@@ -205,14 +204,8 @@ export default function AppShell() {
         return;
       }
 
-      if (event.altKey && event.shiftKey && (event.key === '4' || event.code === 'Digit4')) {
-        event.preventDefault();
-        goTo('/analyzer?tab=studio');
-        return;
-      }
-
       if (event.altKey && !event.shiftKey && /^[1-9]$/.test(event.key)) {
-        const entry = NAV_ENTRIES.find(item => item.shortcut === event.key);
+        const entry = WORKBENCH_MODULES.find(item => item.shortcut === event.key);
         if (entry) {
           event.preventDefault();
           goTo(entry.path);
@@ -229,11 +222,11 @@ export default function AppShell() {
   return (
     <StatusProvider>
       <div className="ui-root h-screen flex flex-col overflow-hidden">
-        <ContextBar
+        <TitleBar
           datasets={workspace.datasets}
           active={workspace.active}
           isFetching={workspace.isFetching}
-          onSelect={workspace.selectDataset}
+          onSelectDataset={workspace.selectDataset}
           onRefresh={workspace.refetch}
           onOpenPalette={() => setPaletteOpen(true)}
           onMenuAction={handleMenuAction}
@@ -245,10 +238,8 @@ export default function AppShell() {
           onTogglePinned={() => dispatch(togglePinnedDrawer())}
         />
 
-        <DesktopRibbon activeDatasetId={workspace.activeId} buildHref={buildHref} />
-        <WorkflowStepper activeDatasetId={workspace.activeId} buildHref={buildHref} />
-
         <div className="flex-1 flex min-h-0">
+          <ActivityBar activeDatasetId={workspace.activeId} buildHref={buildHref} />
           {isFullBleed ? (
             <main
               className="flex-1 min-w-0 flex flex-col overflow-hidden relative"
@@ -261,7 +252,7 @@ export default function AppShell() {
               className="flex-1 min-w-0 overflow-y-auto ui-scroll"
               style={{ background: 'var(--ui-bg-app)' }}
             >
-              <div style={{ padding: 'var(--ui-gap-3)', width: '100%' }}>
+              <div className="os-page">
                 <Outlet />
               </div>
             </main>

@@ -1,0 +1,99 @@
+import { Link } from 'react-router-dom';
+import { Bookmark, Moon, Rows3, Rows4, Search, Sun } from 'lucide-react';
+import type { DatasetSummary } from '../../types';
+import DesktopMenuBar from './DesktopMenuBar';
+import DatasetSwitcher from './DatasetSwitcher';
+
+interface Props {
+  datasets: DatasetSummary[];
+  active: DatasetSummary | null;
+  isFetching: boolean;
+  onSelectDataset: (id: string) => void;
+  onRefresh: () => void;
+  onOpenPalette: () => void;
+  onMenuAction: (action: string) => void;
+  theme: 'dark' | 'light';
+  onToggleTheme: () => void;
+  density: 'compact' | 'comfortable';
+  onToggleDensity: () => void;
+  pinnedCount: number;
+  onTogglePinned: () => void;
+}
+
+const isDesktopApp = () =>
+  typeof window !== 'undefined'
+  && Boolean((window as unknown as { electronAPI?: { isDesktop?: boolean } }).electronAPI?.isDesktop);
+
+/**
+ * Barre de titre unique de l'atelier : marque, menus, jeu actif,
+ * recherche universelle (Ctrl+K) et préférences.
+ * Une grille à trois zones garde la recherche centrée et se replie
+ * proprement quand la fenêtre rétrécit.
+ */
+export default function TitleBar(props: Props) {
+  const isDesktop = isDesktopApp();
+  const rowHeightLabel = props.density === 'compact' ? '32 px' : '38 px';
+
+  return (
+    <header className={`os-titlebar${isDesktop ? ' is-desktop' : ''}`}>
+      <div className="os-titlebar-start">
+        <Link to="/" className="os-brand ui-focusable" title="OpenStats">
+          <span className="os-brand-mark" aria-hidden="true">σ</span>
+          <span className="os-brand-name">OpenStats</span>
+        </Link>
+        <DesktopMenuBar isDesktop={isDesktop} onAction={props.onMenuAction} />
+      </div>
+
+      <div className="os-titlebar-center">
+        <DatasetSwitcher
+          datasets={props.datasets}
+          active={props.active}
+          isFetching={props.isFetching}
+          onSelect={props.onSelectDataset}
+          onRefresh={props.onRefresh}
+        />
+        <button
+          type="button"
+          className="os-search ui-focusable"
+          onClick={props.onOpenPalette}
+          title="Rechercher une analyse, une variable ou une commande (Ctrl+K)"
+        >
+          <Search aria-hidden="true" />
+          <span className="os-search-text">Rechercher une analyse, une variable…</span>
+          <kbd className="os-search-kbd">Ctrl K</kbd>
+        </button>
+      </div>
+
+      <div className="os-titlebar-end">
+        <button
+          type="button"
+          className="os-titlebar-icon ui-focusable"
+          onClick={props.onToggleDensity}
+          title={`Densité des lignes : ${rowHeightLabel} (Ctrl+Shift+D)`}
+          aria-label={`Densité des lignes : ${rowHeightLabel}`}
+        >
+          {props.density === 'compact' ? <Rows4 aria-hidden="true" /> : <Rows3 aria-hidden="true" />}
+        </button>
+        <button
+          type="button"
+          className="os-titlebar-icon ui-focusable"
+          onClick={props.onToggleTheme}
+          title="Basculer le thème (Ctrl+Shift+T)"
+          aria-label={props.theme === 'dark' ? 'Passer au thème clair' : 'Passer au thème sombre'}
+        >
+          {props.theme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+        </button>
+        <button
+          type="button"
+          className={`os-titlebar-icon os-notes ui-focusable${props.pinnedCount > 0 ? ' has-items' : ''}`}
+          onClick={props.onTogglePinned}
+          title="Carnet de bord de l’analyste"
+          aria-label="Carnet de bord de l’analyste"
+        >
+          <Bookmark aria-hidden="true" />
+          {props.pinnedCount > 0 && <span className="os-notes-count ui-num">{props.pinnedCount}</span>}
+        </button>
+      </div>
+    </header>
+  );
+}

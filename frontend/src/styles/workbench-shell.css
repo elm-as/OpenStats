@@ -1,0 +1,280 @@
+/* ═══════════════════════════════════════════════════════════════════
+   CHÂSSIS DE L'ATELIER — barre de titre unique + barre d'activité.
+   Remplace ContextBar + DesktopRibbon + WorkflowStepper (phase 2).
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── Barre de titre ─────────────────────────────────────────────── */
+.os-titlebar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ui-gap-3);
+  height: 46px;
+  padding: 0 var(--ui-gap-3) 0 0;
+  flex-shrink: 0;
+  background: var(--ui-bg-sunken);
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.os-titlebar.is-desktop {
+  padding-right: 142px;
+  -webkit-app-region: drag;
+}
+
+.os-titlebar-start,
+.os-titlebar-center,
+.os-titlebar-end {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-gap-2);
+  min-width: 0;
+  -webkit-app-region: no-drag;
+}
+
+.os-titlebar-center { justify-content: center; }
+.os-titlebar-end { justify-content: flex-end; gap: 2px; }
+
+/* Marque : la case de la barre d'activité se prolonge dans le titre. */
+.os-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 14px 0 20px;
+  flex-shrink: 0;
+  color: var(--ui-text);
+  text-decoration: none;
+}
+
+.os-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--ui-radius);
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+  font-family: var(--ui-font-serif);
+  font-size: 19px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.18);
+}
+
+.os-brand-name {
+  font-family: var(--ui-font-serif);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+/* Jeu de données actif */
+.os-dataset { display: flex; align-items: center; gap: 2px; min-width: 0; }
+
+.os-dataset-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  min-width: 0;
+  max-width: 340px;
+  padding: 0 10px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  background: var(--ui-bg-panel);
+  color: var(--ui-text);
+  cursor: pointer;
+  transition: border-color var(--ui-dur-fast) var(--ui-ease), background var(--ui-dur-fast) var(--ui-ease);
+}
+
+.os-dataset-trigger:hover,
+.os-dataset-trigger[aria-expanded='true'] { border-color: var(--ui-border-strong); background: var(--ui-bg-raised); }
+
+.os-dataset-icon { width: 15px; height: 15px; flex-shrink: 0; color: var(--ui-accent); }
+.os-dataset-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; font-weight: 600; }
+.os-dataset-shape { flex-shrink: 0; font-size: 12px; color: var(--ui-text-muted); }
+.os-dataset-chevron { width: 14px; height: 14px; flex-shrink: 0; color: var(--ui-text-faint); }
+
+.os-dataset-popover { width: 360px; padding: 6px; }
+
+.os-dataset-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg-input);
+}
+.os-dataset-search svg { width: 14px; height: 14px; color: var(--ui-text-faint); }
+.os-dataset-search input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; color: var(--ui-text); font: inherit; font-size: 14px; }
+
+.os-dataset-list { max-height: 300px; overflow-y: auto; margin: 6px 0; padding: 0; list-style: none; }
+.os-dataset-empty { padding: 18px; text-align: center; font-size: 13px; color: var(--ui-text-muted); }
+
+.os-dataset-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-text);
+  text-align: left;
+  cursor: pointer;
+}
+.os-dataset-option:hover { background: var(--ui-bg-hover); }
+.os-dataset-option[aria-selected='true'] { background: var(--ui-accent-soft); }
+.os-dataset-option svg { width: 14px; height: 14px; color: var(--ui-accent); }
+.os-dataset-option-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; font-weight: 600; }
+.os-dataset-option-shape { font-size: 12px; color: var(--ui-text-muted); }
+.os-dataset-import { width: 100%; height: 34px; }
+
+/* Recherche universelle */
+.os-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: clamp(200px, 28vw, 420px);
+  height: 32px;
+  padding: 0 6px 0 12px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  background: var(--ui-bg-input);
+  color: var(--ui-text-muted);
+  font-size: 14px;
+  cursor: text;
+  transition: border-color var(--ui-dur-fast) var(--ui-ease), box-shadow var(--ui-dur-fast) var(--ui-ease);
+}
+.os-search:hover { border-color: var(--ui-border-strong); color: var(--ui-text-secondary); }
+.os-search > svg { width: 15px; height: 15px; flex-shrink: 0; }
+.os-search-text { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left; }
+
+.os-search-kbd {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg-panel);
+  font-family: var(--ui-font-mono);
+  font-size: 11px;
+  color: var(--ui-text-muted);
+}
+
+/* Boutons icône */
+.os-titlebar-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: var(--ui-radius);
+  background: transparent;
+  color: var(--ui-text-muted);
+  cursor: pointer;
+  transition: background var(--ui-dur-fast) var(--ui-ease), color var(--ui-dur-fast) var(--ui-ease);
+}
+.os-titlebar-icon:hover { background: var(--ui-bg-hover); color: var(--ui-text); }
+.os-titlebar-icon svg { width: 17px; height: 17px; }
+.os-titlebar-icon.has-items { color: var(--ui-accent-text); }
+
+.os-notes-count {
+  position: absolute;
+  top: 3px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+}
+
+/* ── Barre d'activité ───────────────────────────────────────────── */
+.os-activity {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 76px;
+  flex-shrink: 0;
+  padding: 8px 0;
+  overflow-y: auto;
+  background: var(--ui-bg-sunken);
+  border-right: 1px solid var(--ui-border);
+  scrollbar-width: none;
+}
+
+.os-activity-list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0 8px; list-style: none; }
+.os-activity-foot { padding-top: 8px; border-top: 1px solid var(--ui-border); margin-top: 8px; }
+
+.os-activity-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 58px;
+  border-radius: var(--ui-radius);
+  color: var(--ui-text-muted);
+  text-decoration: none;
+  transition: background var(--ui-dur-fast) var(--ui-ease), color var(--ui-dur-fast) var(--ui-ease);
+}
+.os-activity-item:hover { background: var(--ui-bg-hover); color: var(--ui-text); }
+
+.os-activity-item[aria-current='page'] {
+  background: var(--ui-accent-soft);
+  color: var(--ui-text);
+}
+.os-activity-item[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--ui-accent);
+}
+
+.os-activity-icon { width: 21px; height: 21px; }
+.os-activity-item[aria-current='page'] .os-activity-icon { color: var(--ui-accent); }
+.os-activity-label { font-size: 11.5px; font-weight: 600; line-height: 1; letter-spacing: 0.01em; }
+
+/* ── Zone de page ───────────────────────────────────────────────── */
+.os-page {
+  width: 100%;
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: clamp(14px, 2vw, 28px) clamp(14px, 2.4vw, 36px) 40px;
+}
+
+/* ── Repli responsive ───────────────────────────────────────────── */
+@media (max-width: 1360px) {
+  .os-dataset-shape { display: none; }
+}
+
+@media (max-width: 1100px) {
+  .os-search { width: 34px; padding: 0; justify-content: center; }
+  .os-search-text,
+  .os-search-kbd { display: none; }
+}
+
+@media (max-width: 900px) {
+  .os-brand-name { display: none; }
+  .os-brand { padding-left: 24px; }
+  .os-titlebar [role='menubar'] { display: none; }
+  .os-activity { width: 60px; }
+  .os-activity-label { display: none; }
+  .os-activity-item { height: 46px; }
+  .os-dataset-trigger { max-width: 200px; }
+}

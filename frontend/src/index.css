@@ -7,6 +7,8 @@
 @import './styles/studio-data.css';
 @import './styles/ui-overlays.css';
 @import './styles/ui-controls.css';
+@import './styles/workbench-shell.css';
+@import './styles/analysis-catalog.css';
 @import './styles/base.css';
 @import './styles/components.css';
 @import './styles/components-layout.css';
