@@ -11,6 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "lint": "node scripts/check-design-tokens.mjs",
+    "lint:strict": "node scripts/check-design-tokens.mjs --strict",
     "electron:start": "electron .",
     "electron:dev": "concurrently \"vite\" \"wait-on http://localhost:3000 && electron .\"",
     "build:pack": "tsc -b && vite build --mode desktop && electron-builder --dir",
