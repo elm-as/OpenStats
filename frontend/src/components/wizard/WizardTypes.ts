@@ -13,6 +13,7 @@ import {
   Sparkles,
   LineChart as LineChartIcon,
 } from 'lucide-react';
+import type { GlyphName } from '../viz/StatGlyph';
 
 export type WizardStep = 'overview' | 'select' | 'configure' | 'results';
 
@@ -23,20 +24,22 @@ export interface CategoryMeta {
   tone: string;
   /** Phrase courte qui dit à quoi sert la famille. */
   blurb: string;
+  /** Pictogramme de la famille dans le ruban. */
+  glyph: GlyphName;
 }
 
 export const CATEGORY_META: Record<string, CategoryMeta> = {
-  descriptive: { label: 'Statistiques descriptives', icon: BarChart3, tone: 'var(--ui-chart-2)', blurb: 'Résumer chaque variable : tendance, dispersion, forme.' },
-  correlation: { label: 'Corrélations', icon: TrendingUp, tone: 'var(--ui-chart-6)', blurb: 'Mesurer la force des liaisons entre variables.' },
-  hypothesis: { label: "Tests d'hypothèses", icon: GitCompare, tone: 'var(--ui-chart-1)', blurb: 'Comparer des groupes, tester l’indépendance, l’équivalence.' },
-  modeling: { label: 'Modélisation', icon: Brain, tone: 'var(--ui-chart-4)', blurb: 'Expliquer ou prédire une cible : régression, survie, panel.' },
-  factorielle: { label: 'Analyse factorielle', icon: Layers, tone: 'var(--ui-chart-5)', blurb: 'Réduire la dimension : ACP, AFC, ACM.' },
-  diagnostic: { label: 'Diagnostics', icon: AlertTriangle, tone: 'var(--ui-chart-3)', blurb: 'Vérifier les hypothèses : colinéarité, résidus.' },
-  timeseries: { label: 'Séries temporelles', icon: LineChartIcon, tone: 'var(--ui-chart-6)', blurb: 'Tendance, saisonnalité, prévision ARIMA et VAR.' },
-  transformation: { label: 'Transformations', icon: Zap, tone: 'var(--ui-chart-7)', blurb: 'Normaliser, recoder, dériver de nouvelles variables.' },
-  simulation: { label: 'Simulation', icon: Target, tone: 'var(--ui-chart-1)', blurb: 'Scénarios, Monte-Carlo et prédiction contrefactuelle.' },
-  visualization: { label: 'Visualisation', icon: PieChart, tone: 'var(--ui-chart-2)', blurb: 'Construire des graphiques prêts à publier.' },
-  extension: { label: 'Extensions IA', icon: Sparkles, tone: 'var(--ui-chart-5)', blurb: 'Scripts Python/R et extensions assistées.' },
+  descriptive: { label: 'Statistiques descriptives', icon: BarChart3, tone: 'var(--ui-chart-2)', blurb: 'Résumer chaque variable : tendance, dispersion, forme.', glyph: 'histogram' },
+  correlation: { label: 'Corrélations', icon: TrendingUp, tone: 'var(--ui-chart-6)', blurb: 'Mesurer la force des liaisons entre variables.', glyph: 'linear' },
+  hypothesis: { label: "Tests d'hypothèses", icon: GitCompare, tone: 'var(--ui-chart-1)', blurb: 'Comparer des groupes, tester l’indépendance, l’équivalence.', glyph: 'boxplots' },
+  modeling: { label: 'Modélisation', icon: Brain, tone: 'var(--ui-chart-4)', blurb: 'Expliquer ou prédire une cible : régression, survie, panel.', glyph: 'regression' },
+  factorielle: { label: 'Analyse factorielle', icon: Layers, tone: 'var(--ui-chart-5)', blurb: 'Réduire la dimension : ACP, AFC, ACM.', glyph: 'biplot' },
+  diagnostic: { label: 'Diagnostics', icon: AlertTriangle, tone: 'var(--ui-chart-3)', blurb: 'Vérifier les hypothèses : colinéarité, résidus.', glyph: 'overlap' },
+  timeseries: { label: 'Séries temporelles', icon: LineChartIcon, tone: 'var(--ui-chart-6)', blurb: 'Tendance, saisonnalité, prévision ARIMA et VAR.', glyph: 'forecast' },
+  transformation: { label: 'Transformations', icon: Zap, tone: 'var(--ui-chart-7)', blurb: 'Normaliser, recoder, dériver de nouvelles variables.', glyph: 'transform' },
+  simulation: { label: 'Simulation', icon: Target, tone: 'var(--ui-chart-1)', blurb: 'Scénarios, Monte-Carlo et prédiction contrefactuelle.', glyph: 'tornado' },
+  visualization: { label: 'Visualisation', icon: PieChart, tone: 'var(--ui-chart-2)', blurb: 'Construire des graphiques prêts à publier.', glyph: 'chart' },
+  extension: { label: 'Extensions IA', icon: Sparkles, tone: 'var(--ui-chart-5)', blurb: 'Scripts Python/R et extensions assistées.', glyph: 'code' },
 };
 
 export const ICON_MAP: Record<string, typeof BarChart3> = {
