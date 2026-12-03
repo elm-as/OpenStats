@@ -32,3 +32,4 @@ export { SplitPane } from './SplitPane';
 export { VirtualTable } from './VirtualTable';
 export type { VirtualColumn } from './VirtualTable';
 export type { Anchor, Placement } from './useAnchoredPosition';
+export { PageHeader, type PageTab } from './PageHeader';

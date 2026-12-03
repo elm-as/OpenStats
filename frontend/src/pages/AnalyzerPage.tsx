@@ -6,14 +6,14 @@ import InsightsPanel from '../components/results/InsightsPanel';
 import DataPrepPanel from '../components/transform/DataPrepPanel';
 import MethodologyPanel from '../components/methodology/MethodologyPanel';
 import { useWorkspace } from '../components/shell/useWorkspace';
-import { EmptyState, SegmentedControl, SkeletonTable } from '../components/ui';
+import { EmptyState, PageHeader, SkeletonTable } from '../components/ui';
 
 const AnalysisWizard = lazy(() => import('../components/wizard/AnalysisWizard'));
 
 const STUDIO_TABS = [
-  { key: 'studio', label: 'Tests & Modèles à la carte', icon: Sliders },
+  { key: 'studio', label: 'Catalogue', icon: Sliders },
   { key: 'overview', label: 'Pipeline automatique', icon: Activity },
-  { key: 'insights', label: "Synthèse d'insights", icon: BarChart2 },
+  { key: 'insights', label: 'Synthèse des insights', icon: BarChart2 },
 ] as const;
 
 type StudioSubMode = (typeof STUDIO_TABS)[number]['key'];
@@ -65,23 +65,20 @@ export default function AnalyzerPage() {
   }
 
   return (
-    <div className="flex flex-col" style={{ gap: 'var(--ui-gap-3)' }}>
+    <div className="flex flex-col" style={{ gap: 'var(--ui-gap-4)' }}>
       {tab !== 'methodology' && tab !== 'prep' && (
-        <div
-          className="ui-panel px-3 py-1.5 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar"
-          style={{ minHeight: 40 }}
-        >
-          <SegmentedControl<StudioSubMode>
-            value={tab}
-            onChange={next => handleSelectTab(next)}
-            ariaLabel="Sous-modes de l'atelier statistique"
-            options={STUDIO_TABS.map(entry => ({
-              value: entry.key,
-              label: entry.label,
-              icon: <entry.icon className="w-3.5 h-3.5" />,
-            }))}
-          />
-        </div>
+        <PageHeader<StudioSubMode>
+          eyebrow={<>Jeu actif · <span className="ui-num">{active.name}</span></>}
+          title="Analyses"
+          description="Choisissez une famille ou lancez directement une méthode. Seules les analyses compatibles avec vos variables sont actives."
+          tabs={STUDIO_TABS.map(entry => ({
+            value: entry.key,
+            label: entry.label,
+            icon: <entry.icon className="w-4 h-4" aria-hidden="true" />,
+          }))}
+          activeTab={tab}
+          onTabChange={next => handleSelectTab(next)}
+        />
       )}
 
       {tab === 'methodology' && (

@@ -261,6 +261,7 @@ export default function AnalysisWizard({ datasetId }: Props) {
           onExcludeAll={handleExcludeAll}
           grouped={grouped}
           onGoToCategory={goToCategory}
+          onSelectAnalysis={handleSelectAnalysis}
           onViewAllAnalyses={() => setWizardStep('select')}
         />
       )}
