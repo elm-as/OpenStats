@@ -22,13 +22,20 @@ export interface WorkbenchModule {
 export const WORKBENCH_MODULES: readonly WorkbenchModule[] = [
   { key: 'data', label: 'Données', shortLabel: 'Données', hint: 'Tableur et variables du jeu actif', icon: Table2, path: '/', shortcut: '1' },
   { key: 'prep', label: 'Typage & Nettoyage', shortLabel: 'Typage', hint: 'Profilage, types statistiques et versions', icon: ScanSearch, path: '/workflow', shortcut: '2' },
-  { key: 'explorer', label: 'Explorateur FDR', shortLabel: 'Explorer', hint: 'Sondes adaptatives et contrôle Benjamini-Hochberg', icon: Compass, path: '/explorer', shortcut: '3' },
-  { key: 'studio', label: 'Analyses', shortLabel: 'Analyses', hint: 'Tests, modèles, factorielle et séries temporelles', icon: FlaskConical, path: '/analyzer?tab=studio', shortcut: '4' },
-  { key: 'auto', label: 'Automatique', shortLabel: 'Auto', hint: 'Pipeline automatique et synthèse des insights', icon: Sparkles, path: '/analyzer?tab=overview', shortcut: '5' },
-  { key: 'methodology', label: 'Méthodologie guidée', shortLabel: 'Méthode', hint: 'Pipeline en 11 étapes, remédiations et benchmark', icon: Workflow, path: '/analyzer', shortcut: '6' },
-  { key: 'canvas', label: 'Canvas nodal', shortLabel: 'Canvas', hint: 'Graphe visuel DuckDB et export de code', icon: Network, path: '/canvas', shortcut: '7' },
-  { key: 'report', label: 'Rapport', shortLabel: 'Rapport', hint: 'Rapport d’analyse rédigé, export PDF, Word ou HTML', icon: FileText, path: '/report', shortcut: '8' },
-  { key: 'marketplace', label: 'Recettes', shortLabel: 'Recettes', hint: 'Modèles réutilisables et extensions', icon: Store, path: '/marketplace', shortcut: '9' },
+  { key: 'studio', label: 'Analyses', shortLabel: 'Analyses', hint: 'Tests, modèles, factorielle et séries temporelles', icon: FlaskConical, path: '/analyzer?tab=studio', shortcut: '3' },
+  { key: 'auto', label: 'Automatique', shortLabel: 'Auto', hint: 'Pipeline automatique et synthèse des insights', icon: Sparkles, path: '/analyzer?tab=overview', shortcut: '4' },
+  { key: 'methodology', label: 'Méthodologie guidée', shortLabel: 'Méthode', hint: 'Pipeline en 11 étapes, remédiations et benchmark', icon: Workflow, path: '/analyzer', shortcut: '5' },
+  { key: 'canvas', label: 'Canvas nodal', shortLabel: 'Canvas', hint: 'Graphe visuel DuckDB et export de code', icon: Network, path: '/canvas', shortcut: '6' },
+  { key: 'report', label: 'Rapport', shortLabel: 'Rapport', hint: 'Rapport d’analyse rédigé, export PDF, Word ou HTML', icon: FileText, path: '/report', shortcut: '7' },
+  { key: 'marketplace', label: 'Recettes', shortLabel: 'Recettes', hint: 'Modèles réutilisables et extensions', icon: Store, path: '/marketplace', shortcut: '8' },
+];
+
+/**
+ * Modules accessibles par la palette de commandes et les menus, sans place
+ * dans la barre d'activité.
+ */
+export const SECONDARY_MODULES: readonly WorkbenchModule[] = [
+  { key: 'explorer', label: 'Explorateur FDR', shortLabel: 'Explorer', hint: 'Sondes adaptatives et contrôle Benjamini-Hochberg', icon: Compass, path: '/explorer' },
 ];
 
 export const UTILITY_MODULES: readonly WorkbenchModule[] = [

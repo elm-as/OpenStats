@@ -38,30 +38,40 @@ function buildDesktopMenu(mainWindow) {
       label: 'Analyses',
       submenu: [
         {
-          label: 'Explorateur Adaptatif (FDR)',
+          label: 'Catalogue des analyses',
           accelerator: 'Alt+3',
-          click: () => sendAction(mainWindow, 'navigate:/explorer'),
-        },
-        {
-          label: 'Méthodologie itérative (11 étapes)',
-          accelerator: 'Alt+4',
-          click: () => sendAction(mainWindow, 'navigate:/analyzer'),
-        },
-        {
-          label: 'Atelier Statistique Libre (Tests, Séries, ACP)',
-          accelerator: 'Alt+Shift+4',
           click: () => sendAction(mainWindow, 'navigate:/analyzer?tab=studio'),
+        },
+        {
+          label: 'Pipeline automatique & insights',
+          accelerator: 'Alt+4',
+          click: () => sendAction(mainWindow, 'navigate:/analyzer?tab=overview'),
+        },
+        {
+          label: 'Méthodologie guidée (11 étapes)',
+          accelerator: 'Alt+5',
+          click: () => sendAction(mainWindow, 'navigate:/analyzer'),
         },
         { type: 'separator' },
         {
-          label: 'Studio Canvas Nodal',
-          accelerator: 'Alt+5',
+          label: 'Canvas nodal',
+          accelerator: 'Alt+6',
           click: () => sendAction(mainWindow, 'navigate:/canvas'),
         },
         {
-          label: 'Recettes & Extensions',
-          accelerator: 'Alt+6',
+          label: 'Rapport d’analyse',
+          accelerator: 'Alt+7',
+          click: () => sendAction(mainWindow, 'navigate:/report'),
+        },
+        {
+          label: 'Recettes & extensions',
+          accelerator: 'Alt+8',
           click: () => sendAction(mainWindow, 'navigate:/marketplace'),
+        },
+        { type: 'separator' },
+        {
+          label: 'Exploration automatique (FDR)',
+          click: () => sendAction(mainWindow, 'navigate:/explorer'),
         },
       ],
     },

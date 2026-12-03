@@ -140,7 +140,7 @@ export default function AppShell() {
       label: 'Atelier statistique libre (Tests, Séries, R/Python)',
       hint: 'Tests d’hypothèses, graphiques, ACP/AFC, scénarios & extensions',
       keywords: 'wizard test chi2 anova acp afc scenario monte carlo monaco',
-      shortcut: 'Alt+4',
+      shortcut: 'Alt+3',
       run: () => goTo('/analyzer?tab=studio'),
     },
     {
