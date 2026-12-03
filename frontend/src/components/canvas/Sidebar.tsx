@@ -1,10 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Grid3x3, Hash, SlidersHorizontal, Stethoscope, Gauge, Equal,
   Database, LineChart, Brain, FileOutput, Eraser, BarChart2,
   Type, Activity, Layers, Wand2, PlayCircle, PieChart, TrendingUp,
   Link2, AlertTriangle, GitCompare, Grid3X3, Sparkles, Target,
-  Shuffle, FlaskConical, Zap, Code2, FileBarChart, Radar,
+  Shuffle, FlaskConical, Zap, Code2, FileBarChart, Radar, Search,
 } from 'lucide-react';
 import { CANVAS_CATEGORIES, type CanvasCategoryKey } from './canvasCategories';
 
@@ -96,75 +96,81 @@ const SIDEBAR_GROUPS: readonly SidebarGroup[] = [
   },
 ];
 
+const normalize = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
 /**
- * Palette latérale du Canvas Nodal regroupée en 5 catégories canoniques
- * (Source, Préparation, Stats, Tests, ML) avec pastilles d'icônes sobres.
+ * Palette latérale du Canvas : recherche, onglets de famille, puis les blocs
+ * de la famille choisie seulement, pour que la liste tienne sans défiler.
  */
 export default function Sidebar() {
+  const [family, setFamily] = useState<CanvasCategoryKey>('source');
+  const [query, setQuery] = useState('');
+  const needle = normalize(query.trim());
+
+  const visible = needle
+    ? SIDEBAR_GROUPS.flatMap(group => group.items
+      .filter(item => normalize(item.label).includes(needle))
+      .map(item => ({ item, category: group.category })))
+    : (SIDEBAR_GROUPS.find(group => group.category === family)?.items ?? [])
+      .map(item => ({ item, category: family }));
+
   const onDragStart = (event: React.DragEvent, nodeType: string) => {
     event.dataTransfer.setData('application/reactflow', nodeType);
     event.dataTransfer.effectAllowed = 'move';
   };
 
   return (
-    <aside
-      className="w-56 shrink-0 flex flex-col z-10 overflow-hidden"
-      style={{
-        background: 'var(--ui-bg-sunken)',
-        borderRight: '1px solid var(--ui-border)',
-        color: 'var(--ui-text)',
-      }}
-      aria-label="Palette des blocs du pipeline"
-    >
-      <div
-        className="px-3 flex items-center justify-between shrink-0"
-        style={{ height: 36, borderBottom: '1px solid var(--ui-border)' }}
-      >
-        <span className="font-semibold ui-t" style={{ fontSize: 'var(--ui-fs-xs)' }}>
-          Blocs du pipeline
-        </span>
-        <span className="ui-mono ui-num ui-t-faint">5</span>
-      </div>
+    <aside className="os-blocks" aria-label="Palette des blocs du pipeline">
+      <label className="os-blocks-search">
+        <Search aria-hidden="true" />
+        <input
+          type="search"
+          value={query}
+          onChange={event => setQuery(event.target.value)}
+          placeholder="Chercher un bloc…"
+          aria-label="Chercher un bloc"
+        />
+      </label>
 
-      <div className="flex-1 overflow-y-auto ui-scroll px-2 py-2.5 space-y-3.5">
-        {SIDEBAR_GROUPS.map(group => {
-          const meta = CANVAS_CATEGORIES[group.category];
+      {!needle && (
+        <div className="os-blocks-tabs" role="tablist" aria-label="Familles de blocs">
+          {SIDEBAR_GROUPS.map(group => {
+            const meta = CANVAS_CATEGORIES[group.category];
+            return (
+              <button
+                key={group.category}
+                type="button"
+                role="tab"
+                aria-selected={family === group.category}
+                className="os-blocks-tab ui-focusable"
+                style={{ '--family': meta.color } as React.CSSProperties}
+                onClick={() => setFamily(group.category)}
+              >
+                {meta.label}<span>{group.items.length}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <ul className="os-blocks-list ui-scroll" role={needle ? undefined : 'tabpanel'}>
+        {visible.map(({ item, category }) => {
+          const Icon = item.icon;
           return (
-            <section key={group.category} className="space-y-1">
-              <div className="flex items-center gap-1.5 px-1.5">
-                <span
-                  aria-hidden="true"
-                  className="w-1.5 h-1.5 rounded-full shrink-0"
-                  style={{ background: meta.color }}
-                />
-                <h3 className="ui-label">{meta.label}</h3>
-              </div>
-
-              <div className="space-y-0.5">
-                {group.items.map(item => {
-                  const Icon = item.icon;
-                  return (
-                    <div
-                      key={item.type}
-                      draggable
-                      onDragStart={e => onDragStart(e, item.type)}
-                      className="flex items-center gap-2 px-2 py-1.5 rounded-[var(--ui-radius-sm)] cursor-grab transition-colors hover:bg-[var(--ui-bg-hover)]"
-                      style={{
-                        fontSize: 'var(--ui-fs-xs)',
-                        color: 'var(--ui-text-secondary)',
-                      }}
-                      title={`Glisser ${item.label} sur le canvas`}
-                    >
-                      <Icon size={13} className="shrink-0" style={{ color: meta.color }} />
-                      <span className="truncate">{item.label}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
+            <li
+              key={item.type}
+              draggable
+              onDragStart={event => onDragStart(event, item.type)}
+              className="os-blocks-item"
+              title={`Glisser « ${item.label} » sur le canvas`}
+            >
+              <Icon aria-hidden="true" style={{ color: CANVAS_CATEGORIES[category].color }} />
+              <span>{item.label}</span>
+            </li>
           );
         })}
-      </div>
+        {visible.length === 0 && <li className="os-blocks-empty">Aucun bloc ne correspond.</li>}
+      </ul>
     </aside>
   );
 }

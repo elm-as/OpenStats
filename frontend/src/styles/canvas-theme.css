@@ -103,3 +103,21 @@
 [data-theme='light'] .bg-surface-950\/90 {
   background-color: var(--ui-bg-sunken) !important;
 }
+
+/* ── Palette des blocs ──────────────────────────────────────────── */
+.os-blocks { display: flex; flex-direction: column; gap: 8px; width: 224px; flex-shrink: 0; z-index: 10; padding: 8px; overflow: hidden; border-right: 1px solid var(--ui-border); background: var(--ui-bg-sunken); color: var(--ui-text); }
+.os-blocks-search { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius); background: var(--ui-bg-panel); }
+.os-blocks-search:focus-within { border-color: var(--ui-accent); }
+.os-blocks-search svg { width: 14px; height: 14px; flex-shrink: 0; color: var(--ui-text-faint); }
+.os-blocks-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ui-text); font: inherit; font-size: 12.5px; }
+.os-blocks-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.os-blocks-tab { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius); background: var(--ui-bg-panel); color: var(--ui-text-secondary); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.os-blocks-tab span { font-family: var(--ui-font-mono); font-size: 10.5px; color: var(--ui-text-faint); }
+.os-blocks-tab:hover { color: var(--ui-text); border-color: var(--ui-border-strong); }
+.os-blocks-tab[aria-selected='true'] { border-color: var(--family); background: color-mix(in srgb, var(--family) 12%, var(--ui-bg-panel)); color: var(--ui-text); box-shadow: inset 0 -2px 0 var(--family); }
+.os-blocks-list { display: flex; flex-direction: column; gap: 1px; flex: 1; min-height: 0; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.os-blocks-item { display: flex; align-items: center; gap: 8px; height: 28px; flex-shrink: 0; padding: 0 8px; border-radius: var(--ui-radius-sm); color: var(--ui-text-secondary); font-size: 12.5px; cursor: grab; }
+.os-blocks-item:hover { background: var(--ui-bg-hover); color: var(--ui-text); }
+.os-blocks-item svg { width: 14px; height: 14px; flex-shrink: 0; }
+.os-blocks-item span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.os-blocks-empty { padding: 8px; font-size: 12.5px; color: var(--ui-text-muted); }
