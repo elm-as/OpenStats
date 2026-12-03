@@ -1,4 +1,5 @@
 import type { Layout } from 'plotly.js';
+import { CHART_PALETTES } from './chartPalette';
 
 export interface BuildThemedAxesOptions {
   layout: Partial<Layout>;
@@ -23,10 +24,7 @@ export interface ChartCustomizeOptions {
   template?: Partial<Layout>;
 }
 
-const FALLBACK_COLORS = [
-  '#0284c7', '#d97706', '#059669', '#dc2626',
-  '#0ea5e9', '#b45309', '#0d9488', '#475569',
-];
+const FALLBACK_COLORS = [...CHART_PALETTES.light.categorical];
 
 function normalizeAxisTitle(rawTitle: any, templateTitle: any) {
   if (rawTitle === undefined || rawTitle === null) return templateTitle;

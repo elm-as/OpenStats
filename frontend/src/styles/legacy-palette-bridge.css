@@ -1,0 +1,64 @@
+/* ═══════════════════════════════════════════════════════════════════
+   PONT HÉRITÉ — canaux RVB des anciennes classes Tailwind (red-400,
+   surface-900, accent-500…). Permet aux ~1 000 usages codés en dur de
+   suivre l'identité v2 et le thème actif pendant la migration écran par
+   écran. À SUPPRIMER en phase 7, une fois le contrôle des tokens à zéro.
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  --lg-accent-bright: 244 132 107;
+  --lg-accent-main: 240 105 75;
+  --lg-accent-deep: 184 50 26;
+  --lg-success-bright: 143 214 173;
+  --lg-success-main: 108 199 149;
+  --lg-success-deep: 62 125 90;
+  --lg-warning-bright: 236 198 119;
+  --lg-warning-main: 226 178 79;
+  --lg-warning-deep: 165 120 29;
+  --lg-danger-bright: 255 143 161;
+  --lg-danger-main: 255 112 136;
+  --lg-danger-deep: 194 53 82;
+  --lg-info-bright: 163 194 228;
+  --lg-info-main: 127 168 214;
+  --lg-info-deep: 63 111 159;
+  --lg-neutral-50: 228 236 241;
+  --lg-neutral-100: 228 236 241;
+  --lg-neutral-200: 185 199 209;
+  --lg-neutral-300: 133 151 164;
+  --lg-neutral-400: 116 135 154;
+  --lg-neutral-500: 58 74 87;
+  --lg-neutral-600: 26 38 49;
+  --lg-neutral-700: 21 32 41;
+  --lg-neutral-800: 15 23 30;
+  --lg-neutral-900: 10 16 22;
+  --lg-neutral-950: 7 11 15;
+}
+
+:root[data-theme='light'] {
+  --lg-accent-bright: 156 41 20;
+  --lg-accent-main: 184 50 26;
+  --lg-accent-deep: 126 31 14;
+  --lg-success-bright: 47 107 63;
+  --lg-success-main: 47 107 63;
+  --lg-success-deep: 31 74 43;
+  --lg-warning-bright: 133 84 9;
+  --lg-warning-main: 133 84 9;
+  --lg-warning-deep: 94 59 6;
+  --lg-danger-bright: 160 24 47;
+  --lg-danger-main: 160 24 47;
+  --lg-danger-deep: 112 16 34;
+  --lg-info-bright: 31 78 121;
+  --lg-info-main: 31 78 121;
+  --lg-info-deep: 20 53 79;
+  --lg-neutral-50: 23 20 15;
+  --lg-neutral-100: 23 20 15;
+  --lg-neutral-200: 61 56 47;
+  --lg-neutral-300: 99 92 80;
+  --lg-neutral-400: 117 109 96;
+  --lg-neutral-500: 181 174 159;
+  --lg-neutral-600: 230 226 216;
+  --lg-neutral-700: 239 236 228;
+  --lg-neutral-800: 255 255 255;
+  --lg-neutral-900: 251 250 246;
+  --lg-neutral-950: 246 244 238;
+}

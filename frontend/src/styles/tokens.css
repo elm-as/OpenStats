@@ -1,94 +1,152 @@
 /* ═══════════════════════════════════════════════════════════════════
-   TOKENS — source unique de vérité (Instrument de laboratoire)
-   Thèmes Sombre (graphite chaud) & Clair (papier chaud) unifiés.
+   TOKENS v2 — « Encre & Papier » (refonte 2026)
+   Trois niveaux : primitives (--p-*) → sémantique (--ui-*) → composants.
+   Les composants ne consomment QUE le niveau sémantique ou composant.
+   Sombre : nuit d'observatoire (bleu-noir) ; Clair : papier & encre.
+   Accent unique : vermillon. Le rouge d'erreur est un cramoisi distinct,
+   toujours accompagné d'une icône pour ne pas reposer sur la teinte seule.
    ═══════════════════════════════════════════════════════════════════ */
 
 :root {
-  /* Paliers de luminosité — Graphite chaud (zéro olive, zéro bleu nuit) */
-  --ui-bg-sunken: #141312;
-  --ui-bg-app: #191816;
-  --ui-bg-panel: #21201d;
-  --ui-bg-raised: #2a2825;
-  --ui-bg-hover: #302e2a;
-  --ui-bg-overlay: #33312d;
-  --ui-bg-input: #161513;
-  --ui-backdrop: rgba(12, 11, 10, 0.58);
-  --ui-bg-na: rgba(217, 155, 60, 0.075);
-  --ui-bg-col-selected: rgba(243, 241, 236, 0.03);
+  /* ── Primitives : papier & encre ── */
+  --p-paper-0: #ffffff;
+  --p-paper-50: #fbfaf6;
+  --p-paper-100: #f6f4ee;
+  --p-paper-200: #efece4;
+  --p-paper-300: #e6e2d8;
+  --p-ink-900: #17140f;
+  --p-ink-700: #3d382f;
+  --p-ink-500: #635c50;
+  --p-ink-400: #756d60;
 
-  /* Filets discrets */
-  --ui-border: rgba(243, 241, 236, 0.085);
-  --ui-border-strong: rgba(243, 241, 236, 0.17);
-  --ui-border-focus: rgba(78, 150, 227, 0.62);
+  /* ── Primitives : nuit d'observatoire ── */
+  --p-night-950: #070b0f;
+  --p-night-900: #0a1016;
+  --p-night-850: #0c131a;
+  --p-night-800: #0f171e;
+  --p-night-700: #152029;
+  --p-night-650: #18232d;
+  --p-night-600: #1a2631;
+  --p-mist-100: #e4ecf1;
+  --p-mist-300: #b9c7d1;
+  --p-mist-500: #8597a4;
+  --p-mist-600: #74879a;
 
-  /* Encre & niveaux de lecture */
-  --ui-text: #f3f1ec;
+  /* ── Primitives : chromatiques ── */
+  --p-vermilion-600: #9c2914;
+  --p-vermilion-500: #b8321a;
+  --p-vermilion-300: #f0694b;
+  --p-vermilion-200: #f4846b;
+  --p-crimson-600: #a0182f;
+  --p-crimson-300: #ff7088;
+  --p-ink-blue-600: #1f4e79;
+  --p-ink-blue-300: #7fa8d6;
+  --p-forest-600: #2f6b3f;
+  --p-forest-300: #6cc795;
+  --p-ochre-600: #855409;
+  --p-ochre-300: #e2b24f;
+  --p-violet-600: #6b4c8a;
+  --p-violet-300: #b79ad9;
+  --p-lagoon-600: #2e6e8e;
+  --p-lagoon-300: #6fb5d2;
+
+  /* ═════ Sémantique — thème sombre (défaut) ═════ */
+  --ui-bg-sunken: var(--p-night-950);
+  --ui-bg-app: var(--p-night-900);
+  --ui-bg-panel: var(--p-night-800);
+  --ui-bg-raised: var(--p-night-700);
+  --ui-bg-hover: var(--p-night-600);
+  --ui-bg-overlay: var(--p-night-650);
+  --ui-bg-input: var(--p-night-850);
+  --ui-backdrop: rgba(3, 6, 9, 0.62);
+  --ui-bg-na: rgba(226, 178, 79, 0.08);
+  --ui-bg-col-selected: rgba(240, 105, 75, 0.05);
+
+  --ui-border: rgba(228, 236, 241, 0.09);
+  --ui-border-strong: rgba(228, 236, 241, 0.18);
+  --ui-border-focus: rgba(240, 105, 75, 0.7);
+
+  --ui-text: var(--p-mist-100);
   --ui-text-primary: var(--ui-text);
-  --ui-text-secondary: #cbc7be;
-  --ui-text-muted: #969188;
-  --ui-text-faint: #6b6760;
-  --ui-text-inverse: #141312;
+  --ui-text-secondary: var(--p-mist-300);
+  --ui-text-muted: var(--p-mist-500);
+  --ui-text-faint: var(--p-mist-600);
+  --ui-text-inverse: var(--p-night-900);
 
-  /* Accent unique d'interface — Bleu de Prusse / Cobalt calibré */
-  --ui-accent: #4e96e3;
-  --ui-accent-hover: #6aa9eb;
-  --ui-accent-soft: rgba(78, 150, 227, 0.12);
-  --ui-accent-text: #78b3f0;
-  --ui-on-accent: #0d1620;
+  --ui-accent: var(--p-vermilion-300);
+  --ui-accent-hover: var(--p-vermilion-200);
+  --ui-accent-soft: rgba(240, 105, 75, 0.13);
+  --ui-accent-text: var(--p-vermilion-200);
+  --ui-on-accent: #1a0b07;
 
-  /* Statuts discrets */
-  --ui-success: #4ea87c;
-  --ui-success-soft: rgba(78, 168, 124, 0.13);
-  --ui-warning: #d99b3c;
-  --ui-warning-soft: rgba(217, 155, 60, 0.13);
-  --ui-danger: #e47b7b;
-  --ui-danger-soft: rgba(228, 123, 123, 0.13);
-  --ui-info: #5b9ee3;
-  --ui-info-soft: rgba(91, 158, 227, 0.12);
+  --ui-success: var(--p-forest-300);
+  --ui-success-soft: rgba(108, 199, 149, 0.13);
+  --ui-warning: var(--p-ochre-300);
+  --ui-warning-soft: rgba(226, 178, 79, 0.13);
+  --ui-danger: var(--p-crimson-300);
+  --ui-danger-soft: rgba(255, 112, 136, 0.13);
+  --ui-info: var(--p-ink-blue-300);
+  --ui-info-soft: rgba(127, 168, 214, 0.13);
   --ui-status-ok: var(--ui-success);
   --ui-status-warn: var(--ui-warning);
   --ui-status-err: var(--ui-danger);
 
   /* Types de variables statistiques (glyphe / point uniquement) */
-  --ui-type-continuous: #4e96e3;
-  --ui-type-discrete: #68b0d8;
-  --ui-type-categorical: #d49b4b;
-  --ui-type-binary: #5cb589;
+  --ui-type-continuous: var(--p-ink-blue-300);
+  --ui-type-discrete: var(--p-lagoon-300);
+  --ui-type-categorical: var(--p-ochre-300);
+  --ui-type-binary: var(--p-forest-300);
   --ui-type-boolean: var(--ui-type-binary);
-  --ui-type-temporal: #c98266;
-  --ui-type-identifier: #969188;
+  --ui-type-temporal: var(--p-violet-300);
+  --ui-type-identifier: var(--p-mist-500);
 
-  /* Ombres sobres */
+  /* Graphiques : catégorielle (8), séquentielle (5), divergente (5) */
+  --ui-chart-1: #f0694b;
+  --ui-chart-2: #7fa8d6;
+  --ui-chart-3: #e2b24f;
+  --ui-chart-4: #7cc08f;
+  --ui-chart-5: #b79ad9;
+  --ui-chart-6: #5fc4d0;
+  --ui-chart-7: #d19a78;
+  --ui-chart-8: #a3b1bc;
+  --ui-seq-1: #3a1f18;
+  --ui-seq-2: #6b2e20;
+  --ui-seq-3: #a8412b;
+  --ui-seq-4: #f0694b;
+  --ui-seq-5: #f7b3a1;
+  --ui-div-neg: #7fa8d6;
+  --ui-div-mid: #1a2631;
+  --ui-div-pos: #f0694b;
+  --ui-chart-grid: rgba(228, 236, 241, 0.07);
+  --ui-chart-axis: rgba(228, 236, 241, 0.2);
+
   --ui-shadow-sm: none;
-  --ui-shadow-md: 0 2px 8px rgba(0, 0, 0, 0.34);
-  --ui-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --ui-shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --ui-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
 
-  /* Densité tableur (~32 px par défaut) */
-  --ui-row-h: 32px;
+  /* ═════ Métrique (indépendante du thème) ═════ */
+  --ui-row-h: 30px;
   --ui-control-h: 28px;
-  --ui-rail-w: 52px;
+  --ui-rail-w: 48px;
   --ui-rail-w-open: 208px;
-  --ui-topbar-h: 34px;
-  --ui-statusbar-h: 24px;
+  --ui-topbar-h: 38px;
+  --ui-statusbar-h: 26px;
 
-  /* Espacements */
   --ui-gap-1: 4px;
   --ui-gap-2: 8px;
   --ui-gap-3: 12px;
   --ui-gap-4: 16px;
   --ui-gap-5: 24px;
-
   --ui-pad-x: 12px;
   --ui-pad-y: 8px;
 
-  /* Rayons sobres */
   --ui-radius-sm: 4px;
   --ui-radius: 6px;
   --ui-radius-lg: 8px;
 
-  /* Typographie & échelle 12 / 13 / 14 / 16 / 20 / 28 */
-  --ui-font: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --ui-font-mono: 'JetBrains Mono', 'Cascadia Mono', ui-monospace, Consolas, monospace;
+  --ui-font: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+  --ui-font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --ui-font-mono: 'Source Code Pro', 'Cascadia Mono', ui-monospace, Consolas, monospace;
   --ui-fs-xs: 12px;
   --ui-fs-sm: 13px;
   --ui-fs-base: 14px;
@@ -96,39 +154,21 @@
   --ui-fs-lg: 20px;
   --ui-fs-xl: 28px;
 
-  /* Transitions calibrées 120–180 ms */
   --ui-ease: cubic-bezier(0.2, 0, 0, 1);
-  --ui-dur-fast: 130ms;
+  --ui-dur-fast: 120ms;
   --ui-dur-base: 160ms;
 
-  /* Alias compatibilité couches héritées (basculent avec le thème) */
-  --color-accent: 78 150 227;
-  --color-secondary: 29 95 167;
-  --surface-0: var(--ui-bg-sunken);
-  --surface-1: var(--ui-bg-panel);
-  --surface-2: var(--ui-bg-raised);
-  --surface-3: var(--ui-bg-overlay);
-  --glass-bg: var(--ui-bg-panel);
-  --glass-border: var(--ui-border);
-  --glass-border-hover: var(--ui-border-strong);
-  --glass-highlight: transparent;
-  --text-primary: var(--ui-text);
-  --text-secondary: var(--ui-text-secondary);
-  --text-muted: var(--ui-text-muted);
-  --text-faint: var(--ui-text-faint);
-  --text-inverse: var(--ui-text-inverse);
-  --color-success: var(--ui-success);
-  --color-warning: var(--ui-warning);
-  --color-danger: var(--ui-danger);
-  --color-info: var(--ui-info);
-  --radius-sm: var(--ui-radius-sm);
-  --radius-md: var(--ui-radius);
-  --radius-lg: var(--ui-radius-lg);
-  --radius-xl: var(--ui-radius-lg);
-  --pad-tight: 0.5rem;
-  --pad-cozy: 0.625rem;
+  /* ═════ Composants ═════ */
+  --ui-pane-header-h: 32px;
+  --ui-splitter-w: 5px;
+  --ui-table-rule: var(--ui-text);
+  --ui-table-zebra: transparent;
+  --ui-console-bg: var(--ui-bg-sunken);
+  --ui-console-prompt: var(--ui-accent);
+  --ui-menu-item-h: 28px;
+  --ui-dialog-w: 560px;
+
   --pad-comfy: 0.875rem;
-  --pad-spacious: 1.25rem;
   --content-max-w: min(1600px, 96vw);
 
   color-scheme: dark;
@@ -136,75 +176,86 @@
 }
 
 :root[data-theme='light'] {
-  /* Paliers de luminosité — Blanc papier chaud (hiérarchie sunken < app < panel < raised) */
-  --ui-bg-sunken: #eae7e0;
-  --ui-bg-app: #f3f1ec;
-  --ui-bg-panel: #fcfbf8;
-  --ui-bg-raised: #ffffff;
-  --ui-bg-hover: #efece5;
-  --ui-bg-overlay: #ffffff;
-  --ui-bg-input: #ffffff;
-  --ui-backdrop: rgba(28, 27, 24, 0.34);
-  --ui-bg-na: rgba(166, 99, 20, 0.065);
-  --ui-bg-col-selected: rgba(29, 95, 167, 0.035);
+  --ui-bg-sunken: var(--p-paper-200);
+  --ui-bg-app: var(--p-paper-100);
+  --ui-bg-panel: var(--p-paper-50);
+  --ui-bg-raised: var(--p-paper-0);
+  --ui-bg-hover: #eeebe3;
+  --ui-bg-overlay: var(--p-paper-0);
+  --ui-bg-input: var(--p-paper-0);
+  --ui-backdrop: rgba(23, 20, 15, 0.32);
+  --ui-bg-na: rgba(133, 84, 9, 0.07);
+  --ui-bg-col-selected: rgba(184, 50, 26, 0.04);
 
-  --ui-border: rgba(28, 27, 24, 0.09);
-  --ui-border-strong: rgba(28, 27, 24, 0.18);
-  --ui-border-focus: rgba(29, 95, 167, 0.52);
+  --ui-border: rgba(23, 20, 15, 0.11);
+  --ui-border-strong: rgba(23, 20, 15, 0.22);
+  --ui-border-focus: rgba(184, 50, 26, 0.6);
 
-  --ui-text: #1c1b18;
-  --ui-text-primary: var(--ui-text);
-  --ui-text-secondary: #434039;
-  --ui-text-muted: #6b675e;
-  --ui-text-faint: #928d82;
-  --ui-text-inverse: #fcfbf8;
+  --ui-text: var(--p-ink-900);
+  --ui-text-secondary: var(--p-ink-700);
+  --ui-text-muted: var(--p-ink-500);
+  --ui-text-faint: var(--p-ink-400);
+  --ui-text-inverse: var(--p-paper-50);
 
-  /* Accent unique — Bleu de Prusse instrument (WCAG AA >= 6.1:1 sur papier chaud) */
-  --ui-accent: #1d5fa7;
-  --ui-accent-hover: #164d8a;
-  --ui-accent-soft: rgba(29, 95, 167, 0.08);
-  --ui-accent-text: #164d8a;
-  --ui-on-accent: #fcfbf8;
+  /* Vermillon instrument : 5,9:1 sur papier (WCAG AA) */
+  --ui-accent: var(--p-vermilion-500);
+  --ui-accent-hover: var(--p-vermilion-600);
+  --ui-accent-soft: rgba(184, 50, 26, 0.08);
+  --ui-accent-text: var(--p-vermilion-600);
+  --ui-on-accent: #ffffff;
 
-  --ui-success: #1f7349;
-  --ui-success-soft: rgba(31, 115, 73, 0.095);
-  --ui-warning: #8f510a;
-  --ui-warning-soft: rgba(143, 81, 10, 0.095);
-  --ui-danger: #b83b3b;
-  --ui-danger-soft: rgba(184, 59, 59, 0.095);
-  --ui-info: #2364a8;
-  --ui-info-soft: rgba(35, 100, 168, 0.09);
+  --ui-success: var(--p-forest-600);
+  --ui-success-soft: rgba(47, 107, 63, 0.09);
+  --ui-warning: var(--p-ochre-600);
+  --ui-warning-soft: rgba(133, 84, 9, 0.09);
+  --ui-danger: var(--p-crimson-600);
+  --ui-danger-soft: rgba(160, 24, 47, 0.08);
+  --ui-info: var(--p-ink-blue-600);
+  --ui-info-soft: rgba(31, 78, 121, 0.08);
 
-  --ui-type-continuous: #1d5fa7;
-  --ui-type-discrete: #286c96;
-  --ui-type-categorical: #8f510a;
-  --ui-type-binary: #1f7349;
-  --ui-type-boolean: var(--ui-type-binary);
-  --ui-type-temporal: #9b5539;
-  --ui-type-identifier: #6b675e;
+  --ui-type-continuous: var(--p-ink-blue-600);
+  --ui-type-discrete: var(--p-lagoon-600);
+  --ui-type-categorical: var(--p-ochre-600);
+  --ui-type-binary: var(--p-forest-600);
+  --ui-type-temporal: var(--p-violet-600);
+  --ui-type-identifier: var(--p-ink-500);
 
-  --color-accent: 29 95 167;
-  --color-secondary: 22 77 138;
+  --ui-chart-1: #b8321a;
+  --ui-chart-2: #1f4e79;
+  --ui-chart-3: #c08a1e;
+  --ui-chart-4: #3e7d5a;
+  --ui-chart-5: #6b4c8a;
+  --ui-chart-6: #2e8b9a;
+  --ui-chart-7: #8c5a3c;
+  --ui-chart-8: #5e5a52;
+  --ui-seq-1: #f3ddd5;
+  --ui-seq-2: #e3a795;
+  --ui-seq-3: #cf6b52;
+  --ui-seq-4: #b8321a;
+  --ui-seq-5: #7e1f0e;
+  --ui-div-neg: #1f4e79;
+  --ui-div-mid: #f6f4ee;
+  --ui-div-pos: #b8321a;
+  --ui-chart-grid: rgba(23, 20, 15, 0.07);
+  --ui-chart-axis: rgba(23, 20, 15, 0.25);
 
-  --ui-shadow-sm: none;
-  --ui-shadow-md: 0 2px 8px rgba(28, 27, 24, 0.07);
-  --ui-shadow-lg: 0 8px 24px rgba(28, 27, 24, 0.11);
+  --ui-shadow-md: 0 2px 8px rgba(23, 20, 15, 0.08);
+  --ui-shadow-lg: 0 12px 32px rgba(23, 20, 15, 0.14);
 
   color-scheme: light;
   accent-color: var(--ui-accent);
 }
 
 :root[data-density='comfortable'] {
-  --ui-row-h: 38px;
-  --ui-control-h: 34px;
+  --ui-row-h: 36px;
+  --ui-control-h: 32px;
   --ui-pad-x: 16px;
   --ui-pad-y: 10px;
+  --ui-menu-item-h: 32px;
 }
 
 :root[data-density='compact'] {
-  --ui-row-h: 32px;
+  --ui-row-h: 30px;
   --ui-control-h: 28px;
-  --pad-cozy: 0.5rem;
   --pad-comfy: 0.75rem;
-  --pad-spacious: 1rem;
 }
