@@ -74,3 +74,14 @@ def test_french_number_format():
     assert num(-0.4567) == "−0,46"
     assert pval(0.00001) == "< 0,001"
     assert pval(0.0423) == "0,042"
+
+
+def test_pca_drops_time_index_from_stale_result(df):
+    from app.core.factor_pca import run_pca
+    stale = run_pca(df, columns=["annee", "x", "y", "z"])  # ancien résultat avec l'index temporel
+    report = build_report(df, "essai.csv", {"factor_analysis": {"pca": stale}})
+    pca = next(s for s in report.sections if s.title == "Analyse en composantes principales")
+    texts = " ".join(b.text for b in pca.blocks if hasattr(b, "text"))
+    assert "annee" not in texts
+    method = next(s for s in report.sections if s.title == "Méthode")
+    assert any("annee, repère et non variable d’analyse, en est exclu" in b.text for b in method.blocks if hasattr(b, "text"))

@@ -11,8 +11,27 @@ from app.core.report.fmt import join_fr, num, pct
 from app.core.report.model import Figure, Finding, Paragraph, Section, SectionResult, Table
 
 
+def _without_markers(ctx: ReportContext, pca: dict) -> tuple[dict, list[str]]:
+    """Recalcule une ACP enregistrée qui contient un repère (temps, identifiant).
+
+    Un index temporel dans une ACP fabrique un axe « le temps passe » : un
+    résultat ancien calculé avant ce filtrage ne doit pas entrer tel quel
+    dans un rapport.
+    """
+    markers = {c for c in [ctx.time_col, *ctx.identifiers] if c}
+    present = [v for v in (pca.get("loadings") or {}) if v in markers]
+    if not present:
+        return pca, []
+    from app.core.factor_pca import run_pca
+    kept = [v for v in pca["loadings"] if v not in markers and v in ctx.df.columns]
+    try:
+        return run_pca(ctx.df, columns=kept), present
+    except ValueError:
+        return {}, present
+
+
 def pca_section(ctx: ReportContext) -> SectionResult | None:
-    pca = (ctx.bundle.get("factor_analysis") or {}).get("pca") or {}
+    pca, dropped = _without_markers(ctx, (ctx.bundle.get("factor_analysis") or {}).get("pca") or {})
     eig = pca.get("eigenvalues") or []
     ratios = pca.get("explained_variance_ratio") or []
     labels = pca.get("component_labels") or [f"CP{i + 1}" for i in range(len(eig))]
@@ -23,7 +42,10 @@ def pca_section(ctx: ReportContext) -> SectionResult | None:
     kept = max(2, sum(1 for e in eig if e >= 1))
     out = SectionResult(method=(
         f"Une analyse en composantes principales normée porte sur {pca.get('n_variables', len(loadings))} variables "
-        f"et {pca.get('n_observations', '?')} observations ; les axes de valeur propre supérieure à 1 sont retenus (critère de Kaiser)."))
+        f"et {pca.get('n_observations', '?')} observations ; les axes de valeur propre supérieure à 1 sont retenus (critère de Kaiser)."
+        + (f" {join_fr(dropped)}, repère{'s' if len(dropped) > 1 else ''} et non "
+           f"variable{'s' if len(dropped) > 1 else ''} d’analyse, en {'sont exclus' if len(dropped) > 1 else 'est exclu'}."
+           if dropped else "")))
 
     def axis_vars(axis: str) -> str:
         ranked = sorted(loadings.items(), key=lambda kv: -abs(kv[1].get(axis, 0)))[:3]
