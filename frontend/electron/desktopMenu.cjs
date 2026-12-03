@@ -68,11 +68,6 @@ function buildDesktopMenu(mainWindow) {
           accelerator: 'Alt+8',
           click: () => sendAction(mainWindow, 'navigate:/marketplace'),
         },
-        { type: 'separator' },
-        {
-          label: 'Exploration automatique (FDR)',
-          click: () => sendAction(mainWindow, 'navigate:/explorer'),
-        },
       ],
     },
     {

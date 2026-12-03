@@ -21,7 +21,6 @@ BACKEND = pathlib.Path(__file__).resolve().parents[2]
 # Modules couverts par la regle.
 SUPERVISED = [
     "app/core/pipeline",
-    "app/core/exploration",
     "app/core/code_generation/emitter.py",
     "app/core/code_generation/python_nodes.py",
     "app/core/code_generation/python_nodes_prep.py",
@@ -38,13 +37,13 @@ SUPERVISED = [
     "app/core/code_generation/r_script.py",
     "app/core/code_generation/notebook_script.py",
     "app/core/statistical_attempt.py",
+    "app/core/stationarity_order.py",
 ]
 
 # Sommets de thread : sans interception large, l'exception se perd et le client
 # reste bloque. Chacun doit journaliser la trace complete (verifie plus bas).
 THREAD_BOUNDARIES = {
     "app/api/v1/analysis/methodology.py",
-    "app/api/v1/analysis/exploration.py",
 }
 
 

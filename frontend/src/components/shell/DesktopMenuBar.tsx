@@ -36,7 +36,6 @@ const MENU_GROUPS: readonly MenuGroup[] = [
       { id: 'canvas', label: 'Canvas nodal', shortcut: 'Alt+6', action: 'navigate:/canvas', separatorBefore: true },
       { id: 'report', label: 'Rapport d’analyse', shortcut: 'Alt+7', action: 'navigate:/report' },
       { id: 'recipes', label: 'Recettes & extensions', shortcut: 'Alt+8', action: 'navigate:/marketplace' },
-      { id: 'explorer', label: 'Exploration automatique (FDR)', action: 'navigate:/explorer', separatorBefore: true },
     ],
   },
   {

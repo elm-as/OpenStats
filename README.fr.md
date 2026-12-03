@@ -26,7 +26,7 @@
 Là où la plupart des outils imposent de choisir entre simplicité visuelle (SPSS, Jamovi) et profondeur analytique (Python, R), **OpenStats réunit les deux en local sur votre machine — sans compte ni télémétrie.**
 
 - **Méthodologie itérative autocorrectrice (11 étapes)** — Diagnostique asymétrie, valeurs extrêmes et manquantes, teste les remèdes, **annule automatiquement toute correction sans gain réel**, et compare 15 modèles ML + 6 prévisionnistes à une **référence naïve**.
-- **Statistiques honnêtes (contrôle FDR)** — L'Explorateur Adaptatif applique la correction de **Benjamini-Hochberg à 5 %** sur l'ensemble de la session et affiche le nombre exact d'hypothèses testées.
+- **Rapports d'analyse rédigés** — Le rapport suit les analyses réellement lancées : méthode, résultats chiffrés, tableaux et figures numérotés, limites et annexe de reproductibilité, avec vos propres graphiques. Export **PDF**, **Word** ou **HTML**.
 - **Graphiques de niveau publication (Clair & Sombre)** — Palette accessible Okabe-Ito, Forest Plots (`coefplot` β ± IC 95 %), courbes de survie Kaplan-Meier, Love Plots, grilles IRF/FEVD et exports HD PNG (`3×`) / SVG / CSV.
 - **Du Visuel au Code Reproductible** — Assemblez vos flux SQL DuckDB, nettoyages et modèles sur le Canvas Nodal, puis exportez en un clic vers **Python (`.py`)**, **R (`.R`)**, **Jupyter (`.ipynb`)**, **PDF**, **DOCX** ou **PPTX**.
 - **Application Desktop Windows Autonome** — Un seul installeur (`OpenStats_Setup_v1.0.0-rc.2.exe`) embarquant Python, DuckDB, Scikit-Learn, XGBoost, LightGBM, Statsmodels et SHAP sans prérequis système.
@@ -42,8 +42,8 @@ Là où la plupart des outils imposent de choisir entre simplicité visuelle (SP
       <p align="center"><b>Établi Données</b> — Grille DuckDB/Parquet, dock des variables, typage sémantique et historique de versions.</p>
     </td>
     <td width="50%">
-      <img src="docs/images/explorer-dark.png" alt="Explorateur adaptatif avec contrôle Benjamini-Hochberg FDR" />
-      <p align="center"><b>Explorateur Adaptatif</b> — Sondes guidées par l'information mutuelle avec décompte transparent du FDR 5 %.</p>
+      <img src="docs/images/report-light.png" alt="Module Rapport : aperçu du document et export PDF, Word ou HTML" />
+      <p align="center"><b>Rapport d'analyse</b> — Aperçu du document exporté, sommaire, graphiques joints, export PDF / Word / HTML.</p>
     </td>
   </tr>
   <tr>

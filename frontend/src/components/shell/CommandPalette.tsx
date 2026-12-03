@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, CornerDownLeft, ArrowUp, ArrowDown } from 'lucide-react';
-import { SECONDARY_MODULES, WORKBENCH_MODULES } from './navigation';
+import { WORKBENCH_MODULES } from './navigation';
 import type { DatasetSummary } from '../../types';
 
 export interface Command {
@@ -36,7 +36,7 @@ export default function CommandPalette({
 
   const commands = useMemo<Command[]>(() => {
     const navigation: Command[] = [
-      ...[...WORKBENCH_MODULES, ...SECONDARY_MODULES].map(entry => ({
+      ...WORKBENCH_MODULES.map(entry => ({
         id: `nav:${entry.path}`,
         group: 'Aller à',
         label: entry.label,

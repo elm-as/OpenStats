@@ -26,7 +26,7 @@
 Most tools force a trade-off between point-and-click simplicity (SPSS, Jamovi) and analytical depth (Python, R). **OpenStats gives you both on your own hardware — with zero telemetry and zero account required.**
 
 - **Self-Correcting 11-Step Methodology** — Diagnoses skewness, outliers, missingness, and leakage, tests remediations, **automatically rolls back fixes that worsen quality**, and benchmarks 15 ML + 6 forecasting models against a **naïve baseline**.
-- **Session-Wide FDR Control** — The Adaptive Explorer ranks relationships by mutual information and applies **Benjamini-Hochberg (5% FDR)** across every test run so chance correlations aren't sold as findings.
+- **Written Analysis Reports** — The report follows the analyses you actually ran: method, numeric results, numbered tables and figures, limitations and a reproducibility annex, plus your own charts. Export to **PDF**, **Word** or **HTML**.
 - **Publication-Grade Visuals (Dark & Light)** — Okabe-Ito colorblind-safe palette, Forest Plots (`coefplot` β ± 95% CI), Kaplan-Meier survival curves, Love Plots, VAR/IRF grids, and 3× HD PNG / SVG / CSV export.
 - **Visual Canvas -> Real Code** — Wire DuckDB SQL, cleaning, econometric models, and Python scripts visually, then export topologically ordered **`.py`**, **`.R`**, **`.ipynb`**, **PDF**, **DOCX**, or **PPTX**.
 - **Standalone Windows Desktop App** — Ships as a single Electron + PyInstaller installer (`OpenStats_Setup_v1.0.0-rc.2.exe`) with Python, DuckDB, Scikit-Learn, XGBoost, LightGBM, Statsmodels, and SHAP bundled inside.
@@ -42,8 +42,8 @@ Most tools force a trade-off between point-and-click simplicity (SPSS, Jamovi) a
       <p align="center"><b>Data Workbench</b> — Live DuckDB/Parquet grid, variable dock, semantic types & dataset versions.</p>
     </td>
     <td width="50%">
-      <img src="docs/images/explorer-dark.png" alt="Adaptive Explorer with Benjamini-Hochberg FDR Control" />
-      <p align="center"><b>Adaptive Explorer</b> — Probe-driven discovery with transparent Benjamini-Hochberg 5% FDR accounting.</p>
+      <img src="docs/images/report-light.png" alt="Report module: document preview and PDF, Word or HTML export" />
+      <p align="center"><b>Analysis Report</b> — Live preview of the exported document, outline, attached charts, PDF / Word / HTML export.</p>
     </td>
   </tr>
   <tr>

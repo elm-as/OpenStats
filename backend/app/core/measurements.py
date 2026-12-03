@@ -1,5 +1,5 @@
 """
-Mesures descriptives partagees par l'Explorateur et l'Analyseur.
+Mesures descriptives partagees par les moteurs d'analyse.
 
 Les deux modules poursuivent des buts differents — l'un observe et classe des
 decouvertes, l'autre diagnostique puis corrige les donnees — mais ils

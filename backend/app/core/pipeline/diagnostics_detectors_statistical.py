@@ -159,7 +159,7 @@ def _least_useful(frame: pd.DataFrame, a: str, b: str, target: str | None) -> st
 
 def detect_non_stationarity(df: pd.DataFrame, numeric: list[str]) -> list[Issue]:
     """Evalue la presence de racine unitaire sur les series chronologiques."""
-    from app.core.exploration.probes.temporal import evaluate_stationarity
+    from app.core.stationarity_order import evaluate_stationarity
 
     issues: list[Issue] = []
     for col in numeric[:12]:

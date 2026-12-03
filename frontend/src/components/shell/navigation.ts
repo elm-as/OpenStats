@@ -1,5 +1,5 @@
 import {
-  Table2, ScanSearch, Compass, Workflow, FlaskConical, Sparkles, Network, FileText, Store, BookOpen, Settings,
+  Table2, ScanSearch, Workflow, FlaskConical, Sparkles, Network, FileText, Store, BookOpen, Settings,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -30,14 +30,6 @@ export const WORKBENCH_MODULES: readonly WorkbenchModule[] = [
   { key: 'marketplace', label: 'Recettes', shortLabel: 'Recettes', hint: 'Modèles réutilisables et extensions', icon: Store, path: '/marketplace', shortcut: '8' },
 ];
 
-/**
- * Modules accessibles par la palette de commandes et les menus, sans place
- * dans la barre d'activité.
- */
-export const SECONDARY_MODULES: readonly WorkbenchModule[] = [
-  { key: 'explorer', label: 'Explorateur FDR', shortLabel: 'Explorer', hint: 'Sondes adaptatives et contrôle Benjamini-Hochberg', icon: Compass, path: '/explorer' },
-];
-
 export const UTILITY_MODULES: readonly WorkbenchModule[] = [
   { key: 'docs', label: 'Guide des méthodes', shortLabel: 'Guide', hint: 'Fiches méthodologiques (F1)', icon: BookOpen, path: '/docs' },
   { key: 'settings', label: 'Paramètres', shortLabel: 'Réglages', hint: 'Apparence et moteur analytique', icon: Settings, path: '/settings' },
@@ -56,7 +48,6 @@ export function isModuleActive(key: string, pathname: string, search: string): b
   switch (key) {
     case 'data': return pathname === '/';
     case 'prep': return pathname.startsWith('/workflow') || isPrepTab;
-    case 'explorer': return pathname.startsWith('/explorer');
     case 'studio': return isStudioTab;
     case 'auto': return isAutoTab;
     case 'methodology': return inAnalyzer && !isPrepTab && !isStudioTab && !isAutoTab;
