@@ -151,7 +151,23 @@ def _compare_means(df: pd.DataFrame, group_col: str, value_col: str) -> dict:
         "normality_assumed": all_normal,
         "effect_size": effect_size,
         "interpretation": _interpret_p_value(p_value, test_name),
+        "groups": _group_summaries(groups),
     }
+
+
+def _group_summaries(groups: pd.Series) -> list[dict]:
+    """Effectif, moyenne, médiane et écart-type de chaque groupe (affichage du résultat)."""
+    return [
+        {
+            "group": str(name),
+            "n": int(len(values)),
+            "mean": _sf(np.mean(values)),
+            "median": _sf(np.median(values)),
+            "std": _sf(np.std(values, ddof=1)) if len(values) > 1 else None,
+        }
+        for name, values in groups.items()
+        if len(values) >= 2
+    ]
 
 
 def _test_correlation(df: pd.DataFrame, col1: str, col2: str) -> dict:

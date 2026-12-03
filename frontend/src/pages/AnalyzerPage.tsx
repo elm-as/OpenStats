@@ -68,13 +68,6 @@ export default function AnalyzerPage() {
 
   return (
     <div className="flex flex-col" style={{ gap: 'var(--ui-gap-3)' }}>
-      {tab === 'studio' && (
-        <PageHeader
-          title="Analyses"
-          description="Les méthodes compatibles avec les variables du jeu actif sont activées."
-        />
-      )}
-
       {(tab === 'overview' || tab === 'insights') && (
         <PageHeader<AutoSubMode>
           title="Automatique"

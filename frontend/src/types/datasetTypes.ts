@@ -180,6 +180,9 @@ export interface TestResult {
   significant: boolean;
   effect_size: Record<string, unknown>;
   interpretation?: string;
+  normality_assumed?: boolean;
+  /** Résumé par groupe (comparaison de moyennes). */
+  groups?: { group: string; n: number; mean: number; median: number; std: number | null }[];
 }
 
 export interface ModelRanking {

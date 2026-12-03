@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, ArrowLeft } from 'lucide-react';
+import { Loader2, AlertTriangle } from 'lucide-react';
 import type {
   AnalysisCapability,
   DescriptiveStats,
@@ -13,10 +13,8 @@ import {
   CorrelationResults,
   VifResults,
 } from './DescriptiveResultsView';
-import {
-  HypothesisTestResults,
-  StationarityResults,
-} from './HypothesisResultsView';
+import { StationarityResults } from './HypothesisResultsView';
+import { TestVerdict } from './workspace/TestVerdict';
 import { ModelingResults } from './ModelingResultsView';
 import ChartBuilder from '../chartBuilder/ChartBuilder';
 import TimeSeriesPanel from '../multivariateTS/TimeSeriesPanel';
@@ -68,35 +66,17 @@ export function WizardResultsStep({
 }: WizardResultsStepProps) {
   return (
     <>
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-bold flex items-center gap-2" style={{ color: 'var(--ui-text)' }}>
-            <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-            {selectedAnalysis.label}
-          </h2>
-          <p className="text-sm ui-t-muted mt-1">Résultats de l'analyse</p>
-        </div>
-        <button onClick={onReset} className="btn-secondary flex items-center gap-2 text-sm">
-          <ArrowLeft className="w-4 h-4" /> Nouvelle analyse
-        </button>
-      </div>
-
       {isLoading && (
-        <div className="card p-12 text-center">
-          <div className="animate-spin w-8 h-8 border-4 border-primary-200 border-t-primary-600 rounded-full mx-auto" />
-          <p className="ui-t-muted mt-4">Calcul en cours...</p>
+        <div className="os-ws-status" role="status">
+          <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />Calcul en cours…
         </div>
       )}
 
       {error && !isLoading && (
-        <div
-          className="card p-6"
-          style={{ background: 'var(--ui-danger-soft)', borderColor: 'var(--ui-danger)' }}
-        >
-          <p style={{ color: 'var(--ui-danger)' }}>{error}</p>
-          <button onClick={onReset} className="mt-3 text-sm underline" style={{ color: 'var(--ui-danger)' }}>
-            Essayer une autre analyse
-          </button>
+        <div className="os-ws-error" role="alert">
+          <AlertTriangle aria-hidden="true" />
+          <div><strong>L’analyse n’a pas abouti</strong><p>{error}</p></div>
+          <button type="button" className="ui-btn ui-focusable" onClick={onReset}>Choisir une autre analyse</button>
         </div>
       )}
 
@@ -122,7 +102,7 @@ export function WizardResultsStep({
       {testResult &&
         selectedAnalysis.key.startsWith('test_') &&
         selectedAnalysis.key !== 'test_stationarity' && (
-          <HypothesisTestResults result={testResult} config={configValues} />
+          <TestVerdict analysisKey={selectedAnalysis.key} result={testResult} config={configValues} />
         )}
 
       {/* Model results */}

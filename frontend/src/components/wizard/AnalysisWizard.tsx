@@ -7,9 +7,8 @@ import {
 import type { AnalysisCapability } from '../../types';
 import { WizardOverviewStep } from './WizardOverviewStep';
 import { WizardSelectStep } from './WizardSelectStep';
-import { WizardConfigureStep } from './WizardConfigureStep';
-import { WizardResultsStep } from './WizardResultsStep';
-import { ErrorState, SkeletonCard } from '../ui';
+import { WizardWorkspaceStep, SELF_CONFIGURED } from './WizardWorkspaceStep';
+import { ErrorState, PageHeader, SkeletonCard } from '../ui';
 import { useAnalysisExecutor } from './useAnalysisExecutor';
 import {
   getWizardSnapshot,
@@ -30,7 +29,7 @@ function validateAnalysisConfig(
     if (!field.optional && !configValues[field.key]) {
       return `Veuillez sélectionner : ${field.label}`;
     }
-    if (field.type === 'multiselect' && configValues[field.key].split(',').filter(Boolean).length < 2) {
+    if (field.type === 'multiselect' && configValues[field.key] && configValues[field.key].split(',').filter(Boolean).length < 2) {
       return `Veuillez sélectionner au moins 2 options pour : ${field.label}`;
     }
   }
@@ -107,6 +106,10 @@ export default function AnalysisWizard({ datasetId }: Props) {
     return groups;
   }, [capabilities]);
 
+  const hasResult = Boolean(
+    descriptiveStats || correlations || vif.length || testResult || stationarityResult || modelResults || advancedResult,
+  );
+
   const availableCount = capabilities?.analyses.filter(a => a.available).length ?? 0;
   const totalCount = capabilities?.analyses.length ?? 0;
 
@@ -157,19 +160,12 @@ export default function AnalysisWizard({ datasetId }: Props) {
         defaults[field.key] = field.options[0];
       }
     }
+    if (analysis.key.startsWith('modeling_') && suggestedTarget) defaults.target_column = suggestedTarget;
     setSelectedAnalysis(analysis);
     setConfigValues(defaults);
     setSelectedModels([]);
     resetResults();
-    if (
-      analysis.key === 'chart_builder' ||
-      analysis.key === 'transforms' ||
-      analysis.key === 'pca' ||
-      analysis.key === 'ca' ||
-      analysis.key === 'mca' ||
-      analysis.key === 'simulation' ||
-      analysis.key === 'user_extension'
-    ) {
+    if (SELF_CONFIGURED.has(analysis.key)) {
       setWizardStep('results');
       return;
     }
@@ -229,7 +225,14 @@ export default function AnalysisWizard({ datasetId }: Props) {
   }
 
   return (
-    <div className="space-y-4" ref={wizardRef}>
+    <div className="flex flex-col" style={{ gap: 'var(--ui-gap-3)' }} ref={wizardRef}>
+      {(wizardStep === 'overview' || wizardStep === 'select') && (
+        <PageHeader
+          title="Analyses"
+          description="Les méthodes compatibles avec les variables du jeu actif sont activées."
+        />
+      )}
+
       {wizardStep === 'overview' && (
         <WizardOverviewStep
           capabilities={capabilities}
@@ -259,32 +262,19 @@ export default function AnalysisWizard({ datasetId }: Props) {
         />
       )}
 
-      {wizardStep === 'configure' && selectedAnalysis && (
-        <WizardConfigureStep
+      {(wizardStep === 'configure' || wizardStep === 'results') && selectedAnalysis && (
+        <WizardWorkspaceStep
+          datasetId={datasetId}
           selectedAnalysis={selectedAnalysis}
-          selectedCategory={selectedCategory}
+          capabilities={capabilities}
           configValues={configValues}
           setConfigValues={setConfigValues}
           selectedModels={selectedModels}
           setSelectedModels={setSelectedModels}
           candidateTargets={candidateTargets}
-          capabilities={capabilities}
           allColumns={allColumns}
           excludedSet={excludedSet}
           pipelineDetection={pipelineDetection}
-          error={error}
-          isLoading={isLoading}
-          onBack={() => (selectedCategory ? goToSelect(selectedCategory) : resetWizard())}
-          onRun={handleConfigure}
-        />
-      )}
-
-      {wizardStep === 'results' && selectedAnalysis && (
-        <WizardResultsStep
-          datasetId={datasetId}
-          selectedAnalysis={selectedAnalysis}
-          capabilities={capabilities}
-          configValues={configValues}
           descriptiveStats={descriptiveStats}
           correlations={correlations}
           vif={vif}
@@ -292,8 +282,10 @@ export default function AnalysisWizard({ datasetId }: Props) {
           stationarityResult={stationarityResult}
           modelResults={modelResults}
           advancedResult={advancedResult}
+          hasResult={hasResult}
           isLoading={isLoading}
           error={error}
+          onRun={handleConfigure}
           onReset={resetWizard}
           onRefetchCapabilities={refetchCapabilities}
         />
