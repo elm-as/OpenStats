@@ -1,4 +1,5 @@
-import { X } from 'lucide-react';
+import { useState } from 'react';
+import { Pencil, X } from 'lucide-react';
 import type { ConfigField, DataCapabilities } from '../../../types';
 
 type Kind = 'numeric' | 'discrete' | 'categorical' | 'binary' | 'temporal';
@@ -40,29 +41,49 @@ interface RoleProps {
   options: string[];
   selected: string[];
   multiple: boolean;
+  /** Rôle facultatif : replié tant qu'on ne l'ouvre pas. */
+  optional?: boolean;
   capabilities?: DataCapabilities;
   onChange: (next: string[]) => void;
 }
 
 /** Un rôle (ex. « Variable à comparer ») : emplacement rempli + puces à cliquer. */
-export function RoleSlot({ label, need, options, selected, multiple, capabilities, onChange }: RoleProps) {
+export function RoleSlot({ label, need, options, selected, multiple, optional, capabilities, onChange }: RoleProps) {
+  // Une fois le rôle rempli, la liste se replie : la colonne reste courte.
+  const [editing, setEditing] = useState(false);
+  const open = editing || (selected.length === 0 && !optional);
   const toggle = (option: string) => {
     if (selected.includes(option)) onChange(selected.filter(s => s !== option));
-    else onChange(multiple ? [...selected, option] : [option]);
+    else {
+      onChange(multiple ? [...selected, option] : [option]);
+      if (!multiple) setEditing(false);
+    }
   };
 
   return (
     <div className="os-role">
       <h3>{label}{need && <span>{need}</span>}</h3>
       <div className={`os-role-slot${selected.length ? ' is-filled' : ''}`}>
-        {selected.length === 0 && <span className="os-role-placeholder">Cliquez une variable ci-dessous</span>}
+        {selected.length === 0 && (
+          <span className="os-role-placeholder">{optional ? 'Aucune' : 'Cliquez une variable ci-dessous'}</span>
+        )}
         {selected.map(option => (
           <button key={option} type="button" className="os-var-chip is-on ui-focusable" onClick={() => toggle(option)} aria-label={`Retirer ${option}`}>
             <span className="os-var-swatch" aria-hidden="true" />{option}<X aria-hidden="true" />
           </button>
         ))}
+        {(selected.length > 0 || optional) && (
+          <button
+            type="button"
+            className="os-role-edit ui-focusable"
+            aria-expanded={open}
+            onClick={() => setEditing(value => !value)}
+          >
+            {open ? 'Fermer' : <><Pencil aria-hidden="true" />{selected.length === 0 ? 'Choisir' : multiple ? 'Ajouter' : 'Changer'}</>}
+          </button>
+        )}
       </div>
-      <div className="os-role-options" role="group" aria-label={label}>
+      {open && <div className="os-role-options" role="group" aria-label={label}>
         {options.map(option => (
           <button
             key={option}
@@ -76,7 +97,7 @@ export function RoleSlot({ label, need, options, selected, multiple, capabilitie
           </button>
         ))}
         {options.length === 0 && <span className="os-role-placeholder">Aucune variable compatible</span>}
-      </div>
+      </div>}
     </div>
   );
 }
@@ -102,6 +123,7 @@ export function RolePicker({ fields, values, capabilities, onChange }: PickerPro
             options={field.options}
             selected={selected}
             multiple={field.type === 'multiselect'}
+            optional={field.optional}
             capabilities={capabilities}
             onChange={next => onChange({ ...values, [field.key]: next.join(',') })}
           />

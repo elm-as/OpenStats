@@ -16,7 +16,8 @@ export type GlyphName =
   | 'histogram' | 'bars' | 'linear' | 'monotone' | 'overlap' | 'boxplots' | 'heatmap' | 'stationary'
   | 'didLines' | 'powerCurve' | 'equivalence' | 'regression' | 'classes' | 'survival' | 'panel'
   | 'quantile' | 'biplot' | 'factorMap' | 'transform' | 'chart' | 'code' | 'forecast' | 'tornado'
-  | 'shield' | 'scaling' | 'shap' | 'insight' | 'report' | 'counts' | 'sparkle';
+  | 'shield' | 'scaling' | 'shap' | 'insight' | 'report' | 'counts' | 'sparkle'
+  | 'pie' | 'area' | 'violin' | 'radar' | 'bubbles' | 'stacked';
 
 export const GLYPH_SHAPES: Record<GlyphName, () => ReactElement> = {
   histogram: () => (
@@ -217,6 +218,45 @@ export const GLYPH_SHAPES: Record<GlyphName, () => ReactElement> = {
     <>
       <path d="M32 4 L35 15 L46 18 L35 21 L32 32 L29 21 L18 18 L29 15 Z" fill="currentColor" />
       <path d="M50 26 L51.5 30.5 L56 32 L51.5 33.5 L50 38 L48.5 33.5 L44 32 L48.5 30.5 Z" fill="currentColor" opacity={0.6} />
+    </>
+  ),
+  pie: () => (
+    <>
+      <circle cx={32} cy={20} r={16} fill="currentColor" opacity={0.25} />
+      <path d="M32 20 L32 4 A16 16 0 0 1 46.5 26.8 Z" fill="currentColor" />
+      <path d="M32 20 L46.5 26.8 A16 16 0 0 1 22 32.5 Z" fill="currentColor" opacity={0.6} />
+    </>
+  ),
+  area: () => (
+    <>
+      <path d="M4 36 L4 26 L14 20 L24 24 L34 12 L44 16 L54 8 L60 10 L60 36 Z" fill="currentColor" opacity={0.25} />
+      <path d="M4 26 L14 20 L24 24 L34 12 L44 16 L54 8 L60 10" {...LINE} strokeWidth={2} />
+    </>
+  ),
+  violin: () => (
+    <>
+      {[18, 46].map((cx, i) => (
+        <path key={cx} d={`M${cx} 3 C${cx + 4} 10 ${cx + 11} 16 ${cx + 9} 22 C${cx + 7} 28 ${cx + 3} 32 ${cx} 37 C${cx - 3} 32 ${cx - 7} 28 ${cx - 9} 22 C${cx - 11} 16 ${cx - 4} 10 ${cx} 3 Z`} fill="currentColor" opacity={i ? 0.45 : 0.8} />
+      ))}
+    </>
+  ),
+  radar: () => (
+    <>
+      <path d="M32 3 L48 14 L42 34 L22 34 L16 14 Z" {...THIN} opacity={0.4} />
+      <path d="M32 9 L44 16 L38 29 L26 30 L22 16 Z" fill="currentColor" opacity={0.35} stroke="currentColor" strokeWidth={1.6} />
+    </>
+  ),
+  bubbles: () => (
+    <>{([[14, 26, 7, 0.5], [28, 14, 9, 0.8], [44, 24, 6, 0.6], [52, 10, 4, 0.9], [36, 32, 4, 0.4]] as const).map(([x, y, r, o]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill="currentColor" opacity={o} />)}</>
+  ),
+  stacked: () => (
+    <>
+      {([[8, 22, 10], [20, 14, 14], [32, 18, 12], [44, 8, 16]] as const).map(([x, top, mid]) => (
+        <g key={x}>
+          <rect x={x} y={top} width={9} height={mid} rx={1} fill="currentColor" />
+          <rect x={x} y={top + mid} width={9} height={36 - top - mid} rx={1} fill="currentColor" opacity={0.4} />
+        </g>
+      ))}
     </>
   ),
 };
