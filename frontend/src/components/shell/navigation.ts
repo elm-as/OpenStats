@@ -43,7 +43,8 @@ export function isModuleActive(key: string, pathname: string, search: string): b
   const tab = new URLSearchParams(search).get('tab');
   const isPrepTab = inAnalyzer && tab === 'prep';
   const isStudioTab = inAnalyzer && tab === 'studio';
-  const isAutoTab = inAnalyzer && tab !== null && AUTO_TABS.has(tab);
+  // Les résultats du pipeline automatique s'ouvrent sur /analyzer/results.
+  const isAutoTab = pathname.startsWith('/analyzer/results') || (inAnalyzer && tab !== null && AUTO_TABS.has(tab));
   switch (key) {
     case 'data': return pathname === '/';
     case 'prep': return pathname.startsWith('/workflow') || isPrepTab;
