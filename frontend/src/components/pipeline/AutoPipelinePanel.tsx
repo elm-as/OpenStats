@@ -82,19 +82,24 @@ export default function AutoPipelinePanel({ datasetId, datasetName, onComplete }
 
   if (isDetecting) {
     return (
-      <div className="ui-panel flex items-center justify-center py-8 gap-3 text-xs text-surface-300">
-        <Loader2 className="w-4 h-4 text-accent-400 animate-spin shrink-0" />
-        <span>Analyse des variables et détection de la structure...</span>
+      <div className="os-auto-loading" role="status">
+        <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+        Analyse des variables et détection de la structure…
       </div>
     );
   }
 
   if (!profile) return null;
 
+  const structureLabel = profile.is_timeseries
+    ? 'série temporelle'
+    : profile.is_panel ? 'données de panel' : 'coupe transversale';
+
   return (
-    <div className="space-y-6 animate-fade-in pb-16">
+    <div className="os-auto">
       <PipelineStepper
         detectedProblem={detectedProblem}
+        structureLabel={structureLabel}
         workflowStage={workflowStage}
         setWorkflowStage={setWorkflowStage}
         activeStepsCount={activeSteps.length || selectedAnalyses.size}
@@ -130,6 +135,7 @@ export default function AutoPipelinePanel({ datasetId, datasetName, onComplete }
           pipelineWarnings={pipelineWarnings}
           editableSteps={editableSteps}
           activeSteps={activeSteps}
+          rowCount={profile.n_rows}
           isExecuting={isExecuting}
           isGeneratingCanvas={isGeneratingCanvas}
           showAddStepModal={showAddStepModal}
@@ -150,9 +156,9 @@ export default function AutoPipelinePanel({ datasetId, datasetName, onComplete }
 
       {workflowStage === 'results' && executed && execution && (
         <div className="space-y-4">
-          <div className="ui-panel flex items-center justify-between px-3.5 py-2">
-            <div className="flex items-center gap-2 text-xs font-medium text-surface-200">
-              <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+          <div className="os-auto-done">
+            <div className="os-auto-done-label">
+              <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
               <span>Exécution terminée</span>
             </div>
 

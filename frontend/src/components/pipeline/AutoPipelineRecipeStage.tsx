@@ -1,20 +1,9 @@
-import React from 'react';
-import {
-  ArrowLeft,
-  Plus,
-  FileCode,
-  Layers,
-  Loader2,
-  Play,
-  Settings2,
-  ChevronUp,
-  ChevronDown,
-  Trash2,
-  XCircle,
-  AlertTriangle,
-} from 'lucide-react';
+import { AlertTriangle, ArrowLeft, FileCode, Layers, Loader2, Play, Plus } from 'lucide-react';
 import type { EditableStep } from './PipelineTypes';
-import { PipelineStepOptions } from './PipelineStepOptions';
+import { PipelineChain } from './PipelineChain';
+import { Dialog } from '../ui';
+import { StatGlyph } from '../viz/StatGlyph';
+import { PHASES, PHASE_ORDER, lookOf, plainText } from './pipelinePresentation';
 
 interface AutoPipelineRecipeStageProps {
   pipelineTitle: string;
@@ -22,6 +11,7 @@ interface AutoPipelineRecipeStageProps {
   pipelineWarnings?: string[];
   editableSteps: EditableStep[];
   activeSteps: EditableStep[];
+  rowCount?: number;
   isExecuting: boolean;
   isGeneratingCanvas: boolean;
   showAddStepModal: boolean;
@@ -39,239 +29,101 @@ interface AutoPipelineRecipeStageProps {
   onUpdateStepParam: (idx: number, key: string, value: any) => void;
 }
 
+/** Éditeur du pipeline : chaîne des étapes à gauche, résumé et actions à droite. */
 export function AutoPipelineRecipeStage(props: AutoPipelineRecipeStageProps) {
-  const {
-    pipelineTitle,
-    pipelineDesc,
-    pipelineWarnings = [],
-    editableSteps,
-    activeSteps,
-    isExecuting,
-    isGeneratingCanvas,
-    showAddStepModal,
-    setShowAddStepModal,
-    availableAnalyses,
-    onBack,
-    onAddStepFromCatalog,
-    onShowCodeModal,
-    onOpenCanvas,
-    onExecute,
-    onToggleStepEnabled,
-    onToggleStepExpanded,
-    onMoveStep,
-    onRemoveStep,
-    onUpdateStepParam,
-  } = props;
+  const { editableSteps, activeSteps } = props;
+  // Répartition des étapes actives par phase, pour la barre de composition.
+  const phaseCounts = PHASE_ORDER.map(phase => ({
+    phase,
+    count: activeSteps.filter(step => lookOf(step.operation, step.label).phase === phase).length,
+  })).filter(entry => entry.count > 0);
 
   return (
-    <div className="space-y-4">
-      {/* Analyses demandées que le profil ne permet pas de poser */}
-      {pipelineWarnings.length > 0 && (
-        <div className="ui-panel px-3.5 py-2.5 border border-amber-500/40 bg-amber-500/10 space-y-1.5">
-          {pipelineWarnings.map((message, i) => (
-            <div key={i} className="flex items-start gap-2">
-              <AlertTriangle className="w-3.5 h-3.5 text-amber-400 mt-0.5 shrink-0" />
-              <p className="text-xs text-surface-200 leading-relaxed">{message}</p>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Header de l'éditeur */}
-      <div className="ui-panel flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={onBack}
-              className="ui-btn ui-btn-ghost p-1.5 mr-1"
-              title="Revenir à la configuration"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </button>
-            <h3 className="text-base font-bold text-surface-100 tracking-tight">{pipelineTitle}</h3>
+    <div className="os-recipe">
+      <div className="os-recipe-main">
+        {(props.pipelineWarnings ?? []).length > 0 && (
+          <div className="os-recipe-warnings" role="status">
+            {props.pipelineWarnings!.map(message => (
+              <p key={message}><AlertTriangle aria-hidden="true" />{message}</p>
+            ))}
           </div>
-          <p className="text-xs text-surface-400 mt-1 leading-relaxed">
-            {pipelineDesc} •{' '}
-            <span className="text-accent-400 font-semibold ui-num">{activeSteps.length} étapes actives</span>
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 flex-wrap">
-          <button
-            onClick={() => setShowAddStepModal(true)}
-            className="ui-btn text-xs"
-          >
-            <Plus className="w-3.5 h-3.5 text-accent-400" />
-            <span>Ajouter une étape</span>
-          </button>
-
-          <button
-            onClick={onShowCodeModal}
-            className="ui-btn text-xs"
-          >
-            <FileCode className="w-3.5 h-3.5 text-amber-400" />
-            <span>Code Source</span>
-          </button>
-
-          <button
-            onClick={onOpenCanvas}
-            disabled={isGeneratingCanvas}
-            className="ui-btn text-xs"
-          >
-            {isGeneratingCanvas ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-400" />
-            ) : (
-              <Layers className="w-3.5 h-3.5 text-sky-400" />
-            )}
-            <span>Ouvrir en Canvas</span>
-          </button>
-
-          <button
-            onClick={onExecute}
-            disabled={isExecuting || activeSteps.length === 0}
-            className="ui-btn ui-btn-primary text-xs font-bold"
-          >
-            {isExecuting ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Exécution en cours...</span>
-              </>
-            ) : (
-              <>
-                <Play className="w-3.5 h-3.5" />
-                <span>Lancer l'Exécution</span>
-              </>
-            )}
-          </button>
-        </div>
+        )}
+        <PipelineChain
+          steps={editableSteps}
+          onToggleEnabled={props.onToggleStepEnabled}
+          onToggleExpanded={props.onToggleStepExpanded}
+          onMove={props.onMoveStep}
+          onRemove={props.onRemoveStep}
+          onUpdateParam={props.onUpdateStepParam}
+        />
       </div>
 
-      {/* Liste des Étapes */}
-      <div className="space-y-2.5">
-        {editableSteps.map((step, idx) => {
-          const isFirst = idx === 0;
-          const isLast = idx === editableSteps.length - 1;
-
-          return (
-            <div
-              key={step.key}
-              className={`ui-panel p-4 transition-colors ${
-                step.enabled ? 'border-white/10' : 'opacity-50'
-              }`}
-            >
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <button
-                    onClick={() => onToggleStepEnabled(idx)}
-                    className={`w-9 h-5 rounded-full transition-colors relative flex items-center px-0.5 ${
-                      step.enabled ? 'bg-accent-500' : 'bg-surface-700'
-                    }`}
-                    title={step.enabled ? 'Désactiver cette étape' : 'Activer cette étape'}
-                  >
-                    <div
-                      className={`w-4 h-4 rounded-full bg-surface-950 shadow-sm transition-transform ${
-                        step.enabled ? 'translate-x-4' : 'translate-x-0'
-                      }`}
-                    />
-                  </button>
-
-                  <div className="w-6 h-6 rounded-md bg-white/5 border border-white/10 text-xs font-bold text-surface-300 flex items-center justify-center font-mono ui-num">
-                    {idx + 1}
-                  </div>
-
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h4 className="text-xs font-bold text-surface-100 tracking-tight">{step.label}</h4>
-                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-surface-400 font-mono">
-                        {step.operation}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-surface-400 mt-0.5 leading-relaxed">{step.rationale}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                  <button
-                    onClick={() => onToggleStepExpanded(idx)}
-                    className={`ui-btn text-[11px] ${step.isExpanded ? 'ui-btn-primary' : 'ui-btn-ghost'}`}
-                  >
-                    <Settings2 className="w-3 h-3" />
-                    <span>{step.isExpanded ? 'Fermer' : 'Options'}</span>
-                  </button>
-
-                  <button
-                    onClick={() => onMoveStep(idx, 'up')}
-                    disabled={isFirst}
-                    className="ui-btn ui-btn-ghost p-1.5 disabled:opacity-30"
-                  >
-                    <ChevronUp className="w-3.5 h-3.5" />
-                  </button>
-
-                  <button
-                    onClick={() => onMoveStep(idx, 'down')}
-                    disabled={isLast}
-                    className="ui-btn ui-btn-ghost p-1.5 disabled:opacity-30"
-                  >
-                    <ChevronDown className="w-3.5 h-3.5" />
-                  </button>
-
-                  <button
-                    onClick={() => onRemoveStep(idx)}
-                    className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 transition-colors"
-                    title="Supprimer cette étape"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              {step.isExpanded && (
-                <PipelineStepOptions
-                  step={step}
-                  stepIdx={idx}
-                  onUpdateStepParam={onUpdateStepParam}
-                />
-              )}
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Modal d'ajout d'étape */}
-      {showAddStepModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-          <div className="ui-panel w-full max-w-lg p-5 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-surface-100 flex items-center gap-2">
-                <Plus className="w-4 h-4 text-accent-400" />
-                Ajouter une étape au Pipeline
-              </h3>
-              <button
-                onClick={() => setShowAddStepModal(false)}
-                className="text-surface-400 hover:text-surface-100"
-              >
-                <XCircle className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="space-y-2 max-h-96 overflow-y-auto pr-1 ui-scroll">
-              {availableAnalyses.map(a => (
-                <div
-                  key={a.key}
-                  onClick={() => onAddStepFromCatalog(a.key)}
-                  className="p-3 rounded-lg bg-white/[0.02] hover:bg-white/[0.05] border border-white/10 hover:border-accent-500/40 cursor-pointer transition-colors flex items-center justify-between"
-                >
-                  <div>
-                    <p className="text-xs font-bold text-surface-100">{a.label}</p>
-                    <p className="text-[11px] text-surface-400 mt-0.5">{a.description}</p>
-                  </div>
-                  <Plus className="w-4 h-4 text-accent-400 shrink-0" />
-                </div>
-              ))}
-            </div>
+      <aside className="os-recipe-side">
+        <div className="os-recipe-box">
+          <h3>{plainText(props.pipelineTitle)}</h3>
+          <p>{plainText(props.pipelineDesc)}</p>
+          <div className="os-recipe-bar" aria-hidden="true">
+            {phaseCounts.map(({ phase, count }) => (
+              <span key={phase} style={{ flexGrow: count, background: PHASES[phase].tone }} />
+            ))}
           </div>
+          <dl className="os-recipe-facts ui-num">
+            <dt>Étapes actives</dt><dd>{activeSteps.length} / {editableSteps.length}</dd>
+            <dt>Durée estimée</dt><dd>≈ {activeSteps.length * 2 + 5} s</dd>
+            {props.rowCount != null && <><dt>Observations</dt><dd>{props.rowCount.toLocaleString('fr-FR')}</dd></>}
+          </dl>
+          <button
+            type="button"
+            className="ui-btn ui-btn-primary os-recipe-run ui-focusable"
+            onClick={props.onExecute}
+            disabled={props.isExecuting || activeSteps.length === 0}
+          >
+            {props.isExecuting
+              ? <><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />Exécution…</>
+              : <><Play className="w-4 h-4" aria-hidden="true" />Exécuter le pipeline</>}
+          </button>
+          <button type="button" className="ui-btn ui-focusable" onClick={() => props.setShowAddStepModal(true)}>
+            <Plus className="w-4 h-4" aria-hidden="true" />Ajouter une étape
+          </button>
+          <button type="button" className="ui-btn ui-focusable" onClick={props.onShowCodeModal}>
+            <FileCode className="w-4 h-4" aria-hidden="true" />Voir le code Python / R
+          </button>
+          <button type="button" className="ui-btn ui-focusable" onClick={props.onOpenCanvas} disabled={props.isGeneratingCanvas}>
+            {props.isGeneratingCanvas
+              ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+              : <Layers className="w-4 h-4" aria-hidden="true" />}
+            Ouvrir dans le Canvas
+          </button>
+          <button type="button" className="ui-btn ui-btn-ghost ui-focusable" onClick={props.onBack}>
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />Revenir à la configuration
+          </button>
         </div>
-      )}
+      </aside>
+
+      <Dialog
+        isOpen={props.showAddStepModal}
+        onClose={() => props.setShowAddStepModal(false)}
+        title="Ajouter une étape"
+        description="Les étapes s’insèrent dans la chaîne ; vous pourrez les réordonner."
+      >
+        <ul className="os-add-step-list">
+          {props.availableAnalyses.map(analysis => {
+            const look = lookOf(analysis.key, analysis.label);
+            return (
+              <li key={analysis.key}>
+                <button type="button" className="os-add-step ui-focusable" onClick={() => props.onAddStepFromCatalog(analysis.key)}>
+                  <span className="os-add-step-art" style={{ color: PHASES[look.phase].tone }}><StatGlyph name={look.glyph} /></span>
+                  <span>
+                    <strong>{look.name}</strong>
+                    <span>{analysis.description}</span>
+                  </span>
+                  <Plus aria-hidden="true" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </Dialog>
     </div>
   );
 }

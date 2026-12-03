@@ -1,76 +1,72 @@
-import React from 'react';
-import { ChevronRight } from 'lucide-react';
-import { PROBLEM_LABEL } from './PipelineTypes';
+import { Fragment, type CSSProperties } from 'react';
+import { Check } from 'lucide-react';
+import { StatGlyph } from '../viz/StatGlyph';
+import { PROBLEM_GLYPH } from './pipelinePresentation';
+
+type Stage = 'configure' | 'pipeline' | 'results';
 
 interface PipelineStepperProps {
   detectedProblem: string;
-  workflowStage: 'configure' | 'pipeline' | 'results';
-  setWorkflowStage: (stage: 'configure' | 'pipeline' | 'results') => void;
+  structureLabel: string;
+  workflowStage: Stage;
+  setWorkflowStage: (stage: Stage) => void;
   activeStepsCount: number;
   executed: boolean;
   onGenerateIfNeeded: () => void;
 }
 
+const STAGES: readonly { id: Stage; label: string }[] = [
+  { id: 'configure', label: 'Configurer' },
+  { id: 'pipeline', label: 'Pipeline' },
+  { id: 'results', label: 'Résultats' },
+];
+
+/** Étapes du module Automatique, reliées par un rail, et problème détecté. */
 export function PipelineStepper(props: PipelineStepperProps) {
-  const {
-    detectedProblem,
-    workflowStage,
-    setWorkflowStage,
-    activeStepsCount,
-    executed,
-    onGenerateIfNeeded,
-  } = props;
-  const problemMeta = PROBLEM_LABEL[detectedProblem] ?? PROBLEM_LABEL.exploration;
-  const ProblemIcon = problemMeta.icon;
+  const currentIndex = STAGES.findIndex(s => s.id === props.workflowStage);
+  const problem = PROBLEM_GLYPH[props.detectedProblem] ?? PROBLEM_GLYPH.exploration;
+
+  const goTo = (stage: Stage) => {
+    if (stage === 'pipeline') props.onGenerateIfNeeded();
+    else props.setWorkflowStage(stage);
+  };
 
   return (
-    <div className="ui-panel flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-4 py-3">
-      <div className="flex items-center gap-2.5">
-        <ProblemIcon className="w-4 h-4 text-accent-400 shrink-0" />
-        <h2 className="text-sm font-bold text-surface-100 tracking-tight">
-          Pipeline Automatique &amp; Économétrique
-        </h2>
-        <span className="text-[11px] text-surface-400 hidden md:inline">
-          • {problemMeta.label}
-        </span>
-      </div>
+    <div className="os-auto-steps">
+      <ol className="os-stepper" aria-label="Étapes du pipeline automatique">
+        {STAGES.map((stage, index) => {
+          const isDone = index < currentIndex;
+          const isCurrent = index === currentIndex;
+          const isReachable = stage.id !== 'results' || props.executed;
+          return (
+            <Fragment key={stage.id}>
+              {index > 0 && <li aria-hidden="true" className={`os-stepper-rail${index <= currentIndex ? ' is-done' : ''}`} />}
+              <li>
+                <button
+                  type="button"
+                  className={`os-stepper-step ui-focusable${isCurrent ? ' is-current' : ''}${isDone ? ' is-done' : ''}`}
+                  aria-current={isCurrent ? 'step' : undefined}
+                  disabled={!isReachable}
+                  onClick={() => goTo(stage.id)}
+                >
+                  <span className="os-stepper-dot ui-num">{isDone ? <Check aria-hidden="true" /> : index + 1}</span>
+                  {stage.label}
+                  {stage.id === 'pipeline' && props.activeStepsCount > 0 && (
+                    <span className="os-stepper-count ui-num">{props.activeStepsCount}</span>
+                  )}
+                </button>
+              </li>
+            </Fragment>
+          );
+        })}
+      </ol>
 
-      {/* Stepper Tabs */}
-      <div
-        className="flex items-center p-1 rounded border"
-        style={{ background: 'var(--ui-bg-sunken)', borderColor: 'var(--ui-border)' }}
-      >
-        <button
-          onClick={() => setWorkflowStage('configure')}
-          className={`ui-btn text-xs font-semibold ${
-            workflowStage === 'configure' ? 'ui-btn-primary' : 'ui-btn-ghost'
-          }`}
-        >
-          <span>1. Configuration</span>
-        </button>
-        <ChevronRight className="w-3.5 h-3.5 text-surface-500 mx-0.5" />
-        <button
-          onClick={onGenerateIfNeeded}
-          className={`ui-btn text-xs font-semibold ui-num ${
-            workflowStage === 'pipeline' ? 'ui-btn-primary' : 'ui-btn-ghost'
-          }`}
-        >
-          <span>2. Éditeur ({activeStepsCount})</span>
-        </button>
-        {executed && (
-          <>
-            <ChevronRight className="w-3.5 h-3.5 text-surface-500 mx-0.5" />
-            <button
-              onClick={() => setWorkflowStage('results')}
-              className={`ui-btn text-xs font-semibold ${
-                workflowStage === 'results' ? 'ui-btn-primary' : 'ui-btn-ghost'
-              }`}
-            >
-              <span>3. Résultats</span>
-            </button>
-          </>
-        )}
-      </div>
+      <p className="os-problem" style={{ '--family': problem.tone } as CSSProperties}>
+        <StatGlyph name={problem.glyph} className="os-problem-glyph" />
+        <span>
+          Problème détecté : <strong>{problem.label}</strong> · {props.structureLabel}
+        </span>
+      </p>
     </div>
   );
 }

@@ -15,7 +15,8 @@ const THIN = { ...LINE, strokeWidth: 1.6 } as const;
 export type GlyphName =
   | 'histogram' | 'bars' | 'linear' | 'monotone' | 'overlap' | 'boxplots' | 'heatmap' | 'stationary'
   | 'didLines' | 'powerCurve' | 'equivalence' | 'regression' | 'classes' | 'survival' | 'panel'
-  | 'quantile' | 'biplot' | 'factorMap' | 'transform' | 'chart' | 'code' | 'forecast' | 'tornado';
+  | 'quantile' | 'biplot' | 'factorMap' | 'transform' | 'chart' | 'code' | 'forecast' | 'tornado'
+  | 'shield' | 'scaling' | 'shap' | 'insight' | 'report' | 'counts' | 'sparkle';
 
 export const GLYPH_SHAPES: Record<GlyphName, () => ReactElement> = {
   histogram: () => (
@@ -171,6 +172,51 @@ export const GLYPH_SHAPES: Record<GlyphName, () => ReactElement> = {
     <>
       {[40, 32, 22, 14].map((w, i) => <rect key={w} x={32 - w / 2} y={5 + i * 8.5} width={w} height={6} rx={1.5} fill="currentColor" opacity={0.9 - i * 0.15} />)}
       <line x1={32} y1={2} x2={32} y2={38} stroke="currentColor" />
+    </>
+  ),
+  shield: () => (
+    <>
+      <path d="M32 4 L50 10 V20 C50 30 42 36 32 38 C22 36 14 30 14 20 V10 Z" fill="currentColor" fillOpacity={0.16} stroke="currentColor" strokeWidth={2} />
+      <path d="M24 21 L30 27 L41 15" {...LINE} strokeWidth={2.4} />
+    </>
+  ),
+  scaling: () => (
+    <>
+      {dots([[10, 30], [18, 12], [26, 24], [34, 6], [42, 20], [50, 34]], 2.4, 0.3)}
+      <path d="M8 20 H56" stroke="currentColor" strokeDasharray="3 3" />
+      {dots([[10, 22], [18, 18], [26, 21], [34, 16], [42, 20], [50, 24]], 2.6, 1)}
+    </>
+  ),
+  shap: () => (
+    <>
+      {([[18, -1], [12, -1], [26, 1], [8, 1], [16, -1]] as const).map(([w, side], i) => (
+        <rect key={i} x={side < 0 ? 32 - w : 32} y={4 + i * 7} width={w} height={5} rx={1.5} fill="currentColor" opacity={side < 0 ? 0.45 : 1} />
+      ))}
+      <line x1={32} y1={2} x2={32} y2={38} stroke="currentColor" />
+    </>
+  ),
+  insight: () => (
+    <>
+      <rect x={12} y={6} width={40} height={28} rx={3} fill="currentColor" fillOpacity={0.12} stroke="currentColor" strokeWidth={1.6} />
+      {[12, 18, 24].map((y, i) => <line key={y} x1={18} y1={y} x2={46 - i * 8} y2={y} {...LINE} strokeWidth={2} opacity={i === 0 ? 1 : 0.5} />)}
+      <circle cx={46} cy={28} r={3} fill="currentColor" />
+    </>
+  ),
+  report: () => (
+    <>
+      <path d="M20 3 H38 L46 11 V37 H20 Z" fill="currentColor" fillOpacity={0.12} stroke="currentColor" strokeWidth={1.6} />
+      <path d="M38 3 V11 H46" {...THIN} />
+      {[17, 22, 27].map(y => <line key={y} x1={25} y1={y} x2={41} y2={y} stroke="currentColor" strokeWidth={1.8} opacity={0.7} />)}
+      <rect x={25} y={30} width={10} height={4} fill="currentColor" />
+    </>
+  ),
+  counts: () => (
+    <>{[30, 22, 14, 9, 5, 3].map((h, i) => <rect key={i} x={8 + i * 8.5} y={36 - h} width={6} height={h} rx={1} fill="currentColor" opacity={1 - i * 0.1} />)}</>
+  ),
+  sparkle: () => (
+    <>
+      <path d="M32 4 L35 15 L46 18 L35 21 L32 32 L29 21 L18 18 L29 15 Z" fill="currentColor" />
+      <path d="M50 26 L51.5 30.5 L56 32 L51.5 33.5 L50 38 L48.5 33.5 L44 32 L48.5 30.5 Z" fill="currentColor" opacity={0.6} />
     </>
   ),
 };
