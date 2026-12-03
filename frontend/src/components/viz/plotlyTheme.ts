@@ -32,6 +32,8 @@ function buildChartTemplate(theme: ChartTheme): Partial<Layout> {
       font: { color: p.ink, size: 12 },
     },
     margin: { l: 60, r: 20, t: 40, b: 50 },
+    // Format français : virgule décimale, espace pour les milliers.
+    separators: ', ',
     hoverlabel: {
       bgcolor: p.surface,
       bordercolor: p.accent,

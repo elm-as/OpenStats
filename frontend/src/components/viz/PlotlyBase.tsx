@@ -194,7 +194,8 @@ export function PlotlyChart({
     const traces = trendline && isScatterNumeric ? appendTrendlineTrace(finalData, data) : finalData;
     return {
       customizedData: traces,
-      customizedLayout: customizePlotLayout(opts),
+      // Format français (virgule décimale, espace des milliers), hors gabarit : `separators` ne s'y hérite pas.
+      customizedLayout: { separators: ', ', ...customizePlotLayout(opts) },
     };
   }, [
     data, layout, palette, showGrid, legendPos, pointSize,
