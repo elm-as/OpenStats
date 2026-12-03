@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, Loader2 } from 'lucide-react';
+import { AlertTriangle, Check, FilePlus2, Loader2 } from 'lucide-react';
 import { useGetChartDataMutation } from '../../store/api';
+import { useAddReportFigureMutation } from '../../store/endpoints/reportEndpoints';
+import { findPlotlyDiv, plotToReportPng } from '../report/reportFigure';
 import type { ChartDataResponse, DataCapabilities } from '../../types';
 import { StatGlyph } from '../viz/StatGlyph';
 import { ChartRenderer } from './ChartRenderers';
@@ -27,6 +29,9 @@ export default function ChartBuilder({ datasetId, capabilities }: Props) {
   const [chartData, setChartData] = useState<ChartDataResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const requestId = useRef(0);
+  const liveRef = useRef<HTMLDivElement>(null);
+  const [addFigure, { isLoading: isAdding }] = useAddReportFigureMutation();
+  const [added, setAdded] = useState(false);
 
   const missing = missingRole(state);
   const title = options.chartTitle || (missing ? '' : defaultTitle(state));
@@ -65,6 +70,20 @@ export default function ChartBuilder({ datasetId, capabilities }: Props) {
     // `title` suit chartTitle ; les autres dépendances décrivent le graphique demandé.
   }, [state, options, missing, title, datasetId, capabilities, getChartData]);
 
+  useEffect(() => setAdded(false), [chartData]);
+
+  const addToReport = async () => {
+    const graph = findPlotlyDiv(liveRef.current);
+    if (!graph) return;
+    try {
+      const png = await plotToReportPng(graph);
+      await addFigure({ id: datasetId, caption: title || 'Graphique', png }).unwrap();
+      setAdded(true);
+    } catch (err: any) {
+      setError(err?.data?.error || 'Le graphique n’a pas pu être ajouté au rapport.');
+    }
+  };
+
   const patchState = (patch: Partial<ChartState>) => setState(prev => {
     const next = { ...prev, ...patch };
     if (patch.chartType && patch.chartType !== prev.chartType && patch.chartType === 'pie') next.yCols = next.yCols.slice(0, 1);
@@ -93,7 +112,19 @@ export default function ChartBuilder({ datasetId, capabilities }: Props) {
             <p>L’aperçu apparaît dès que c’est choisi, à gauche.</p>
           </div>
         ) : (
-          <div className="os-chart-live">
+          <div className="os-chart-live" ref={liveRef}>
+            {chartData && !chartData.error && (
+              <button
+                type="button"
+                className="ui-btn ui-btn-ghost ui-focusable os-chart-to-report"
+                onClick={addToReport}
+                disabled={isAdding || added}
+                title="Joindre ce graphique au rapport d’analyse (module Rapport)"
+              >
+                {added ? <Check aria-hidden="true" /> : <FilePlus2 aria-hidden="true" />}
+                {added ? 'Ajouté au rapport' : 'Ajouter au rapport'}
+              </button>
+            )}
             {isLoading && <Loader2 className="os-chart-busy animate-spin" aria-label="Mise à jour" />}
             {error && <p className="os-chart-error" role="alert"><AlertTriangle aria-hidden="true" />{error}</p>}
             {chartData && !chartData.error && <ChartRenderer data={chartData} chartType={state.chartType} yCols={state.yCols} />}

@@ -5,8 +5,12 @@ ou un pipeline Canvas, avec le moteur `app.core.report`.
 
 from __future__ import annotations
 
+import base64
+import binascii
+import json
 import os
 import re
+import uuid
 from datetime import datetime
 
 from app.config import Config
@@ -42,11 +46,56 @@ def _save(dataset_id: str, stem: str, blob: bytes, ext: str) -> tuple[str, str]:
     return path, filename
 
 
-def dataset_report(dataset_id: str, fmt: str, title: str | None = None,
-                   figures: list[dict] | None = None, bundle: dict | None = None) -> tuple[str, str, str]:
-    """Rapport complet d'un jeu de données. Renvoie (chemin, nom de fichier, type MIME)."""
-    if fmt not in FORMATS:
-        raise ValueError(f"Format « {fmt} » non pris en charge : pdf, docx ou html.")
+MAX_FIGURES = 24
+
+
+def _figures_path(dataset_id: str) -> str:
+    return os.path.join(Config.REPORTS_DIR, dataset_id, "figures.json")
+
+
+def list_figures(dataset_id: str) -> list[dict]:
+    """Graphiques que l'utilisateur a ajoutés au rapport de ce jeu de données."""
+    try:
+        with open(_figures_path(dataset_id), encoding="utf-8") as handle:
+            data = json.load(handle)
+        return data if isinstance(data, list) else []
+    except (OSError, ValueError):
+        return []
+
+
+def _write_figures(dataset_id: str, items: list[dict]) -> None:
+    path = _figures_path(dataset_id)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(items, handle)
+
+
+def add_figure(dataset_id: str, caption: str, png: str, note: str = "") -> dict:
+    """Ajoute un graphique (PNG en base64) ; le plus ancien part au-delà de MAX_FIGURES."""
+    raw = png.split(",", 1)[1] if png.startswith("data:") else png
+    try:
+        decoded = base64.b64decode(raw, validate=True)
+    except (ValueError, binascii.Error) as exc:
+        raise ValueError("Image invalide") from exc
+    if decoded[:4] != bytes((0x89, 0x50, 0x4E, 0x47)):  # signature PNG
+        raise ValueError("Seules les images PNG sont acceptées")
+    item = {"id": uuid.uuid4().hex[:12], "caption": (caption or "Graphique").strip()[:200],
+            "note": (note or "").strip()[:400], "png": raw}
+    items = (list_figures(dataset_id) + [item])[-MAX_FIGURES:]
+    _write_figures(dataset_id, items)
+    return item
+
+
+def remove_figure(dataset_id: str, figure_id: str) -> bool:
+    items = list_figures(dataset_id)
+    kept = [f for f in items if f.get("id") != figure_id]
+    _write_figures(dataset_id, kept)
+    return len(kept) != len(items)
+
+
+def build_dataset_report(dataset_id: str, title: str | None = None, figures: list[dict] | None = None,
+                         bundle: dict | None = None):
+    """Modèle du rapport d'un jeu de données (sans rendu)."""
     ds = dataset_manager.get(dataset_id)
     if ds is None:
         raise LookupError("Jeu de données introuvable")
@@ -54,10 +103,19 @@ def dataset_report(dataset_id: str, fmt: str, title: str | None = None,
     if df is None or df.empty:
         raise LookupError("Jeu de données vide")
     bundle = dict(bundle if bundle is not None else dataset_manager.get_export_bundle(dataset_id))
-    if figures:
-        bundle["figures"] = figures
+    chosen = figures if figures else list_figures(dataset_id)
+    if chosen:
+        bundle["figures"] = chosen
     name = source_name(ds)
-    report = build_report(df, name, bundle, ds.get("profile"), title=title)
+    return build_report(df, name, bundle, ds.get("profile"), title=title), name
+
+
+def dataset_report(dataset_id: str, fmt: str, title: str | None = None,
+                   figures: list[dict] | None = None, bundle: dict | None = None) -> tuple[str, str, str]:
+    """Rapport complet d'un jeu de données. Renvoie (chemin, nom de fichier, type MIME)."""
+    if fmt not in FORMATS:
+        raise ValueError(f"Format « {fmt} » non pris en charge : pdf, docx ou html.")
+    report, name = build_dataset_report(dataset_id, title, figures, bundle)
     mime, ext = FORMATS[fmt]
     path, filename = _save(dataset_id, os.path.splitext(name)[0], _render(report, fmt), ext)
     return path, filename, mime

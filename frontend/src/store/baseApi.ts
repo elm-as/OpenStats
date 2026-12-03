@@ -52,6 +52,6 @@ export const baseApi = createApi({
     timeout: 120000,
     prepareHeaders: headers => buildApiHeaders(headers),
   }),
-  tagTypes: ['Dataset', 'Analysis', 'Model', 'Insights', 'Diagnostics', 'Marketplace'],
+  tagTypes: ['Dataset', 'Analysis', 'Model', 'Insights', 'Diagnostics', 'Marketplace', 'Report'],
   endpoints: () => ({}),
 });

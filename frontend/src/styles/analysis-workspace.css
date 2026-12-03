@@ -164,7 +164,9 @@
 .os-chart-type[aria-checked='true'] { border-color: var(--family, var(--ui-accent)); background: color-mix(in srgb, var(--family, var(--ui-accent)) 8%, var(--ui-bg-panel)); color: var(--ui-text); box-shadow: inset 0 -3px 0 var(--family, var(--ui-accent)); }
 
 .os-chart-live { position: relative; display: flex; flex-direction: column; gap: 6px; }
-.os-chart-busy { position: absolute; top: 12px; right: 12px; z-index: 2; width: 16px; height: 16px; color: var(--ui-text-muted); }
+.os-chart-to-report { align-self: flex-end; height: 28px; font-size: 12.5px; }
+.os-chart-to-report svg { width: 14px; height: 14px; }
+.os-chart-busy { position: absolute; top: 40px; right: 12px; z-index: 2; width: 16px; height: 16px; color: var(--ui-text-muted); }
 .os-chart-error { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 10px; border-radius: var(--ui-radius); background: var(--ui-danger-soft); font-size: 13px; color: var(--ui-text); }
 .os-chart-error svg { width: 15px; height: 15px; color: var(--ui-danger); }
 

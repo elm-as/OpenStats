@@ -1,5 +1,5 @@
 import {
-  Table2, ScanSearch, Compass, Workflow, FlaskConical, Sparkles, Network, Store, BookOpen, Settings,
+  Table2, ScanSearch, Compass, Workflow, FlaskConical, Sparkles, Network, FileText, Store, BookOpen, Settings,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -27,7 +27,8 @@ export const WORKBENCH_MODULES: readonly WorkbenchModule[] = [
   { key: 'auto', label: 'Automatique', shortLabel: 'Auto', hint: 'Pipeline automatique et synthèse des insights', icon: Sparkles, path: '/analyzer?tab=overview', shortcut: '5' },
   { key: 'methodology', label: 'Méthodologie guidée', shortLabel: 'Méthode', hint: 'Pipeline en 11 étapes, remédiations et benchmark', icon: Workflow, path: '/analyzer', shortcut: '6' },
   { key: 'canvas', label: 'Canvas nodal', shortLabel: 'Canvas', hint: 'Graphe visuel DuckDB et export de code', icon: Network, path: '/canvas', shortcut: '7' },
-  { key: 'marketplace', label: 'Recettes', shortLabel: 'Recettes', hint: 'Modèles réutilisables et extensions', icon: Store, path: '/marketplace', shortcut: '8' },
+  { key: 'report', label: 'Rapport', shortLabel: 'Rapport', hint: 'Rapport d’analyse rédigé, export PDF, Word ou HTML', icon: FileText, path: '/report', shortcut: '8' },
+  { key: 'marketplace', label: 'Recettes', shortLabel: 'Recettes', hint: 'Modèles réutilisables et extensions', icon: Store, path: '/marketplace', shortcut: '9' },
 ];
 
 export const UTILITY_MODULES: readonly WorkbenchModule[] = [
@@ -53,6 +54,7 @@ export function isModuleActive(key: string, pathname: string, search: string): b
     case 'auto': return isAutoTab;
     case 'methodology': return inAnalyzer && !isPrepTab && !isStudioTab && !isAutoTab;
     case 'canvas': return pathname.startsWith('/canvas');
+    case 'report': return pathname.startsWith('/report');
     case 'marketplace': return pathname.startsWith('/marketplace');
     case 'docs': return pathname.startsWith('/docs');
     case 'settings': return pathname.startsWith('/settings');

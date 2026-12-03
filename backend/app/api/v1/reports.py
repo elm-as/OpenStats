@@ -231,3 +231,53 @@ def professional_report(dataset_id, fmt):
         output_path, as_attachment=True,
         download_name=filename, mimetype=mime,
     )
+
+
+# ── Rapport : aperçu et graphiques ajoutés par l'utilisateur ──────────────
+
+@api_v1_bp.route("/datasets/<dataset_id>/report/preview", methods=["POST"])
+def report_preview(dataset_id):
+    """Rapport rendu en HTML, sans fichier enregistré : aperçu dans l'atelier."""
+    from app.core.report.render_html import render_html
+    from app.services.report_service import build_dataset_report
+    body = request.get_json(silent=True) or {}
+    try:
+        report, _ = build_dataset_report(dataset_id, title=body.get("title") or None)
+    except LookupError as e:
+        return jsonify({"error": str(e)}), 404
+    except Exception as e:
+        return jsonify({"error": f"Erreur de génération du rapport : {e}"}), 500
+    return jsonify({
+        "html": render_html(report),
+        "title": report.title,
+        "sections": [s.title for s in report.sections],
+    })
+
+
+@api_v1_bp.route("/datasets/<dataset_id>/report/figures", methods=["GET"])
+def report_figures(dataset_id):
+    from app.services.report_service import list_figures
+    return jsonify({"figures": [{k: f.get(k) for k in ("id", "caption", "note")} for f in list_figures(dataset_id)]})
+
+
+@api_v1_bp.route("/datasets/<dataset_id>/report/figures", methods=["POST"])
+def add_report_figure(dataset_id):
+    from app.services.report_service import add_figure
+    if dataset_manager.get(dataset_id) is None:
+        return jsonify({"error": "Jeu de données introuvable"}), 404
+    body = request.get_json(silent=True) or {}
+    if not body.get("png"):
+        return jsonify({"error": "Image manquante"}), 400
+    try:
+        item = add_figure(dataset_id, body.get("caption", ""), body["png"], body.get("note", ""))
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    return jsonify({"id": item["id"], "caption": item["caption"], "note": item["note"]}), 201
+
+
+@api_v1_bp.route("/datasets/<dataset_id>/report/figures/<figure_id>", methods=["DELETE"])
+def delete_report_figure(dataset_id, figure_id):
+    from app.services.report_service import remove_figure
+    if not remove_figure(dataset_id, figure_id):
+        return jsonify({"error": "Graphique introuvable"}), 404
+    return jsonify({"deleted": figure_id})

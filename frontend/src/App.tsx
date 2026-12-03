@@ -14,6 +14,7 @@ const SharedCanvasPage = lazy(() => import('./pages/SharedCanvasPage'));
 const MarketplacePage = lazy(() => import('./pages/MarketplacePage'));
 const DocsPage = lazy(() => import('./pages/DocsPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const ReportPage = lazy(() => import('./pages/ReportPage'));
 
 function PageLoader() {
   return (
@@ -56,6 +57,7 @@ export default function App() {
 
           {/* Canvas Interactif */}
           <Route path="canvas" element={<CanvasPage />} />
+          <Route path="report" element={<ReportPage />} />
 
           {/* Marketplace */}
           <Route path="marketplace" element={<MarketplacePage />} />
