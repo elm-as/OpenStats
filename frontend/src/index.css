@@ -1,6 +1,8 @@
 /* ── Ordre d'import CSS strict : @import avant @tailwind pour conformité PostCSS ── */
 @import 'katex/dist/katex.min.css';
+@import './styles/fonts.css';
 @import './styles/tokens.css';
+@import './styles/legacy-palette-bridge.css';
 @import './styles/studio-primitives.css';
 @import './styles/studio-data.css';
 @import './styles/base.css';

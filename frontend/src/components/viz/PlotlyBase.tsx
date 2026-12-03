@@ -12,6 +12,7 @@ import {
   customizePlotTraces,
   customizePlotLayout,
   useCurrentTheme,
+  resolveSeriesColors,
 } from './plotlyTheme';
 import {
   getLinearRegression,
@@ -186,7 +187,7 @@ export function PlotlyChart({
       opacity,
       showLabels,
       userTouchedStyle,
-      colors: PALETTES[palette]?.colors || SCI_COLORS,
+      colors: resolveSeriesColors(palette, theme),
       template: theme === 'light' ? LIGHT_TEMPLATE : DARK_TEMPLATE,
     };
     const finalData = customizePlotTraces(opts);
