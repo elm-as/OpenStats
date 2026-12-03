@@ -65,12 +65,12 @@ export default function AnalyzerPage() {
   }
 
   return (
-    <div className="flex flex-col" style={{ gap: 'var(--ui-gap-4)' }}>
+    <div className="flex flex-col" style={{ gap: 'var(--ui-gap-3)' }}>
       {tab !== 'methodology' && tab !== 'prep' && (
         <PageHeader<StudioSubMode>
           eyebrow={<>Jeu actif · <span className="ui-num">{active.name}</span></>}
           title="Analyses"
-          description="Choisissez une famille ou lancez directement une méthode. Seules les analyses compatibles avec vos variables sont actives."
+          description="Les méthodes compatibles avec les variables du jeu actif sont activées."
           tabs={STUDIO_TABS.map(entry => ({
             value: entry.key,
             label: entry.label,

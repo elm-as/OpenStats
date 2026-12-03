@@ -209,23 +209,6 @@ export default function AnalysisWizard({ datasetId }: Props) {
     setTimeout(() => wizardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   };
 
-  const goToCategory = (catKey: string) => {
-    const analyses = grouped[catKey];
-    if (!analyses || analyses.length === 0) return;
-    const firstAvailable = analyses.find(a => a.available);
-    if (!firstAvailable) return;
-    if (catKey === 'modeling') {
-      setSelectedAnalysis(firstAvailable);
-      setConfigValues(suggestedTarget ? { target_column: suggestedTarget } : {});
-      setSelectedModels([]);
-      resetResults();
-      setWizardStep('configure');
-    } else {
-      goToSelect(catKey);
-    }
-    setTimeout(() => wizardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
-  };
-
   if (loadingCaps) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3" role="status" aria-label="Chargement des capacités">
@@ -260,9 +243,7 @@ export default function AnalysisWizard({ datasetId }: Props) {
           onIncludeAll={handleIncludeAll}
           onExcludeAll={handleExcludeAll}
           grouped={grouped}
-          onGoToCategory={goToCategory}
           onSelectAnalysis={handleSelectAnalysis}
-          onViewAllAnalyses={() => setWizardStep('select')}
         />
       )}
 

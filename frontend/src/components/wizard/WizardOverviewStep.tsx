@@ -1,7 +1,8 @@
-import { EyeOff, ListFilter, ChevronRight } from 'lucide-react';
+import { useMemo, useState, type CSSProperties } from 'react';
+import { EyeOff, ListFilter, Search, X } from 'lucide-react';
 import type { AnalysisCapability } from '../../types';
 import { CATEGORY_META } from './WizardTypes';
-import { AnalysisFamilyCard } from './AnalysisFamilyCard';
+import { CatalogMethodList, type CatalogFamily } from './CatalogMethodList';
 
 interface CapabilitySummary {
   numeric_count: number;
@@ -24,112 +25,153 @@ interface WizardOverviewStepProps {
   onIncludeAll: () => void;
   onExcludeAll: () => void;
   grouped: Record<string, AnalysisCapability[]>;
-  onGoToCategory: (catKey: string) => void;
   onSelectAnalysis: (analysis: AnalysisCapability) => void;
-  onViewAllAnalyses: () => void;
 }
 
-/** Composition du jeu par type statistique, dans l'ordre de lecture habituel. */
+const ALL = 'all';
+
 function buildComposition(summary: CapabilitySummary) {
   return [
-    { key: 'continuous', label: 'Numériques', count: summary.numeric_count, color: 'var(--ui-type-continuous)' },
-    { key: 'discrete', label: 'Discrètes', count: summary.discrete_count ?? 0, color: 'var(--ui-type-discrete)' },
-    { key: 'categorical', label: 'Catégorielles', count: summary.categorical_count, color: 'var(--ui-type-categorical)' },
-    { key: 'binary', label: 'Binaires', count: summary.binary_count, color: 'var(--ui-type-binary)' },
-    { key: 'temporal', label: 'Temporelles', count: summary.temporal_count, color: 'var(--ui-type-temporal)' },
+    { key: 'num', label: 'numériques', count: summary.numeric_count, color: 'var(--ui-type-continuous)' },
+    { key: 'disc', label: 'discrètes', count: summary.discrete_count ?? 0, color: 'var(--ui-type-discrete)' },
+    { key: 'cat', label: 'catégorielles', count: summary.categorical_count, color: 'var(--ui-type-categorical)' },
+    { key: 'bin', label: 'binaires', count: summary.binary_count, color: 'var(--ui-type-binary)' },
+    { key: 'temp', label: 'temporelles', count: summary.temporal_count, color: 'var(--ui-type-temporal)' },
   ];
 }
 
+const normalize = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/** Catalogue des analyses : familles à gauche, index filtrable des méthodes à droite. */
 export function WizardOverviewStep(props: WizardOverviewStepProps) {
+  const [query, setQuery] = useState('');
+  const [activeFamily, setActiveFamily] = useState<string>(ALL);
   const { summary } = props.capabilities;
   const excludedCount = summary.excluded_count ?? 0;
   const composition = buildComposition(summary);
-  const totalVariables = composition.reduce((sum, part) => sum + part.count, 0) || 1;
-  const families = Object.entries(CATEGORY_META)
+
+  const families = useMemo<CatalogFamily[]>(() => Object.entries(CATEGORY_META)
     .map(([key, meta]) => ({ key, meta, analyses: props.grouped[key] ?? [] }))
     .filter(family => family.analyses.length > 0)
-    // Familles disponibles d'abord : on ne fait pas défiler l'utilisateur vers des cartes verrouillées.
-    .sort((a, b) => Number(b.analyses.some(x => x.available)) - Number(a.analyses.some(x => x.available)));
+    // Familles exploitables d'abord ; les verrouillées ferment la liste.
+    .sort((a, b) => Number(b.analyses.some(x => x.available)) - Number(a.analyses.some(x => x.available))),
+  [props.grouped]);
+
+  const visibleFamilies = useMemo(() => {
+    const needle = normalize(query.trim());
+    return families
+      .filter(family => activeFamily === ALL || family.key === activeFamily)
+      .map(family => ({
+        ...family,
+        analyses: needle
+          ? family.analyses.filter(a => normalize(`${a.label} ${a.description}`).includes(needle))
+          : family.analyses,
+      }))
+      .filter(family => family.analyses.length > 0);
+  }, [families, activeFamily, query]);
+
+  const navItem = (key: string, label: string, count: number, total: number, tone?: string) => (
+    <li key={key}>
+      <button
+        type="button"
+        className="os-cat-nav-item ui-focusable"
+        aria-pressed={activeFamily === key}
+        onClick={() => setActiveFamily(key)}
+        disabled={count === 0 && key !== ALL}
+        style={tone ? ({ '--family': tone } as CSSProperties) : undefined}
+      >
+        <span className="os-cat-nav-dot" aria-hidden="true" />
+        <span className="os-cat-nav-label">{label}</span>
+        <span className="os-cat-nav-count ui-num">{count === total ? count : `${count}/${total}`}</span>
+      </button>
+    </li>
+  );
 
   return (
-    <div className="os-catalog">
-      <section className="os-catalog-summary" aria-label="Résumé du jeu de données">
-        <div className="os-catalog-score">
-          <span className="os-catalog-score-value ui-num">{props.availableCount}</span>
-          <span className="os-catalog-score-label">
-            analyses applicables
-            <span className="ui-num"> sur {props.totalCount}</span>
-          </span>
-        </div>
+    <div className="os-cat">
+      <aside className="os-cat-nav" aria-label="Familles d’analyses">
+        <ul>
+          {navItem(ALL, 'Toutes les familles', props.availableCount, props.totalCount)}
+          {families.map(family => navItem(
+            family.key,
+            family.meta.label,
+            family.analyses.filter(a => a.available).length,
+            family.analyses.length,
+            family.meta.tone,
+          ))}
+        </ul>
 
-        <div className="os-composition">
-          <div className="os-composition-bar" role="img" aria-label="Répartition des variables par type">
-            {composition.filter(p => p.count > 0).map(part => (
-              <span key={part.key} style={{ flexGrow: part.count / totalVariables, background: part.color }} />
+        <div className="os-cat-dataset">
+          <p className="os-cat-dataset-title">Variables du jeu</p>
+          <div className="os-cat-bar" aria-hidden="true">
+            {composition.filter(p => p.count > 0).map(p => (
+              <span key={p.key} style={{ flexGrow: p.count, background: p.color }} />
             ))}
           </div>
-          <ul className="os-composition-legend">
-            {composition.map(part => (
-              <li key={part.key} className={part.count === 0 ? 'is-empty' : undefined}>
-                <span className="os-composition-swatch" style={{ background: part.color }} aria-hidden="true" />
-                <span className="ui-num os-composition-count">{part.count}</span> {part.label}
+          <ul className="os-cat-legend">
+            {composition.map(p => (
+              <li key={p.key} className={p.count === 0 ? 'is-empty' : undefined}>
+                <span className="os-cat-swatch" style={{ background: p.color }} aria-hidden="true" />
+                <span className="ui-num">{p.count}</span> {p.label}
               </li>
             ))}
           </ul>
         </div>
+      </aside>
 
-        <div className="os-catalog-actions">
+      <div className="os-cat-main">
+        <div className="os-cat-toolbar">
+          <label className="os-cat-search">
+            <Search aria-hidden="true" />
+            <input
+              value={query}
+              onChange={event => setQuery(event.target.value)}
+              placeholder="Filtrer : régression, khi-deux, ACP…"
+              aria-label="Filtrer les méthodes"
+            />
+            {query && (
+              <button type="button" className="os-cat-search-clear" onClick={() => setQuery('')} aria-label="Effacer le filtre">
+                <X aria-hidden="true" />
+              </button>
+            )}
+          </label>
+          <span className="os-cat-tally ui-num">
+            <strong>{props.availableCount}</strong> applicables sur {props.totalCount}
+          </span>
           <button
             type="button"
             onClick={() => props.setShowColumnFilter(!props.showColumnFilter)}
             className={`ui-btn ui-focusable${props.showColumnFilter ? ' ui-btn-primary' : ''}`}
             aria-expanded={props.showColumnFilter}
           >
-            <ListFilter className="w-4 h-4" aria-hidden="true" />
-            Colonnes
-            {excludedCount > 0 && <span className="ui-num">· {excludedCount} exclue{excludedCount > 1 ? 's' : ''}</span>}
-          </button>
-          <button type="button" onClick={props.onViewAllAnalyses} className="ui-btn ui-btn-primary ui-focusable">
-            Toutes les analyses
-            <ChevronRight className="w-4 h-4" aria-hidden="true" />
+            <ListFilter className="w-3.5 h-3.5" aria-hidden="true" />
+            Colonnes{excludedCount > 0 && <span className="ui-num"> · {excludedCount} exclue{excludedCount > 1 ? 's' : ''}</span>}
           </button>
         </div>
-      </section>
 
-      {props.showColumnFilter && (
-        <section className="os-column-filter" aria-label="Sélection des colonnes">
-          <header>
-            <h3>Colonnes prises en compte</h3>
-            <div>
+        {props.showColumnFilter && (
+          <section className="os-cat-columns" aria-label="Colonnes prises en compte">
+            <header>
+              <span>Colonnes prises en compte</span>
               <button type="button" onClick={props.onIncludeAll} className="ui-btn ui-btn-ghost ui-focusable">Tout inclure</button>
               <button type="button" onClick={props.onExcludeAll} className="ui-btn ui-btn-ghost ui-focusable">Tout exclure</button>
+            </header>
+            <div className="os-cat-columns-grid ui-scroll">
+              {props.allColumns.map(col => {
+                const isExcluded = props.excludedSet.has(col);
+                return (
+                  <label key={col} className={isExcluded ? 'is-excluded' : undefined}>
+                    <input type="checkbox" checked={!isExcluded} onChange={() => props.onToggleColumn(col)} />
+                    <span>{col}</span>
+                    {isExcluded && <EyeOff aria-hidden="true" />}
+                  </label>
+                );
+              })}
             </div>
-          </header>
-          <div className="os-column-grid ui-scroll">
-            {props.allColumns.map(col => {
-              const isExcluded = props.excludedSet.has(col);
-              return (
-                <label key={col} className={`os-column-chip${isExcluded ? ' is-excluded' : ''}`}>
-                  <input type="checkbox" checked={!isExcluded} onChange={() => props.onToggleColumn(col)} />
-                  <span>{col}</span>
-                  {isExcluded && <EyeOff aria-hidden="true" />}
-                </label>
-              );
-            })}
-          </div>
-        </section>
-      )}
+          </section>
+        )}
 
-      <div className="os-family-grid">
-        {families.map(family => (
-          <AnalysisFamilyCard
-            key={family.key}
-            meta={family.meta}
-            analyses={family.analyses}
-            onOpenFamily={() => props.onGoToCategory(family.key)}
-            onSelectAnalysis={props.onSelectAnalysis}
-          />
-        ))}
+        <CatalogMethodList families={visibleFamilies} onSelectAnalysis={props.onSelectAnalysis} />
       </div>
     </div>
   );
