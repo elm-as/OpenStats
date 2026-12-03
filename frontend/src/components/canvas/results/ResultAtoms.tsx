@@ -41,7 +41,7 @@ function resolveToneFromColor(color?: string): BadgeTone {
   if (c.includes('#10b981') || c.includes('#059669') || c.includes('#34d399') || c.includes('success') || c.includes('emerald')) return 'success';
   if (c.includes('#ef4444') || c.includes('#dc2626') || c.includes('#f43f5e') || c.includes('danger') || c.includes('red')) return 'danger';
   if (c.includes('#f59e0b') || c.includes('#f97316') || c.includes('#d97706') || c.includes('warning') || c.includes('amber')) return 'warning';
-  if (c.includes('#3b82f6') || c.includes('#0284c7') || c.includes('#06b6d4') || c.includes('info') || c.includes('cyan')) return 'info';
+  if (c.includes('#3b82f6') || c.includes('#0284c7') || c.includes('#4e96e3') || c.includes('info') || c.includes('cyan')) return 'info';
   if (c.includes('#8b5cf6') || c.includes('#a855f7') || c.includes('accent') || c.includes('violet')) return 'accent';
   return 'neutral';
 }
@@ -135,7 +135,7 @@ export const Section = ({
   <div className="space-y-2.5">
     <div className="flex items-center gap-2 pb-1.5" style={{ borderBottom: '1px solid var(--ui-border)' }}>
       {Icon && <Icon size={14} style={{ color: color || 'var(--ui-text-muted)' }} />}
-      <h4 className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--ui-text)' }}>
+      <h4 className="text-xs font-bold" style={{ color: 'var(--ui-text)' }}>
         {title}
       </h4>
     </div>

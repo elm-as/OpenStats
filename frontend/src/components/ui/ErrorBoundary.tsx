@@ -4,9 +4,9 @@ import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 
 interface Props {
   children: ReactNode;
-  /** Custom fallback. Receives error & reset() */
+  /** Rendu de secours personnalisé recevant l'erreur et la fonction reset(). */
   fallback?: (err: Error, reset: () => void) => ReactNode;
-  /** Optional logger (Sentry, etc.) */
+  /** Callback optionnel de journalisation. */
   onError?: (err: Error, info: ErrorInfo) => void;
 }
 
@@ -15,8 +15,8 @@ interface State {
 }
 
 /**
- * Top-level error boundary. Prevents white-screen on render errors.
- * Wrap routes/sections to scope the fallback.
+ * Barrière d'erreur applicative : isole les plantages de rendu dans une surface
+ * instrumentale claire sans écran blanc.
  */
 export default class ErrorBoundary extends Component<Props, State> {
   state: State = { error: null };
@@ -48,35 +48,40 @@ export default class ErrorBoundary extends Component<Props, State> {
         className="container-app py-12 flex flex-col items-center justify-center min-h-[60vh]"
       >
         <div
-          className="card-raised max-w-lg w-full text-center animate-fade-in-up"
-          style={{ borderColor: 'rgba(239,68,68,0.3)' }}
+          className="ui-panel-raised p-6 max-w-lg w-full text-center animate-fade-in-up"
+          style={{ borderLeft: '2px solid var(--ui-danger)' }}
         >
           <div
-            className="mx-auto mb-4 inline-flex items-center justify-center w-12 h-12 rounded-full"
-            style={{ background: 'rgba(239,68,68,0.12)' }}
+            className="mx-auto mb-3 inline-flex items-center justify-center w-10 h-10 rounded-[var(--ui-radius-sm)]"
+            style={{ background: 'var(--ui-danger-soft)' }}
           >
-            <AlertTriangle className="w-6 h-6" style={{ color: '#fca5a5' }} aria-hidden="true" />
+            <AlertTriangle className="w-5 h-5" style={{ color: 'var(--ui-danger)' }} aria-hidden="true" />
           </div>
-          <h2 className="text-lg font-bold mb-2">Oups, quelque chose s'est mal passé</h2>
-          <p className="text-sm text-muted mb-4 break-words">
+          <h2 className="font-semibold ui-t mb-1.5" style={{ fontSize: 'var(--ui-fs-md)' }}>
+            Une erreur d’affichage est survenue
+          </h2>
+          <p className="ui-t-muted mb-4 break-words" style={{ fontSize: 'var(--ui-fs-sm)' }}>
             {error.message || 'Une erreur inattendue est survenue dans cette section.'}
           </p>
           {import.meta.env.DEV && error.stack && (
             <details className="text-left mb-4">
-              <summary className="text-xs text-faint cursor-pointer hover:text-default">
+              <summary className="ui-t-muted cursor-pointer hover:text-[var(--ui-text)]" style={{ fontSize: 'var(--ui-fs-xs)' }}>
                 Détails techniques
               </summary>
-              <pre className="text-[10px] text-faint whitespace-pre-wrap mt-2 max-h-48 overflow-auto p-2 rounded bg-black/30">
+              <pre
+                className="ui-mono ui-t-muted whitespace-pre-wrap mt-2 max-h-48 overflow-auto p-2.5 rounded-[var(--ui-radius-sm)]"
+                style={{ background: 'var(--ui-bg-sunken)', border: '1px solid var(--ui-border)' }}
+              >
                 {error.stack}
               </pre>
             </details>
           )}
           <div className="flex items-center justify-center gap-2 flex-wrap">
-            <button type="button" onClick={this.reset} className="btn-primary focus-ring">
+            <button type="button" onClick={this.reset} className="ui-btn ui-btn-primary ui-focusable">
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
               Réessayer
             </button>
-            <a href="/" className="btn-secondary focus-ring">
+            <a href="/" className="ui-btn ui-focusable">
               <Home className="w-3.5 h-3.5" aria-hidden="true" />
               Accueil
             </a>

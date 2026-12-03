@@ -4,85 +4,85 @@ import type { Layout, Config } from 'plotly.js';
 export type { BuildThemedAxesOptions, ChartCustomizeOptions } from './plotlyLayoutBuilder';
 export { buildThemedAxes, customizePlotTraces, customizePlotLayout } from './plotlyLayoutBuilder';
 
-// ── Thème dark partagé pour tous les graphes scientifiques ──
+// ── Thème dark partagé (graphite chaud + cobalt) pour tous les graphes scientifiques ──
 export const DARK_TEMPLATE: Partial<Layout> = {
   paper_bgcolor: 'rgba(0,0,0,0)',
   plot_bgcolor: 'rgba(0,0,0,0)',
   font: {
     family: 'Inter, system-ui, sans-serif',
-    color: '#c5ccdd',
+    color: '#cbc7be',
     size: 12,
   },
   xaxis: {
     automargin: true,
-    gridcolor: 'rgba(255,255,255,0.05)',
-    zerolinecolor: 'rgba(255,255,255,0.15)',
-    linecolor: 'rgba(255,255,255,0.15)',
-    tickfont: { color: '#a3adc8', size: 11 },
-    title: { font: { color: '#eaf0f8', size: 12 } },
+    gridcolor: 'rgba(243,241,236,0.06)',
+    zerolinecolor: 'rgba(243,241,236,0.16)',
+    linecolor: 'rgba(243,241,236,0.16)',
+    tickfont: { color: '#969188', size: 12 },
+    title: { font: { color: '#f3f1ec', size: 12 } },
   },
   yaxis: {
     automargin: true,
-    gridcolor: 'rgba(255,255,255,0.05)',
-    zerolinecolor: 'rgba(255,255,255,0.15)',
-    linecolor: 'rgba(255,255,255,0.15)',
-    tickfont: { color: '#a3adc8', size: 11 },
-    title: { font: { color: '#eaf0f8', size: 12 } },
+    gridcolor: 'rgba(243,241,236,0.06)',
+    zerolinecolor: 'rgba(243,241,236,0.16)',
+    linecolor: 'rgba(243,241,236,0.16)',
+    tickfont: { color: '#969188', size: 12 },
+    title: { font: { color: '#f3f1ec', size: 12 } },
   },
   legend: {
-    bgcolor: 'rgba(21,26,36,0.82)',
-    bordercolor: 'rgba(148,163,184,0.2)',
+    bgcolor: 'rgba(33,32,29,0.92)',
+    bordercolor: 'rgba(243,241,236,0.14)',
     borderwidth: 1,
-    font: { color: '#eaf0f8' },
+    font: { color: '#f3f1ec', size: 12 },
   },
   margin: { l: 60, r: 20, t: 40, b: 50 },
   hoverlabel: {
-    bgcolor: '#1d2433',
-    bordercolor: '#22b8cf',
-    font: { family: 'Inter, system-ui, sans-serif', color: '#eaf0f8' },
+    bgcolor: '#2a2825',
+    bordercolor: '#4e96e3',
+    font: { family: 'Inter, system-ui, sans-serif', color: '#f3f1ec', size: 12 },
   },
 };
 
-// ── Thème light partagé pour tous les graphes scientifiques ──
+// ── Thème light partagé (papier chaud + bleu de Prusse) pour tous les graphes ──
 export const LIGHT_TEMPLATE: Partial<Layout> = {
   paper_bgcolor: 'rgba(0,0,0,0)',
   plot_bgcolor: 'rgba(0,0,0,0)',
   font: {
     family: 'Inter, system-ui, sans-serif',
-    color: '#1e293b',
+    color: '#434039',
     size: 12,
   },
   xaxis: {
     automargin: true,
-    gridcolor: 'rgba(0,0,0,0.06)',
-    zerolinecolor: 'rgba(0,0,0,0.12)',
-    linecolor: 'rgba(0,0,0,0.12)',
-    tickfont: { color: '#475569', size: 11 },
-    title: { font: { color: '#0f172a', size: 12 } },
+    gridcolor: 'rgba(28,27,24,0.06)',
+    zerolinecolor: 'rgba(28,27,24,0.15)',
+    linecolor: 'rgba(28,27,24,0.15)',
+    tickfont: { color: '#6c685f', size: 12 },
+    title: { font: { color: '#1c1b18', size: 12 } },
   },
   yaxis: {
     automargin: true,
-    gridcolor: 'rgba(0,0,0,0.06)',
-    zerolinecolor: 'rgba(0,0,0,0.12)',
-    linecolor: 'rgba(0,0,0,0.12)',
-    tickfont: { color: '#475569', size: 11 },
-    title: { font: { color: '#0f172a', size: 12 } },
+    gridcolor: 'rgba(28,27,24,0.06)',
+    zerolinecolor: 'rgba(28,27,24,0.15)',
+    linecolor: 'rgba(28,27,24,0.15)',
+    tickfont: { color: '#6c685f', size: 12 },
+    title: { font: { color: '#1c1b18', size: 12 } },
   },
   legend: {
-    bgcolor: 'rgba(255,255,255,0.88)',
-    bordercolor: 'rgba(15,23,42,0.14)',
+    bgcolor: 'rgba(252,251,248,0.94)',
+    bordercolor: 'rgba(28,27,24,0.14)',
     borderwidth: 1,
-    font: { color: '#1e293b' },
+    font: { color: '#1c1b18', size: 12 },
   },
   margin: { l: 60, r: 20, t: 40, b: 50 },
   hoverlabel: {
     bgcolor: '#ffffff',
-    bordercolor: '#0e7490',
-    font: { family: 'Inter, system-ui, sans-serif', color: '#0f172a' },
+    bordercolor: '#1d5fa7',
+    font: { family: 'Inter, system-ui, sans-serif', color: '#1c1b18', size: 12 },
   },
 };
 
-// Hook pour observer le changement de thème sur l'élément html
+/** Observe le changement de thème clair/sombre sur l'élément racine HTML. */
 export function useCurrentTheme(): 'dark' | 'light' {
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     if (typeof window === 'undefined') return 'dark';
@@ -119,39 +119,39 @@ export const DEFAULT_CONFIG: Partial<Config> = {
   },
 };
 
-// Palette scientifique accessible (inspirée d'Okabe-Ito, lisible daltoniens et impression N&B)
+// Palette scientifique accessible (bleu de Prusse en tête, lisible daltoniens et N&B)
 export const SCI_COLORS = [
-  '#0284c7', // bleu acier
-  '#d97706', // ambre chaud
-  '#059669', // vert émeraude
-  '#dc2626', // rouge brique
-  '#0ea5e9', // cyan vif
-  '#b45309', // ocre foncé
-  '#0d9488', // sarcelle
-  '#475569', // ardoise
+  '#1d5fa7', // bleu de Prusse
+  '#c28121', // ambre ocre
+  '#1f7349', // vert laboratoire
+  '#b83b3b', // rouge brique
+  '#4e96e3', // cobalt clair
+  '#9b5539', // terre cuite
+  '#286c96', // acier minéral
+  '#6c685f', // graphite
 ];
 
 export const PALETTES: Record<string, { label: string; colors: string[] }> = {
-  default: { label: 'Scientifique (Okabe-Ito)', colors: SCI_COLORS },
+  default: { label: 'Scientifique (Prusse & Okabe-Ito)', colors: SCI_COLORS },
   emerald: {
-    label: 'Émeraude & Forêt',
-    colors: ['#059669', '#0d9488', '#10b981', '#047857', '#14b8a6', '#34d399'],
+    label: 'Forêt & Minéral',
+    colors: ['#1f7349', '#286c96', '#4ea87c', '#185c3a', '#4e94a8', '#72bf99'],
   },
   cool: {
-    label: 'Océan & Acier',
-    colors: ['#0284c7', '#1d4ed8', '#0ea5e9', '#0369a1', '#3b82f6', '#0e7490'],
+    label: 'Prusse & Cobalt',
+    colors: ['#1d5fa7', '#164d8a', '#4e96e3', '#286c96', '#6aa9eb', '#2364a8'],
   },
   warm: {
     label: 'Terre & Ambre',
-    colors: ['#d97706', '#b45309', '#dc2626', '#ea580c', '#f59e0b', '#9a3412'],
+    colors: ['#c28121', '#a66314', '#b83b3b', '#9b5539', '#d99b3c', '#7e432c'],
   },
   publication: {
     label: 'Publication R (Contrastée)',
-    colors: ['#0f172a', '#0284c7', '#dc2626', '#059669', '#d97706', '#64748b'],
+    colors: ['#1c1b18', '#1d5fa7', '#b83b3b', '#1f7349', '#c28121', '#6c685f'],
   },
   monochrome: {
-    label: 'Monochrome épuré',
-    colors: ['#334155', '#475569', '#64748b', '#94a3b8', '#1e293b', '#cbd5e1'],
+    label: 'Monochrome graphite',
+    colors: ['#2a2825', '#434039', '#6c685f', '#969188', '#1c1b18', '#cbc7be'],
   },
 };
 

@@ -52,6 +52,7 @@ function normalize(opts: ToastOptions | string): ToastOptions {
   return typeof opts === 'string' ? { description: opts } : opts;
 }
 
+/** Fournisseur global de notifications transitoires conformes aux deux thèmes. */
 export function ToastProvider({ children, max = 5 }: { children: ReactNode; max?: number }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const timers = useRef<Map<string, number>>(new Map());
@@ -127,6 +128,7 @@ export function ToastProvider({ children, max = 5 }: { children: ReactNode; max?
   );
 }
 
+/** Hook d'émission de toasts ; lève une erreur explicite hors de `<ToastProvider>`. */
 export function useToast(): ToastContextValue {
   const ctx = useContext(ToastContext);
   if (!ctx) {
@@ -135,8 +137,6 @@ export function useToast(): ToastContextValue {
   return ctx;
 }
 
-/* ─────────── viewport & item ─────────── */
-
 const ICONS: Record<ToastVariant, typeof CheckCircle2> = {
   success: CheckCircle2,
   error: AlertCircle,
@@ -144,11 +144,11 @@ const ICONS: Record<ToastVariant, typeof CheckCircle2> = {
   info: Info,
 };
 
-const VARIANT_STYLE: Record<ToastVariant, { bg: string; border: string; color: string }> = {
-  success: { bg: 'rgba(16,185,129,0.10)', border: 'rgba(16,185,129,0.35)', color: '#6ee7b7' },
-  error:   { bg: 'rgba(239,68,68,0.10)',  border: 'rgba(239,68,68,0.35)',  color: '#fca5a5' },
-  warning: { bg: 'rgba(245,158,11,0.10)', border: 'rgba(245,158,11,0.35)', color: '#fcd34d' },
-  info:    { bg: 'rgba(6,182,212,0.10)',  border: 'rgba(6,182,212,0.35)',  color: '#67e8f9' },
+const VARIANT_COLOR: Record<ToastVariant, string> = {
+  success: 'var(--ui-status-ok)',
+  error: 'var(--ui-status-err)',
+  warning: 'var(--ui-status-warn)',
+  info: 'var(--ui-accent)',
 };
 
 function ToastViewport({ toasts, onDismiss }: { toasts: ToastItem[]; onDismiss: (id: string) => void }) {
@@ -169,25 +169,30 @@ function ToastViewport({ toasts, onDismiss }: { toasts: ToastItem[]; onDismiss: 
 
 function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: () => void }) {
   const Icon = ICONS[toast.variant];
-  const style = VARIANT_STYLE[toast.variant];
+  const toneColor = VARIANT_COLOR[toast.variant];
   return (
     <div
       role={toast.variant === 'error' ? 'alert' : 'status'}
-      className="pointer-events-auto rounded-xl border shadow-lg animate-slide-in-right"
+      className="pointer-events-auto rounded-[var(--ui-radius)] border animate-slide-in-right"
       style={{
-        background: style.bg,
-        borderColor: style.border,
-        boxShadow: '0 8px 32px -8px rgba(0,0,0,0.6)',
+        background: 'var(--ui-bg-overlay)',
+        borderColor: 'var(--ui-border-strong)',
+        borderLeft: `2px solid ${toneColor}`,
+        boxShadow: 'var(--ui-shadow-lg)',
       }}
     >
-      <div className="flex items-start gap-3 p-3">
-        <Icon className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: style.color }} aria-hidden="true" />
+      <div className="flex items-start gap-2.5 p-3">
+        <Icon className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: toneColor }} aria-hidden="true" />
         <div className="flex-1 min-w-0">
           {toast.title && (
-            <div className="text-[13px] font-semibold text-strong leading-snug">{toast.title}</div>
+            <div className="font-semibold ui-t leading-snug" style={{ fontSize: 'var(--ui-fs-sm)' }}>
+              {toast.title}
+            </div>
           )}
           {toast.description && (
-            <div className="text-xs text-default mt-0.5 break-words">{toast.description}</div>
+            <div className="ui-t-secondary mt-0.5 break-words" style={{ fontSize: 'var(--ui-fs-xs)' }}>
+              {toast.description}
+            </div>
           )}
           {toast.action && (
             <button
@@ -196,8 +201,8 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: () => vo
                 toast.action!.onClick();
                 onDismiss();
               }}
-              className="mt-2 text-xs font-semibold underline-offset-2 hover:underline focus-ring rounded"
-              style={{ color: style.color }}
+              className="mt-2 font-semibold underline-offset-2 hover:underline ui-focusable rounded-[var(--ui-radius-sm)]"
+              style={{ color: toneColor, fontSize: 'var(--ui-fs-xs)' }}
             >
               {toast.action.label}
             </button>
@@ -207,7 +212,7 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: () => vo
           type="button"
           onClick={onDismiss}
           aria-label="Fermer la notification"
-          className="text-faint hover:text-default transition-colors p-0.5 rounded focus-ring"
+          className="ui-t-faint hover:text-[var(--ui-text)] transition-colors duration-150 p-0.5 rounded-[var(--ui-radius-sm)] ui-focusable"
         >
           <X className="w-3.5 h-3.5" aria-hidden="true" />
         </button>

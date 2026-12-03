@@ -34,7 +34,7 @@ export const FactorAnalysisResultView = ({
   if (modCoords && typeof modCoords === 'object') {
     const modInfo = resultData.modality_info || [];
     const varColors: Record<string, string> = {};
-    const palette = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#ec4899', '#f97316'];
+    const palette = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#4e96e3', '#ec4899', '#f97316'];
     let colorIdx = 0;
     Object.entries(modCoords).forEach(([modName, coords]: [string, any]) => {
       const info = modInfo.find((m: any) => m.full === modName);
@@ -79,7 +79,7 @@ export const FactorAnalysisResultView = ({
 
   return (
     <div className="space-y-5">
-      <Section title={`${method} - Résumé`} icon={BarChart2} color="#06b6d4">
+      <Section title={`${method} - Résumé`} icon={BarChart2} color="#4e96e3">
         <SummaryStrip
           items={[
             ...(nObs ? [{ label: 'Observations', value: nObs }] : []),
@@ -105,7 +105,7 @@ export const FactorAnalysisResultView = ({
           values={evr.map((v: number) => (v > 1 ? v : v * 100))}
           labels={compLabels.slice(0, evr.length)}
           title="Éboulis des valeurs propres (% variance)"
-          color="#06b6d4"
+          color="#4e96e3"
         />
       )}
 

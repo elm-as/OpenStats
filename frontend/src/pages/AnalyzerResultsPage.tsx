@@ -1,7 +1,10 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import ResultsWizard from '../components/wizard/ResultsWizard';
-import { ArrowLeft } from 'lucide-react';
 
+/**
+ * Vue consolidée des résultats d'un pipeline automatique.
+ * Délègue l'en-tête unique à `ResultsWizard` pour éviter toute double barre de titre.
+ */
 export default function AnalyzerResultsPage() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -19,7 +22,7 @@ export default function AnalyzerResultsPage() {
         };
       }
     } catch {
-      // sessionStorage indisponible
+      /* sessionStorage indisponible */
     }
   }
 
@@ -29,40 +32,9 @@ export default function AnalyzerResultsPage() {
   }
 
   const { autoPipelineExecution: execution, datasetId } = state;
-  const stats = execution.steps ?? {};
-  const stepEntries = Object.entries(stats) as [string, { status: string }][];
-  const successCount = stepEntries.filter(([, s]) => s.status === 'success').length;
-  const errorCount = stepEntries.filter(([, s]) => s.status === 'error').length;
 
   return (
-    <div className="space-y-3 animate-fade-in">
-      <div className="ui-panel px-3 py-1.5 flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => navigate('/analyzer')}
-            className="ui-btn ui-btn-ghost ui-focusable text-xs"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Retour
-          </button>
-          <span className="ui-sep" aria-hidden />
-          <span className="text-xs font-semibold" style={{ color: 'var(--ui-text)' }}>
-            Résultats du pipeline
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2 ui-num">
-          <span className="ui-tag ui-tag-ok">
-            {successCount}/{stepEntries.length} étape(s) réussie(s)
-          </span>
-          {errorCount > 0 && (
-            <span className="ui-tag ui-tag-danger">
-              {errorCount} erreur{errorCount > 1 ? 's' : ''}
-            </span>
-          )}
-        </div>
-      </div>
-
+    <div className="animate-fade-in">
       <ResultsWizard
         datasetId={datasetId}
         execution={execution}

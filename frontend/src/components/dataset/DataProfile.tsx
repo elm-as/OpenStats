@@ -1,31 +1,66 @@
 import { useState } from 'react';
+import { Pencil, Check, X, FileSpreadsheet, Loader2 } from 'lucide-react';
 import type { DatasetProfile, ColumnProfile } from '../../types';
-import { Database, Hash, Calendar, Tag, ToggleLeft, Pencil, Check, X, Layers, FileSpreadsheet, Loader2 } from 'lucide-react';
 import { useUpdateColumnTypeMutation, useSwitchDatasetSheetMutation } from '../../store/api';
+import VariableTypeGlyph, { getVariableTypeMeta } from './VariableTypeGlyph';
+import ColumnMiniHistogram from './ColumnMiniHistogram';
 
 interface Props {
   profile: DatasetProfile;
   datasetId?: string;
 }
 
-const TYPE_ICONS: Record<string, any> = {
-  continu: Hash,
-  discret: Layers,
-  temporel: Calendar,
-  catégoriel_nominal: Tag,
-  binaire: ToggleLeft,
-};
-
-const TYPE_COLORS: Record<string, string> = {
-  continu: '!bg-blue-500/10 !text-blue-400 !border-blue-500/20',
-  discret: '!bg-sky-500/10 !text-sky-400 !border-sky-500/20',
-  temporel: '!bg-cyan-500/10 !text-cyan-400 !border-cyan-500/20',
-  catégoriel_nominal: '!bg-amber-500/10 !text-amber-400 !border-amber-500/20',
-  binaire: '!bg-emerald-500/10 !text-emerald-400 !border-emerald-500/20',
-};
-
 const STAT_TYPES = ['continu', 'discret', 'temporel', 'catégoriel_nominal', 'binaire'] as const;
 
+function formatBound(value: unknown): string {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return '—';
+  if (Math.abs(num) >= 1000) return num.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+  return num.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+}
+
+function getNullityColor(rate: number): string {
+  if (rate >= 0.1) return 'var(--ui-danger)';
+  if (rate > 0) return 'var(--ui-warning)';
+  return 'var(--ui-success)';
+}
+
+function NullityBar({ rate }: { rate: number }) {
+  const clamped = Math.max(0, Math.min(1, rate || 0));
+  const pct = (clamped * 100).toFixed(1);
+  const color = getNullityColor(clamped);
+  const fillWidth = clamped > 0 ? Math.max(6, Math.round(clamped * 100)) : 0;
+
+  return (
+    <div className="inline-flex items-center justify-end gap-2">
+      <div
+        role="progressbar"
+        aria-valuenow={Math.round(clamped * 100)}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label={`${pct} % de valeurs manquantes`}
+        className="overflow-hidden rounded-full shrink-0"
+        style={{ width: 48, height: 4, background: 'var(--ui-bg-raised)' }}
+      >
+        <div
+          style={{
+            width: `${fillWidth}%`,
+            height: '100%',
+            background: color,
+          }}
+        />
+      </div>
+      <span className="ui-mono ui-num w-11 text-right" style={{ color: clamped > 0 ? color : 'var(--ui-text-muted)' }}>
+        {pct} %
+      </span>
+    </div>
+  );
+}
+
+/**
+ * Dictionnaire des variables & profilage statistique.
+ * Affiche le glyphe d'échelle, une barre fine de nullité et une sparkline SVG par colonne.
+ */
 export default function DataProfile({ profile, datasetId }: Props) {
   const [editingCol, setEditingCol] = useState<string | null>(null);
   const [selectedType, setSelectedType] = useState('');
@@ -48,7 +83,7 @@ export default function DataProfile({ profile, datasetId }: Props) {
     try {
       await updateColumnType({ id: datasetId, column: colName, new_type: selectedType }).unwrap();
     } catch {
-      // silently fail — badge stays unchanged
+      /* le type affiché reste inchangé en cas d'échec réseau */
     }
     setEditingCol(null);
     setSelectedType('');
@@ -59,118 +94,147 @@ export default function DataProfile({ profile, datasetId }: Props) {
     setSheetErrorMessage(null);
     try {
       await switchSheet({ datasetId, sheetName }).unwrap();
-    } catch (err: any) {
-      setSheetErrorMessage(err?.data?.error || "Erreur lors du changement de feuille.");
+    } catch (err: unknown) {
+      const msg = (err as { data?: { error?: string } })?.data?.error;
+      setSheetErrorMessage(msg || 'Erreur lors du changement de feuille.');
     }
   };
 
   return (
     <div className="space-y-3 pb-6 animate-fade-in">
       {profile.excel_sheets && profile.excel_sheets.length > 0 && (
-        <div className="ui-panel p-5 border-l-4 border-l-accent-500 space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-accent-400 font-bold text-sm">
-              <FileSpreadsheet className="w-5 h-5" />
-              <span>Feuilles du classeur Excel :</span>
+        <section
+          className="ui-panel px-4 py-3 space-y-2.5"
+          style={{ borderLeft: '2px solid var(--ui-accent)' }}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-semibold" style={{ fontSize: 'var(--ui-fs-sm)', color: 'var(--ui-text)' }}>
+              <FileSpreadsheet className="w-4 h-4" style={{ color: 'var(--ui-accent)' }} />
+              <span>Feuilles du classeur Excel</span>
             </div>
             {isSwitchingSheet && (
-              <span className="flex items-center gap-2 text-xs text-accent-400 font-semibold">
-                <Loader2 className="w-3.5 h-3.5 animate-spin" /> Chargement de la feuille...
+              <span className="inline-flex items-center gap-1.5" style={{ fontSize: 'var(--ui-fs-xs)', color: 'var(--ui-accent-text)' }}>
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                Chargement de la feuille…
               </span>
             )}
           </div>
-          <div className="flex flex-wrap gap-2">
-            {profile.excel_sheets.map((sheet) => {
+
+          <div className="flex flex-wrap gap-1.5">
+            {profile.excel_sheets.map(sheet => {
               const isSelected = sheet === profile.selected_sheet;
               return (
                 <button
                   key={sheet}
+                  type="button"
                   disabled={isSwitchingSheet}
                   onClick={() => handleSheetChange(sheet)}
-                  className={`ui-btn px-3.5 py-2 text-xs font-semibold flex items-center gap-2 ${
-                    isSelected ? 'ui-btn-primary' : ''
-                  } ${isSwitchingSheet ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  className={`ui-btn ui-focusable ${isSelected ? 'ui-btn-primary' : ''}`}
                 >
                   <FileSpreadsheet className="w-3.5 h-3.5" />
-                  {sheet}
-                  {isSelected && (
-                    <span className="text-[10px] uppercase font-bold tracking-wider opacity-85 ml-1">
-                      Active
-                    </span>
-                  )}
+                  <span>{sheet}</span>
                 </button>
               );
             })}
           </div>
+
           {sheetErrorMessage && (
-            <p className="text-xs font-bold text-red-400 mt-1">{sheetErrorMessage}</p>
+            <p className="ui-t-danger" style={{ fontSize: 'var(--ui-fs-xs)' }}>
+              {sheetErrorMessage}
+            </p>
           )}
-        </div>
+        </section>
       )}
 
-      {/* Dictionnaire de données Table */}
-      <div className="card p-0 overflow-hidden border-white/10">
-        <div className="table-container">
-          <table className="w-full">
+      <div className="ui-panel overflow-hidden">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Dictionnaire des variables et profil statistique"
+          className="overflow-x-auto ui-scroll ui-focusable"
+        >
+          <table className="ui-table w-full">
             <thead>
-              <tr className="bg-white/[0.02]">
-                <th className="py-2.5 px-4">Variable</th>
-                <th className="py-2.5 px-4">Type Statistique</th>
-                <th className="py-2.5 px-4">Unité</th>
-                <th className="py-2.5 px-4 text-right">Nullité</th>
-                <th className="py-2.5 px-4 text-right">Cardinalité</th>
-                <th className="py-2.5 px-4 text-right">Distribution (Min/Max)</th>
+              <tr>
+                <th>Variable</th>
+                <th>Type statistique</th>
+                <th>Unité</th>
+                <th className="ui-th-num">Nullité</th>
+                <th className="ui-th-num">Cardinalité</th>
+                <th className="ui-th-num">Distribution</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.03]">
+            <tbody>
               {profile.dictionary.map((col: ColumnProfile) => {
-                const Icon = TYPE_ICONS[col.type_statistique] || Database;
+                const meta = getVariableTypeMeta(col.type_statistique);
+                const hasBounds = col.stats.min != null && col.stats.max != null;
+
                 return (
-                  <tr key={col.nom_brut} className="group hover:bg-white/[0.02] transition-colors">
-                    <td className="py-2.5 px-4">
-                      <div className="font-bold text-surface-50 mb-0.5">{col.nom_brut}</div>
-                      <div className="text-[10px] text-surface-500 font-black uppercase tracking-widest">{col.nom_lisible}</div>
+                  <tr key={col.nom_brut} className="group">
+                    <td className="py-2">
+                      <div className="ui-mono font-medium" style={{ color: 'var(--ui-text)' }}>
+                        {col.nom_brut}
+                      </div>
+                      {col.nom_lisible && col.nom_lisible.toLowerCase() !== col.nom_brut.toLowerCase() && (
+                        <div style={{ fontSize: 'var(--ui-fs-xs)', color: 'var(--ui-text-faint)' }}>
+                          {col.nom_lisible}
+                        </div>
+                      )}
                     </td>
-                    <td className="py-2.5 px-4">
+
+                    <td className="py-2">
                       {editingCol === col.nom_brut ? (
-                        <div className="flex items-center gap-2 animate-slide-up">
+                        <div className="flex items-center gap-1.5">
                           <select
                             value={selectedType}
-                            onChange={(e) => setSelectedType(e.target.value)}
-                            className="!py-1 !px-2.5 !text-xs !w-40"
+                            onChange={e => setSelectedType(e.target.value)}
+                            className="ui-select"
+                            style={{ width: 156, height: 26 }}
                             disabled={isUpdating}
+                            aria-label={`Type de ${col.nom_brut}`}
                           >
-                            {STAT_TYPES.map((t) => (
-                              <option key={t} value={t}>{t}</option>
+                            {STAT_TYPES.map(t => (
+                              <option key={t} value={t}>
+                                {getVariableTypeMeta(t).shortLabel}
+                              </option>
                             ))}
                           </select>
-                          <div className="flex items-center gap-1">
-                            <button
-                              onClick={() => handleConfirm(col.nom_brut)}
-                              className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-all"
-                            >
-                              <Check className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              onClick={handleCancel}
-                              className="p-1.5 rounded-lg bg-white/5 text-surface-400 hover:bg-white/10 transition-all"
-                            >
-                              <X className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleConfirm(col.nom_brut)}
+                            disabled={isUpdating}
+                            className="ui-btn ui-btn-ghost ui-focusable"
+                            style={{ width: 26, height: 26, padding: 0, color: 'var(--ui-success)' }}
+                            title="Valider le type"
+                            aria-label="Valider le type"
+                          >
+                            <Check className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleCancel}
+                            className="ui-btn ui-btn-ghost ui-focusable"
+                            style={{ width: 26, height: 26, padding: 0 }}
+                            title="Annuler"
+                            aria-label="Annuler la modification"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
                         </div>
                       ) : (
-                        <div className="flex items-center gap-2.5 group/edit">
-                          <div className={`p-1.5 rounded-lg ${TYPE_COLORS[col.type_statistique]?.replace('!bg-', 'bg-').replace('!text-', 'text-')} opacity-80`}>
-                            <Icon className="w-3.5 h-3.5" />
-                          </div>
-                          <span className={`badge ${TYPE_COLORS[col.type_statistique]}`}>
-                            {col.type_statistique}
+                        <div className="flex items-center gap-2">
+                          <VariableTypeGlyph statType={col.type_statistique} size={13} />
+                          <span style={{ fontSize: 'var(--ui-fs-sm)', color: 'var(--ui-text-secondary)' }}>
+                            {meta.shortLabel}
                           </span>
                           {datasetId && (
                             <button
+                              type="button"
                               onClick={() => handleEdit(col)}
-                              className="p-1.5 rounded-lg bg-white/5 text-surface-600 hover:text-accent-400 opacity-0 group-hover/edit:opacity-100 transition-all"
+                              className="ui-btn ui-btn-ghost ui-focusable opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                              style={{ width: 24, height: 24, padding: 0 }}
+                              title={`Modifier le type de ${col.nom_brut}`}
+                              aria-label={`Modifier le type de ${col.nom_brut}`}
                             >
                               <Pencil className="w-3 h-3" />
                             </button>
@@ -178,28 +242,42 @@ export default function DataProfile({ profile, datasetId }: Props) {
                         </div>
                       )}
                     </td>
-                    <td className="py-2.5 px-4">
+
+                    <td className="py-2">
                       {col.unite_mesure ? (
-                        <span className="text-xs font-bold text-surface-300 px-2 py-0.5 rounded bg-white/5 border border-white/5">
+                        <span className="ui-mono" style={{ color: 'var(--ui-text-secondary)' }}>
                           {col.unite_mesure}
                         </span>
                       ) : (
-                        <span className="text-surface-600 text-xs">—</span>
+                        <span style={{ color: 'var(--ui-text-faint)' }}>—</span>
                       )}
                     </td>
-                    <td className="py-2.5 px-4 text-right">
-                      <NullityBadge rate={col.taux_nullite} />
+
+                    <td className="py-2 ui-td-num">
+                      <NullityBar rate={col.taux_nullite} />
                     </td>
-                    <td className="py-2.5 px-4 text-right">
-                      <span className="ui-num text-sm text-surface-300 font-bold">{col.cardinalite}</span>
+
+                    <td className="py-2 ui-td-num">
+                      <span style={{ color: 'var(--ui-text)' }}>
+                        {col.cardinalite.toLocaleString('fr-FR')}
+                      </span>
                     </td>
-                    <td className="py-2.5 px-4 text-right">
-                      <div className="flex items-center justify-end gap-3 text-xs ui-num">
-                        <span className="text-surface-500">{col.stats.min != null ? Number(col.stats.min).toFixed(2) : '—'}</span>
-                        <div className="w-12 h-1 bg-white/5 rounded-full relative">
-                          <div className="absolute inset-0 bg-accent-500/20 rounded-full" />
+
+                    <td className="py-2 ui-td-num">
+                      <div className="inline-flex items-center justify-end gap-2.5">
+                        {hasBounds && (
+                          <span className="ui-mono ui-num" style={{ color: 'var(--ui-text-faint)' }}>
+                            {formatBound(col.stats.min)}
+                          </span>
+                        )}
+                        <div style={{ width: 64 }} className="shrink-0">
+                          <ColumnMiniHistogram profile={col} values={[]} height={20} />
                         </div>
-                        <span className="text-surface-200 font-bold">{col.stats.max != null ? Number(col.stats.max).toFixed(2) : '—'}</span>
+                        {hasBounds && (
+                          <span className="ui-mono ui-num" style={{ color: 'var(--ui-text-secondary)' }}>
+                            {formatBound(col.stats.max)}
+                          </span>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -209,20 +287,6 @@ export default function DataProfile({ profile, datasetId }: Props) {
           </table>
         </div>
       </div>
-    </div>
-  );
-}
-
-function NullityBadge({ rate }: { rate: number }) {
-  const pct = (rate * 100).toFixed(1);
-  let statusColor = 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20';
-  if (rate > 0 && rate < 0.1) statusColor = 'text-amber-500 bg-amber-500/10 border-amber-500/20';
-  if (rate >= 0.1) statusColor = 'text-red-500 bg-red-500/10 border-red-500/20';
-
-  return (
-    <div className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border ${statusColor} num text-[10px] font-bold`}>
-      <span className={`w-1.5 h-1.5 rounded-full ${statusColor.split(' ')[0].replace('text-', 'bg-')}`} />
-      {pct}%
     </div>
   );
 }

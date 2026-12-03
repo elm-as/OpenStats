@@ -2,17 +2,17 @@ import React from 'react';
 import 'katex/dist/katex.min.css';
 import { InlineMath, BlockMath } from 'react-katex';
 
-// Single Symbol / Variable display, now using KaTeX for consistency
+/** Symbole mathématique inline rendu via KaTeX, adapté aux thèmes clair et sombre. */
 export const MathSymbol: React.FC<{ symbol: string; className?: string }> = ({
   symbol,
   className = '',
 }) => (
-  <span className={`inline-flex items-baseline text-amber-300 ${className}`}>
+  <span className={`inline-flex items-baseline ui-t-accent ${className}`}>
     <InlineMath math={symbol} />
   </span>
 );
 
-// Equation Box Container
+/** Bloc d'équation KaTeX sobre (instrument de laboratoire) avec légende des termes. */
 export const FormulaCard: React.FC<{
   title: string;
   formulaTex: string;
@@ -20,48 +20,61 @@ export const FormulaCard: React.FC<{
   note?: string;
 }> = ({ title, formulaTex, variables, note }) => {
   return (
-    <div className="my-5 rounded-2xl bg-slate-950 border border-amber-500/30 p-5 md:p-6 shadow-xl relative overflow-hidden group hover:border-amber-500/50 transition-all">
-      <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/5 rounded-full blur-2xl pointer-events-none" />
-      
-      {/* Title Header */}
-      <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-white/10">
-        <h4 className="text-xs uppercase tracking-widest font-black text-amber-400 flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+    <div
+      className="rounded-[var(--ui-radius)] overflow-hidden"
+      style={{
+        background: 'var(--ui-bg-sunken)',
+        border: '1px solid var(--ui-border)',
+      }}
+    >
+      <div
+        className="px-4 py-2 flex items-center justify-between gap-2"
+        style={{ borderBottom: '1px solid var(--ui-border)' }}
+      >
+        <h4 className="font-semibold ui-t" style={{ fontSize: 'var(--ui-fs-xs)' }}>
           {title}
         </h4>
-        <span className="text-[10px] font-mono text-slate-400 bg-white/5 px-2.5 py-1 rounded-full border border-white/10">
-          Formule Mathématique
-        </span>
+        <span className="ui-mono ui-t-faint">Équation</span>
       </div>
 
-      {/* Formula Display Area with KaTeX */}
-      <div className="py-6 px-3 md:px-6 rounded-xl bg-slate-900/90 border border-amber-500/20 text-slate-100 flex items-center justify-center overflow-x-auto shadow-inner">
-        <div className="text-amber-300/90 scale-110 md:scale-125">
+      <div
+        className="py-5 px-4 flex items-center justify-center overflow-x-auto ui-scroll"
+        style={{ background: 'var(--ui-bg-panel)', color: 'var(--ui-text)' }}
+      >
+        <div className="text-[15px]">
           <BlockMath math={formulaTex} />
         </div>
       </div>
 
-      {/* Variables Legend */}
       {variables && variables.length > 0 && (
-        <div className="mt-4 pt-3 border-t border-white/5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Légende des termes :</p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+        <div className="px-4 py-3 space-y-2" style={{ borderTop: '1px solid var(--ui-border)' }}>
+          <p className="ui-label">Légende des termes</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1.5">
             {variables.map((v, i) => (
-              <div key={i} className="flex items-center gap-3 bg-white/[0.02] p-2.5 rounded-lg border border-white/5">
-                <span className="text-amber-300 min-w-[28px] text-right text-sm">
+              <div key={i} className="flex items-baseline gap-2.5">
+                <span className="min-w-[28px] text-right shrink-0" style={{ color: 'var(--ui-accent-text)' }}>
                   <InlineMath math={v.symbol} />
                 </span>
-                <span className="text-slate-300 text-[11px] leading-tight">{v.label}</span>
+                <span style={{ fontSize: 'var(--ui-fs-xs)', color: 'var(--ui-text-secondary)', lineHeight: 1.45 }}>
+                  {v.label}
+                </span>
               </div>
             ))}
           </div>
         </div>
       )}
 
-      {/* Optional Note */}
       {note && (
-        <div className="mt-4 text-[11px] text-amber-200/80 bg-amber-500/10 p-3 rounded-xl border border-amber-500/20 leading-relaxed font-sans">
-          <strong>Remarque :</strong> {note}
+        <div
+          className="px-4 py-2.5"
+          style={{
+            borderTop: '1px solid var(--ui-border)',
+            fontSize: 'var(--ui-fs-xs)',
+            color: 'var(--ui-text-muted)',
+            lineHeight: 1.5,
+          }}
+        >
+          <strong className="ui-t">Remarque :</strong> {note}
         </div>
       )}
     </div>

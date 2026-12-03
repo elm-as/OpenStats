@@ -129,10 +129,10 @@ export function SqlNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
               type="button"
               onClick={() => setActiveTab('editor')}
               className={`flex-1 text-[11px] font-semibold py-1.5 px-2 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-                activeTab === 'editor'
-                  ? 'bg-blue-500/20 text-blue-300 border border-blue-500/40 shadow-sm'
-                  : 'text-surface-400 hover:text-surface-200'
-              }`}
+ activeTab === 'editor'
+ ? 'bg-blue-500/20 text-blue-300 border border-blue-500/40 shadow-sm'
+ : 'text-surface-400 hover:text-surface-200'
+ }`}
             >
               <Code2 size={13} /> Éditeur SQL
             </button>
@@ -140,10 +140,10 @@ export function SqlNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
               type="button"
               onClick={() => setActiveTab('builder')}
               className={`flex-1 text-[11px] font-semibold py-1.5 px-2 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-                activeTab === 'builder'
-                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm'
-                  : 'text-surface-400 hover:text-surface-200'
-              }`}
+ activeTab === 'builder'
+ ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm'
+ : 'text-surface-400 hover:text-surface-200'
+ }`}
             >
               <Wand2 size={13} className="text-cyan-400" /> Assistant Visuel
             </button>
@@ -151,10 +151,10 @@ export function SqlNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
               type="button"
               onClick={() => setActiveTab('snippets')}
               className={`flex-1 text-[11px] font-semibold py-1.5 px-2 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-                activeTab === 'snippets'
-                  ? 'bg-sky-500/15 text-sky-400 border border-sky-500/35 shadow-sm'
-                  : 'text-surface-400 hover:text-surface-200'
-              }`}
+ activeTab === 'snippets'
+ ? 'bg-sky-500/15 text-sky-400 border border-sky-500/35 shadow-sm'
+ : 'text-surface-400 hover:text-surface-200'
+ }`}
             >
               Modèles ({dynamicSnippets.length})
             </button>
@@ -163,7 +163,7 @@ export function SqlNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
           {/* Colonnes connectées cliquables */}
           {allCols.length > 0 && (
             <div>
-              <span className="text-[10px] font-semibold text-surface-400 uppercase tracking-wider block mb-1">
+              <span className="text-[10px] font-semibold text-surface-400 block mb-1">
                 Colonnes connectées (cliquer pour insérer) :
               </span>
               <div className="flex flex-wrap gap-1 max-h-24 overflow-y-auto pr-1 nodrag nopan nowheel">
@@ -221,7 +221,7 @@ export function SqlNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
           {activeTab === 'builder' && (
             <div className="space-y-3 bg-surface-950 p-3 rounded-xl border border-white/[0.06] nodrag nopan nowheel">
               <div>
-                <label className="text-[10px] font-semibold text-surface-400 uppercase tracking-wider block mb-1">
+                <label className="text-[10px] font-semibold text-surface-400 block mb-1">
                   Action à effectuer :
                 </label>
                 <div className="grid grid-cols-2 gap-1.5">
@@ -236,10 +236,10 @@ export function SqlNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
                       type="button"
                       onClick={() => setBuilderAction(act.id as any)}
                       className={`text-[11px] py-1 px-2 rounded-lg font-medium transition-colors border text-left ${
-                        builderAction === act.id
-                          ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-300'
-                          : 'bg-white/5 border-transparent text-surface-400 hover:text-surface-200'
-                      }`}
+ builderAction === act.id
+ ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-300'
+ : 'bg-white/5 border-transparent text-surface-400 hover:text-surface-200'
+ }`}
                     >
                       {act.label}
                     </button>
@@ -248,7 +248,7 @@ export function SqlNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
               </div>
 
               <div>
-                <label className="text-[10px] font-semibold text-surface-400 uppercase tracking-wider block mb-1">
+                <label className="text-[10px] font-semibold text-surface-400 block mb-1">
                   Sur la colonne :
                 </label>
                 <select

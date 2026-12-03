@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { useGenerateProfessionalReportMutation } from '../../store/api';
 import { SummaryCell } from '../results/ResultAtoms';
+import { StatusDot } from '../ui';
 import { OverviewTab } from '../results/OverviewTab';
 import { CleaningTab, DescriptiveTab, TransformsTab } from '../results/DataPrepTabs';
 import { CorrelationsTab } from '../results/CorrelationsTab';
@@ -118,21 +119,29 @@ export default function ResultsWizard(props: Props) {
 
   return (
     <div className="space-y-3">
-      <div className="ui-panel px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="font-semibold" style={{ color: 'var(--ui-text)' }}>{execution.title}</span>
+      <div className="ui-panel px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="font-semibold ui-t" style={{ fontSize: 'var(--ui-fs-base)' }}>
+            {execution.title}
+          </h1>
           <span className="ui-sep" aria-hidden />
-          <span className="ui-tag ui-tag-ok ui-num">{stats.success} réussie(s)</span>
-          {stats.error > 0 && <span className="ui-tag ui-tag-danger ui-num">{stats.error} erreur(s)</span>}
-          <span className="ui-tag ui-num">{(stats.totalDuration / 1000).toFixed(1)} s</span>
+          <StatusDot tone="success" label={`${stats.success}/${stepEntries.length} étape(s) réussie(s)`} className="ui-num" />
+          {stats.error > 0 && (
+            <StatusDot tone="danger" label={`${stats.error} erreur(s)`} className="ui-num" />
+          )}
+          <span className="ui-mono ui-num ui-t-muted">
+            {(stats.totalDuration / 1000).toFixed(1)} s
+          </span>
         </div>
         <div className="flex items-center gap-1.5">
-          <button onClick={onReset} className="ui-btn ui-focusable text-xs">
-            <RotateCcw className="w-3.5 h-3.5" /> Nouvelle analyse
+          <button type="button" onClick={onReset} className="ui-btn ui-focusable">
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Nouvelle analyse</span>
           </button>
           {onLowCode && (
-            <button onClick={onLowCode} className="ui-btn ui-focusable text-xs">
-              <LayoutGrid className="w-3.5 h-3.5" /> Canvas
+            <button type="button" onClick={onLowCode} className="ui-btn ui-focusable">
+              <LayoutGrid className="w-3.5 h-3.5" />
+              <span>Canvas</span>
             </button>
           )}
         </div>

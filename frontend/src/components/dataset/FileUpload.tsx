@@ -1,17 +1,18 @@
 import { useCallback, useState } from 'react';
 import { useDropzone, type FileRejection } from 'react-dropzone';
-import { Upload, FileSpreadsheet, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
-import { useUploadDatasetMutation } from '../../store/api';
+import { Upload, FileSpreadsheet, Loader2, Database, ArrowRight } from 'lucide-react';
+import { useListDatasetsQuery, useUploadDatasetMutation } from '../../store/api';
 import { useAppDispatch } from '../../hooks';
 import { setCurrentDataset } from '../../store/slices/datasetSlice';
 import { extractErrorMessage } from '../ui/errorMessage';
+import { ErrorState, SuccessState } from '../ui';
 import { getApiOrigin } from '../../lib/apiBase';
 
 interface Props {
   onUploaded: (datasetId: string) => void;
 }
 
-const ACCEPTED_FORMATS = ['CSV', 'XLSX', 'XLS', 'JSON', 'JSONL', 'PARQUET'] as const;
+const ACCEPTED_FORMATS = ['CSV', 'XLSX', 'XLS', 'JSON', 'JSONL', 'Parquet'] as const;
 
 function resolveUploadErrorMessage(err: unknown): string {
   const obj = err as { status?: string | number; data?: { error?: string }; error?: string } | undefined;
@@ -31,16 +32,23 @@ function resolveRejectionMessage(rejections: FileRejection[]): string {
   if (firstError.code === 'file-too-large') return 'Fichier trop volumineux (limite maximale : 200 Mo).';
   if (firstError.code === 'too-many-files') return 'Veuillez importer un seul fichier à la fois.';
   if (firstError.code === 'file-invalid-type') {
-    return 'Extension non prise en charge. Formats acceptés : CSV, XLSX, XLS, JSON, JSONL, PARQUET.';
+    return 'Extension non prise en charge. Formats acceptés : CSV, XLSX, XLS, JSON, JSONL, Parquet.';
   }
   return firstError.message;
 }
 
+/**
+ * Zone d'importation locale avec prise en charge multi-formats et accès rapide
+ * aux jeux d'exemple / sessions déjà chargées.
+ */
 export default function FileUpload({ onUploaded }: Props) {
   const [uploadDataset, { isLoading, error }] = useUploadDatasetMutation();
+  const { data: sessionData } = useListDatasetsQuery();
   const dispatch = useAppDispatch();
   const [uploadErrorMessage, setUploadErrorMessage] = useState<string | null>(null);
   const [uploadSuccess, setUploadSuccess] = useState(false);
+
+  const quickDatasets = (sessionData?.datasets ?? []).slice(0, 6);
 
   const onDrop = useCallback(async (acceptedFiles: File[]) => {
     if (acceptedFiles.length === 0) return;
@@ -67,6 +75,11 @@ export default function FileUpload({ onUploaded }: Props) {
     setUploadErrorMessage(resolveRejectionMessage(rejections));
   }, []);
 
+  const handleOpenSample = (datasetId: string) => {
+    dispatch(setCurrentDataset(datasetId));
+    onUploaded(datasetId);
+  };
+
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     onDropRejected,
@@ -85,17 +98,19 @@ export default function FileUpload({ onUploaded }: Props) {
   });
 
   return (
-    <div className="space-y-4 animate-fade-in max-w-2xl mx-auto">
+    <div className="space-y-5 animate-fade-in max-w-3xl mx-auto py-2">
       <div className="space-y-1">
-        <h2 className="text-lg font-bold ui-t tracking-tight">Ouvrir un jeu de données</h2>
-        <p className="text-xs ui-t-muted">
-          Détection locale automatique de l’encodage, des délimiteurs et des échelles statistiques.
+        <h2 className="font-semibold ui-t" style={{ fontSize: 'var(--ui-fs-lg)' }}>
+          Ouvrir un jeu de données
+        </h2>
+        <p style={{ fontSize: 'var(--ui-fs-sm)', color: 'var(--ui-text-muted)' }}>
+          Traitement 100 % local avec détection automatique de l’encodage, des délimiteurs et des échelles statistiques.
         </p>
       </div>
 
       <div
         {...getRootProps()}
-        className={`ui-panel cursor-pointer transition-colors p-7 text-center border-2 border-dashed ${
+        className={`ui-panel ui-focusable cursor-pointer transition-colors px-8 py-10 text-center border border-dashed ${
           isLoading ? 'opacity-60 pointer-events-none' : ''
         }`}
         style={{
@@ -110,46 +125,95 @@ export default function FileUpload({ onUploaded }: Props) {
         <input {...getInputProps()} />
 
         {isLoading ? (
-          <div className="space-y-2.5 py-3">
+          <div className="space-y-2 py-2">
             <Loader2 className="w-6 h-6 mx-auto animate-spin ui-t-accent" />
-            <p className="text-sm font-bold ui-t">Ingestion et profilage en cours…</p>
-            <p className="text-xs ui-t-muted">Conversion Parquet locale &amp; détection de types</p>
+            <p className="font-semibold ui-t" style={{ fontSize: 'var(--ui-fs-base)' }}>
+              Ingestion et profilage en cours…
+            </p>
+            <p style={{ fontSize: 'var(--ui-fs-xs)', color: 'var(--ui-text-muted)' }}>
+              Conversion Parquet locale et détection des échelles
+            </p>
           </div>
         ) : uploadSuccess ? (
-          <div className="space-y-2 py-3">
-            <CheckCircle2 className="w-7 h-7 mx-auto ui-t-success" />
-            <p className="text-sm font-bold ui-t">Jeu de données importé</p>
-            <p className="text-xs ui-t-muted">Ouverture du poste de profilage…</p>
+          <div className="max-w-md mx-auto text-left">
+            <SuccessState
+              compact
+              title="Jeu de données importé"
+              description="Ouverture du poste de typage et de profilage…"
+            />
           </div>
         ) : (
-          <div className="space-y-2.5">
-            <Upload className={`w-5 h-5 mx-auto ${isDragActive ? 'ui-t-accent' : 'ui-t-muted'}`} />
-            <div>
-              <p className="text-sm font-bold ui-t">
+          <div className="space-y-3">
+            <Upload
+              className="w-6 h-6 mx-auto"
+              style={{ color: isDragActive ? 'var(--ui-accent)' : 'var(--ui-text-muted)' }}
+            />
+            <div className="space-y-1">
+              <p className="font-semibold ui-t" style={{ fontSize: 'var(--ui-fs-base)' }}>
                 {isDragActive ? 'Relâchez le fichier ici' : 'Glissez un fichier ici ou cliquez pour parcourir'}
               </p>
-              <p className="text-xs ui-t-muted mt-1 flex items-center justify-center gap-1">
+              <p
+                className="inline-flex items-center justify-center gap-1.5"
+                style={{ fontSize: 'var(--ui-fs-xs)', color: 'var(--ui-text-muted)' }}
+              >
                 <FileSpreadsheet className="w-3.5 h-3.5 ui-t-faint" />
-                Traitement 100 % local · jusqu’à 200 Mo · sélection multi-feuilles Excel
+                <span>Jusqu’à 200 Mo · sélection multi-feuilles Excel</span>
               </p>
             </div>
-            <div className="flex items-center justify-center gap-1.5 flex-wrap pt-0.5">
-              {ACCEPTED_FORMATS.map((fmt) => (
-                <span key={fmt} className="ui-tag ui-tag-neutral ui-mono">{fmt}</span>
-              ))}
-            </div>
+            <p className="ui-mono" style={{ color: 'var(--ui-text-faint)' }}>
+              {ACCEPTED_FORMATS.join(' · ')}
+            </p>
           </div>
         )}
       </div>
 
       {(error || uploadErrorMessage) && (
-        <div
-          className="p-3 rounded-[var(--ui-radius)] flex items-center gap-2.5 text-xs ui-t-danger"
-          style={{ background: 'var(--ui-danger-soft)', border: '1px solid var(--ui-danger-soft)' }}
-        >
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <p className="font-semibold">{uploadErrorMessage || resolveUploadErrorMessage(error)}</p>
-        </div>
+        <ErrorState
+          compact
+          title="Importation impossible"
+          description={uploadErrorMessage || resolveUploadErrorMessage(error)}
+          onRetry={() => setUploadErrorMessage(null)}
+          retryLabel="Effacer l'alerte"
+        />
+      )}
+
+      {quickDatasets.length > 0 && (
+        <section className="space-y-2.5 pt-1">
+          <div className="flex items-center justify-between gap-2">
+            <span className="ui-label">Jeux d’exemple et sessions locales</span>
+            <span className="ui-mono ui-num" style={{ color: 'var(--ui-text-faint)' }}>
+              {quickDatasets.length} disponible{quickDatasets.length > 1 ? 's' : ''}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            {quickDatasets.map(ds => (
+              <button
+                key={ds.id}
+                type="button"
+                onClick={() => handleOpenSample(ds.id)}
+                className="ui-panel ui-focusable p-3 text-left flex items-center justify-between gap-2 transition-colors hover:bg-[var(--ui-bg-hover)]"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <Database className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--ui-accent)' }} />
+                    <span
+                      className="ui-mono font-medium truncate"
+                      style={{ color: 'var(--ui-text)' }}
+                      title={ds.name}
+                    >
+                      {ds.name}
+                    </span>
+                  </div>
+                  <p className="ui-mono ui-num mt-1" style={{ color: 'var(--ui-text-muted)' }}>
+                    {ds.shape.rows.toLocaleString('fr-FR')} × {ds.shape.columns}
+                  </p>
+                </div>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0 ui-t-faint" />
+              </button>
+            ))}
+          </div>
+        </section>
       )}
     </div>
   );

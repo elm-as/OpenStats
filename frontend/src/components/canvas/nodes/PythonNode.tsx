@@ -113,10 +113,10 @@ export function PythonNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
               type="button"
               onClick={() => setActiveTab('editor')}
               className={`flex-1 text-[11px] font-semibold py-1.5 px-2 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-                activeTab === 'editor'
-                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm'
-                  : 'text-surface-400 hover:text-surface-200'
-              }`}
+ activeTab === 'editor'
+ ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm'
+ : 'text-surface-400 hover:text-surface-200'
+ }`}
             >
               <Code2 size={13} /> Éditeur
             </button>
@@ -124,10 +124,10 @@ export function PythonNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
               type="button"
               onClick={() => setActiveTab('builder')}
               className={`flex-1 text-[11px] font-semibold py-1.5 px-2 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-                activeTab === 'builder'
-                  ? 'bg-accent-500/20 text-accent-300 border border-accent-500/40 shadow-sm'
-                  : 'text-surface-400 hover:text-surface-200'
-              }`}
+ activeTab === 'builder'
+ ? 'bg-accent-500/20 text-accent-300 border border-accent-500/40 shadow-sm'
+ : 'text-surface-400 hover:text-surface-200'
+ }`}
             >
               <Wand2 size={13} className="text-accent-400" /> Assistant Visuel
             </button>
@@ -135,10 +135,10 @@ export function PythonNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
               type="button"
               onClick={() => setActiveTab('snippets')}
               className={`flex-1 text-[11px] font-semibold py-1.5 px-2 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-                activeTab === 'snippets'
-                  ? 'bg-sky-500/15 text-sky-400 border border-sky-500/35 shadow-sm'
-                  : 'text-surface-400 hover:text-surface-200'
-              }`}
+ activeTab === 'snippets'
+ ? 'bg-sky-500/15 text-sky-400 border border-sky-500/35 shadow-sm'
+ : 'text-surface-400 hover:text-surface-200'
+ }`}
             >
               Modèles ({dynamicSnippets.length})
             </button>
@@ -147,7 +147,7 @@ export function PythonNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
           {/* Colonnes connectées cliquables */}
           {allCols.length > 0 && (
             <div>
-              <span className="text-[10px] font-semibold text-surface-400 uppercase tracking-wider block mb-1">
+              <span className="text-[10px] font-semibold text-surface-400 block mb-1">
                 Colonnes connectées (cliquer pour insérer) :
               </span>
               <div className="flex flex-wrap gap-1 max-h-24 overflow-y-auto pr-1 nodrag nopan nowheel">
@@ -205,7 +205,7 @@ export function PythonNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
           {activeTab === 'builder' && (
             <div className="space-y-3 bg-surface-950 p-3 rounded-xl border border-white/[0.06] nodrag nopan nowheel">
               <div>
-                <label className="text-[10px] font-semibold text-surface-400 uppercase tracking-wider block mb-1">
+                <label className="text-[10px] font-semibold text-surface-400 block mb-1">
                   Type de Transformation :
                 </label>
                 <select
@@ -223,7 +223,7 @@ export function PythonNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
               </div>
 
               <div>
-                <label className="text-[10px] font-semibold text-surface-400 uppercase tracking-wider block mb-1">
+                <label className="text-[10px] font-semibold text-surface-400 block mb-1">
                   Colonne Cible :
                 </label>
                 <select
@@ -243,7 +243,7 @@ export function PythonNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
               {builderType === 'math' && (
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[10px] font-semibold text-surface-400 uppercase tracking-wider block mb-1">
+                    <label className="text-[10px] font-semibold text-surface-400 block mb-1">
                       Opération :
                     </label>
                     <select
@@ -258,7 +258,7 @@ export function PythonNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
                     </select>
                   </div>
                   <div>
-                    <label className="text-[10px] font-semibold text-surface-400 uppercase tracking-wider block mb-1">
+                    <label className="text-[10px] font-semibold text-surface-400 block mb-1">
                       Avec :
                     </label>
                     <select
@@ -301,7 +301,7 @@ export function PythonNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
 
               {['math', 'zscore', 'bining'].includes(builderType) && (
                 <div>
-                  <label className="text-[10px] font-semibold text-surface-400 uppercase tracking-wider block mb-1">
+                  <label className="text-[10px] font-semibold text-surface-400 block mb-1">
                     Nom de la nouvelle variable :
                   </label>
                   <input

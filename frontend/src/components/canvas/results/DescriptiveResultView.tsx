@@ -40,7 +40,7 @@ export const DatasetResultView = ({ resultData }: { resultData: any }) => {
 export const TypingResultView = ({ resultData }: { resultData: any }) => {
   const types = resultData.types || {};
   const total = resultData.columns || Object.values(types).reduce((a: number, b: any) => a + (b as number), 0);
-  const palette = ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899', '#6b7280', '#94a3b8', '#06b6d4'];
+  const palette = ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899', '#6b7280', '#94a3b8', '#4e96e3'];
   return (
     <Section title={`${total} colonnes détectées`} icon={PieChart} color="#6366f1">
       <div className="space-y-2.5">
@@ -82,7 +82,7 @@ export const CleaningResultView = ({ resultData }: { resultData: any }) => {
       />
       {Array.isArray(resultData.logs) && resultData.logs.length > 0 && (
         <div className="mt-4 space-y-1.5">
-          <p className="text-xs font-bold text-surface-300 uppercase tracking-wider">
+          <p className="text-xs font-bold text-surface-300">
             Opérations ({resultData.logs.length})
           </p>
           {resultData.logs.map((log: any, i: number) => (
@@ -156,7 +156,7 @@ export const DescriptiveStatsResultView = ({ resultData }: { resultData: any }) 
                     {colStats.type && (
                       <>
                         {' '}
-                        <span className="ml-1 text-[9px] text-surface-500 uppercase bg-surface-900/50 px-1 py-0.5 rounded">
+                        <span className="ml-1 text-[9px] text-surface-500 bg-surface-900/50 px-1 py-0.5 rounded">
                           {colStats.type}
                         </span>
                       </>
@@ -211,7 +211,7 @@ export const CorrelationResultView = ({ resultData }: { resultData: any }) => {
       <Section title={`Matrice de corrélation ${method} (${columns.length} variables)`} icon={TrendingUp} color="#3b82f6">
         <div className="overflow-x-auto ui-panel p-0">
           <table className="ui-table w-full text-xs">
-            <thead className="bg-surface-800/80 text-surface-400 uppercase">
+            <thead className="bg-surface-800/80 text-surface-400">
               <tr>
                 <th className="px-3 py-2.5 text-left font-bold" />
                 {columns.map(c => (

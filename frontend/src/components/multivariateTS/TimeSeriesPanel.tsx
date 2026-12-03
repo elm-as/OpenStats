@@ -140,7 +140,7 @@ export default function TimeSeriesPanel(props: Props) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {'adf' in results.stationarity && !('error' in (results.stationarity.adf as any)) && (
             <div className="ui-panel p-3.5">
-              <p className="text-xs text-muted uppercase tracking-wider mb-1.5">ADF — H₀ : non-stationnaire</p>
+              <p className="text-xs text-muted mb-1.5">ADF — H₀ : non-stationnaire</p>
               <div className="ui-num text-xs space-y-1">
                 <div className="text-default">stat = <span className="text-strong">{(results.stationarity.adf as any).statistic}</span></div>
                 <div>p = <span className={(results.stationarity.adf as any).p_value < 0.05 ? 'text-emerald-400 font-bold' : 'text-red-400'}>
@@ -152,7 +152,7 @@ export default function TimeSeriesPanel(props: Props) {
           )}
           {'kpss' in results.stationarity && !('error' in (results.stationarity.kpss as any)) && (
             <div className="ui-panel p-3.5">
-              <p className="text-xs text-muted uppercase tracking-wider mb-1.5">KPSS — H₀ : stationnaire</p>
+              <p className="text-xs text-muted mb-1.5">KPSS — H₀ : stationnaire</p>
               <div className="ui-num text-xs space-y-1">
                 <div className="text-default">stat = <span className="text-strong">{(results.stationarity.kpss as any).statistic}</span></div>
                 <div>p = <span className={(results.stationarity.kpss as any).p_value > 0.05 ? 'text-emerald-400 font-bold' : 'text-red-400'}>
@@ -201,10 +201,10 @@ export default function TimeSeriesPanel(props: Props) {
                   key={r.key}
                   onClick={() => setSelectedModel(r.key)}
                   className={`w-full text-left px-3 py-2.5 rounded border transition-colors ${
-                    active
-                      ? 'border-accent-500/40 bg-accent-500/10'
-                      : 'border-white/10 bg-white/[0.02] hover:bg-white/[0.04]'
-                  }`}
+ active
+ ? 'border-accent-500/40 bg-accent-500/10'
+ : 'border-white/10 bg-white/[0.02] hover:bg-white/[0.04]'
+ }`}
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">

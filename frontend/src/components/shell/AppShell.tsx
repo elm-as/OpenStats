@@ -3,6 +3,7 @@ import { Outlet, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import ContextBar from './ContextBar';
 import DesktopRibbon from './DesktopRibbon';
+import WorkflowStepper from './WorkflowStepper';
 import { NAV_ENTRIES } from './NavRail';
 import CommandPalette, { type Command } from './CommandPalette';
 import StatusBar, { StatusProvider } from './StatusBar';
@@ -32,7 +33,7 @@ function readStored<T extends string>(key: string, allowed: readonly T[], fallba
 
 /**
  * Châssis applicatif bureau : barre de contexte, ruban d'analyses,
- * rail latéral compact, zone de travail pleine fenêtre et barre de statut.
+ * stepper analytique discret, zone de travail et barre de statut.
  */
 export default function AppShell() {
   const navigate = useNavigate();
@@ -49,29 +50,40 @@ export default function AppShell() {
   });
 
   const [density, setDensity] = useState<Density>(() =>
-    readStored<Density>('density', ['compact', 'comfortable'],
-      typeof window !== 'undefined' && window.innerWidth >= 1600 ? 'comfortable' : 'compact'),
+    readStored<Density>(
+      'density',
+      ['compact', 'comfortable'],
+      typeof window !== 'undefined' && window.innerWidth >= 1600 ? 'comfortable' : 'compact',
+    ),
   );
 
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   useEffect(() => {
+    const prev = document.documentElement.dataset.theme;
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem('theme', theme); } catch { /* ignoré */ }
     const bridge = (window as unknown as { electronAPI?: ElectronBridge }).electronAPI;
     bridge?.send?.('openstats:set-theme', theme);
+    if (prev !== theme) {
+      window.dispatchEvent(new CustomEvent('openstats:preferences', { detail: { theme } }));
+    }
   }, [theme]);
 
   useEffect(() => {
+    const prev = document.documentElement.dataset.density;
     document.documentElement.dataset.density = density;
     try { localStorage.setItem('density', density); } catch { /* ignoré */ }
+    if (prev !== density) {
+      window.dispatchEvent(new CustomEvent('openstats:preferences', { detail: { density } }));
+    }
   }, [density]);
 
   useEffect(() => {
     const syncPreferences = (event: Event) => {
       const detail = (event as CustomEvent<{ theme?: Theme; density?: Density }>).detail;
-      if (detail?.theme) setTheme(detail.theme);
-      if (detail?.density) setDensity(detail.density);
+      if (detail?.theme) setTheme(prev => (prev === detail.theme ? prev : detail.theme!));
+      if (detail?.density) setDensity(prev => (prev === detail.density ? prev : detail.density!));
     };
     window.addEventListener('openstats:preferences', syncPreferences);
     return () => window.removeEventListener('openstats:preferences', syncPreferences);
@@ -129,6 +141,7 @@ export default function AppShell() {
       label: 'Atelier statistique libre (Tests, Séries, R/Python)',
       hint: 'Tests d’hypothèses, graphiques, ACP/AFC, scénarios & extensions',
       keywords: 'wizard test chi2 anova acp afc scenario monte carlo monaco',
+      shortcut: 'Alt+Shift+4',
       run: () => goTo('/analyzer?tab=studio'),
     },
     {
@@ -137,14 +150,16 @@ export default function AppShell() {
       label: theme === 'dark' ? 'Passer au thème clair' : 'Passer au thème sombre',
       hint: 'Ajuste instantanément la lisibilité du poste de travail',
       keywords: 'theme light dark clair sombre',
+      shortcut: 'Ctrl+Shift+T',
       run: () => setTheme(t => (t === 'dark' ? 'light' : 'dark')),
     },
     {
       id: 'pref:density',
       group: 'Préférences',
-      label: density === 'compact' ? 'Passer en densité confortable' : 'Passer en densité compacte',
-      hint: 'Adapte l’espacement des tableaux et panneaux',
-      keywords: 'density compact comfortable espacement',
+      label: density === 'compact' ? 'Passer en densité confortable (38 px)' : 'Passer en densité compacte (32 px)',
+      hint: 'Adapte la hauteur de ligne des tableaux et panneaux',
+      keywords: 'density compact comfortable espacement 32 38',
+      shortcut: 'Ctrl+Shift+D',
       run: () => setDensity(d => (d === 'compact' ? 'comfortable' : 'compact')),
     },
     {
@@ -172,6 +187,12 @@ export default function AppShell() {
 
       if (typing) return;
 
+      if (event.key === 'F1') {
+        event.preventDefault();
+        goTo('/docs');
+        return;
+      }
+
       if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === 't') {
         event.preventDefault();
         setTheme(t => (t === 'dark' ? 'light' : 'dark'));
@@ -184,7 +205,13 @@ export default function AppShell() {
         return;
       }
 
-      if (event.altKey && /^[1-9]$/.test(event.key)) {
+      if (event.altKey && event.shiftKey && (event.key === '4' || event.code === 'Digit4')) {
+        event.preventDefault();
+        goTo('/analyzer?tab=studio');
+        return;
+      }
+
+      if (event.altKey && !event.shiftKey && /^[1-9]$/.test(event.key)) {
         const entry = NAV_ENTRIES.find(item => item.shortcut === event.key);
         if (entry) {
           event.preventDefault();
@@ -219,6 +246,7 @@ export default function AppShell() {
         />
 
         <DesktopRibbon activeDatasetId={workspace.activeId} buildHref={buildHref} />
+        <WorkflowStepper activeDatasetId={workspace.activeId} buildHref={buildHref} />
 
         <div className="flex-1 flex min-h-0">
           {isFullBleed ? (

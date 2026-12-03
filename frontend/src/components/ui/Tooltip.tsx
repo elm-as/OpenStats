@@ -55,11 +55,12 @@ export function HelpTip({ content, label = 'Aide statistique', side = 'top' }: H
       <button
         type="button"
         aria-label={label}
-        className="ui-focusable inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold leading-none cursor-help shrink-0"
+        className="ui-focusable inline-flex items-center justify-center w-4 h-4 rounded-full font-semibold leading-none cursor-help shrink-0"
         style={{
           background: 'var(--ui-bg-raised)',
           border: '1px solid var(--ui-border-strong)',
           color: 'var(--ui-text-muted)',
+          fontSize: 'var(--ui-fs-xs)',
         }}
       >
         ?

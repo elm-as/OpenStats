@@ -62,7 +62,7 @@ export function PlotlySkeleton({
           className="w-5 h-5 border-2 rounded-full animate-spin"
           style={{ borderColor: 'var(--ui-border-strong)', borderTopColor: 'var(--ui-accent)' }}
         />
-        <span className="text-[10px] uppercase tracking-widest font-bold">Chargement…</span>
+        <span className="text-[10px] font-bold">Chargement…</span>
       </div>
     </div>
   );

@@ -24,7 +24,7 @@ export function Stat({ label, value, icon, iconColor = 'ui-t-accent', delta, hin
           {delta.value}
         </div>
       )}
-      {hint && <div className="text-xs ui-t-faint mt-1">{hint}</div>}
+      {hint && <div className="text-xs ui-t-muted mt-1">{hint}</div>}
     </div>
   );
 }

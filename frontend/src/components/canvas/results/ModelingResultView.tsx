@@ -80,7 +80,7 @@ export const ClusteringResultView = ({ resultData }: { resultData: any }) => {
 
   return (
     <div className="space-y-5">
-      <Section title={`Clustering ${resultData.method || ''}`} icon={Layers} color="#06b6d4">
+      <Section title={`Clustering ${resultData.method || ''}`} icon={Layers} color="#4e96e3">
         <SummaryStrip
           items={[
             ...(resultData.k ? [{ label: 'Clusters', value: resultData.k }] : []),
@@ -154,7 +154,7 @@ export const RegressionClassificationResultView = ({
         <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center gap-3">
           <CheckCircle2 size={20} className="text-emerald-400" />
           <div>
-            <div className="text-xs text-emerald-300/70 font-bold uppercase tracking-wider">Meilleur modèle</div>
+            <div className="text-xs text-emerald-300/70 font-bold">Meilleur modèle</div>
             <div className="text-sm font-bold text-emerald-200">{bestName}</div>
           </div>
           <Badge color="#10b981">{taskType}</Badge>

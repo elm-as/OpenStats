@@ -198,12 +198,12 @@ export function NodeToggle(props: {
         >
           <div
             className={`absolute top-0.5 w-3 h-3 rounded-full bg-white shadow transition-transform ${
-              isAdvanced ? 'translate-x-[18px]' : 'translate-x-0.5'
-            }`}
+ isAdvanced ? 'translate-x-[18px]' : 'translate-x-0.5'
+ }`}
           />
         </div>
       </div>
-      <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--ui-text-secondary)' }}>
+      <span className="text-[10px] font-semibold" style={{ color: 'var(--ui-text-secondary)' }}>
         {isAdvanced ? 'Avancé' : 'Auto'}
       </span>
     </label>
@@ -221,7 +221,7 @@ export function NodeCollapsible(props: {
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider py-1 transition-colors"
+        className="w-full flex items-center gap-1.5 text-[10px] font-semibold py-1 transition-colors"
         style={{ color: 'var(--ui-text-muted)' }}
       >
         {open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}

@@ -102,7 +102,7 @@ export function TransformNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
             const groupActions = TRANSFORM_ACTIONS.filter(a => a.group === group);
             return (
               <div key={group}>
-                <span className="text-[9px] text-surface-600 uppercase tracking-wider font-semibold">
+                <span className="text-[9px] text-surface-600 font-semibold">
                   {group}
                 </span>
                 <div className="space-y-0.5 mt-1">
@@ -138,16 +138,16 @@ export function TransformNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
           />
           <div
             className={`w-8 h-4 rounded-full transition-colors ${
-              isAdvanced ? 'bg-accent-500/60' : 'bg-white/10'
-            }`}
+ isAdvanced ? 'bg-accent-500/60' : 'bg-white/10'
+ }`}
           >
             <div
               className={`absolute top-0.5 w-3 h-3 rounded-full bg-white shadow transition-transform ${
-                isAdvanced ? 'translate-x-[18px]' : 'translate-x-0.5'
-              }`}
+ isAdvanced ? 'translate-x-[18px]' : 'translate-x-0.5'
+ }`}
             />
           </div>
-          <span className="text-[10px] font-semibold text-surface-400 uppercase tracking-wider">
+          <span className="text-[10px] font-semibold text-surface-400">
             {isAdvanced ? 'Avance' : 'Auto'}
           </span>
         </label>

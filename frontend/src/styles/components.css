@@ -1,14 +1,14 @@
 @layer components {
   /* ═══════════════════════════════════════════
-     SURFACES TECHNIQUES
+     SURFACES TECHNIQUES & SÉMANTIQUE INLINE
      ═══════════════════════════════════════════ */
 
   .card {
     @apply relative border transition-colors duration-150;
-    background: var(--ui-bg-panel, #0e1117);
-    border-color: var(--ui-border, rgba(148, 163, 184, 0.12));
-    border-radius: var(--ui-radius, 6px);
-    padding: var(--ui-pad-y, 8px) var(--ui-pad-x, 12px);
+    background: var(--ui-bg-panel);
+    border-color: var(--ui-border);
+    border-radius: var(--ui-radius);
+    padding: var(--ui-pad-y) var(--ui-pad-x);
   }
 
   @media (min-width: 768px) {
@@ -17,18 +17,18 @@
 
   .card-flat {
     @apply relative border;
-    background: var(--ui-bg-sunken, #050608);
-    border-color: var(--ui-border, rgba(148, 163, 184, 0.12));
-    border-radius: var(--ui-radius, 6px);
-    padding: var(--ui-pad-y, 8px) var(--ui-pad-x, 12px);
+    background: var(--ui-bg-sunken);
+    border-color: var(--ui-border);
+    border-radius: var(--ui-radius);
+    padding: var(--ui-pad-y) var(--ui-pad-x);
   }
 
   .card-raised {
     @apply relative border;
-    background: var(--ui-bg-raised, #151922);
-    border-color: var(--ui-border-strong, rgba(148, 163, 184, 0.22));
-    border-radius: var(--ui-radius, 6px);
-    padding: var(--ui-pad-y, 8px) var(--ui-pad-x, 12px);
+    background: var(--ui-bg-raised);
+    border-color: var(--ui-border-strong);
+    border-radius: var(--ui-radius);
+    padding: var(--ui-pad-y) var(--ui-pad-x);
     box-shadow: var(--ui-shadow-sm);
   }
 
@@ -36,11 +36,11 @@
     @apply card cursor-pointer;
   }
   .card-interactive:hover {
-    border-color: var(--ui-border-strong, rgba(148, 163, 184, 0.22));
-    background: var(--ui-bg-raised, #151922);
+    border-color: var(--ui-border-strong);
+    background: var(--ui-bg-hover);
   }
 
-  /* Section wrapper avec titre semantique */
+  /* Section wrapper avec titre sémantique */
   .section {
     @apply space-y-3;
   }
@@ -48,20 +48,21 @@
     @apply flex items-center justify-between gap-3 mb-2;
   }
   .section-title {
-    @apply text-sm font-bold tracking-tight;
-    color: var(--ui-text, #e8eef7);
+    font-size: var(--ui-fs-base);
+    font-weight: 600;
+    color: var(--ui-text);
   }
   .section-subtitle {
-    @apply text-xs;
-    color: var(--ui-text-muted, #7d8da3);
+    font-size: var(--ui-fs-xs);
+    color: var(--ui-text-muted);
   }
 
-  /* Carte mise en avant (bordure technique gauche, aucun arc-en-ciel) */
+  /* Carte mise en avant (filet technique gauche, aucun arc-en-ciel) */
   .card-premium {
     @apply relative border overflow-hidden p-4 rounded-[var(--ui-radius)];
-    background: var(--ui-bg-panel, #0e1117);
-    border-color: var(--ui-border-strong, rgba(148, 163, 184, 0.22));
-    border-left: 3px solid var(--ui-accent, #22b8cf);
+    background: var(--ui-bg-panel);
+    border-color: var(--ui-border-strong);
+    border-left: 2px solid var(--ui-accent);
   }
   .card-premium > div {
     @apply h-full w-full;
@@ -69,74 +70,55 @@
 
   /* ── Contrôles Boutons Techniques ── */
   .btn-primary {
-    @apply relative px-3 py-1.5 rounded-[var(--ui-radius-sm)] font-semibold text-[12px] transition-colors duration-150
+    @apply relative px-3 py-1.5 rounded-[var(--ui-radius-sm)] font-semibold transition-colors duration-150
       disabled:opacity-45 disabled:cursor-not-allowed
       flex items-center justify-center gap-1.5;
-    background: var(--ui-accent, #22b8cf);
-    color: var(--ui-text-inverse, #050608);
-    border: 1px solid var(--ui-accent, #22b8cf);
+    font-size: var(--ui-fs-xs);
+    background: var(--ui-accent);
+    color: var(--ui-on-accent);
+    border: 1px solid var(--ui-accent);
   }
-
   .btn-primary:hover:not(:disabled) {
-    background: var(--ui-accent-hover, #3dcbe0);
-    border-color: var(--ui-accent-hover, #3dcbe0);
+    background: var(--ui-accent-hover);
+    border-color: var(--ui-accent-hover);
   }
   .btn-primary:active:not(:disabled) {
     transform: translateY(1px);
   }
 
   .btn-secondary {
-    @apply px-3 py-1.5 rounded-[var(--ui-radius-sm)] font-medium text-[12px] transition-colors duration-150
+    @apply px-3 py-1.5 rounded-[var(--ui-radius-sm)] font-medium transition-colors duration-150
       border flex items-center justify-center gap-1.5;
-    background: var(--ui-bg-raised, #151922);
-    border-color: var(--ui-border, rgba(148, 163, 184, 0.12));
-    color: var(--ui-text, #e8eef7);
-  }
-  .btn-secondary:hover:not(:disabled) {
-    background: var(--ui-bg-overlay, #1c2230);
-    border-color: var(--ui-border-strong, rgba(148, 163, 184, 0.22));
-    color: var(--ui-accent-text, #67e8f9);
-  }
-
-  /* ═══════════════════════════════════════════
-     BADGES & CHIPS
-     ═══════════════════════════════════════════ */
-
-  .badge {
-    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-[var(--ui-radius-sm)] text-[10px] font-bold uppercase tracking-wider whitespace-nowrap;
-    background: var(--ui-accent-soft);
-    border: 1px solid var(--ui-accent-soft);
-    color: var(--ui-accent-text);
-  }
-  .badge-success {
-    background: var(--ui-success-soft);
-    border-color: var(--ui-success-soft);
-    color: var(--ui-success);
-  }
-  .badge-warning {
-    background: var(--ui-warning-soft);
-    border-color: var(--ui-warning-soft);
-    color: var(--ui-warning);
-  }
-  .badge-danger {
-    background: var(--ui-danger-soft);
-    border-color: var(--ui-danger-soft);
-    color: var(--ui-danger);
-  }
-  .badge-info {
-    background: var(--ui-info-soft);
-    border-color: var(--ui-info-soft);
-    color: var(--ui-info);
-  }
-  .badge-neutral {
+    font-size: var(--ui-fs-xs);
     background: var(--ui-bg-raised);
     border-color: var(--ui-border);
-    color: var(--ui-text-muted);
+    color: var(--ui-text-secondary);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--ui-bg-hover);
+    border-color: var(--ui-border-strong);
+    color: var(--ui-text);
   }
 
-  /* Chip = badge compact interactif */
+  /* ── Badges sémantiques inline (point + texte, zéro pastille bordée) ── */
+  .badge {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap;
+    font-size: var(--ui-fs-xs);
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ui-accent-text);
+  }
+  .badge-success { color: var(--ui-success); }
+  .badge-warning { color: var(--ui-warning); }
+  .badge-danger  { color: var(--ui-danger); }
+  .badge-info    { color: var(--ui-info); }
+  .badge-neutral { color: var(--ui-text-muted); }
+
+  /* Chip = contrôle compact interactif */
   .chip {
-    @apply inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[var(--ui-radius-sm)] text-xs font-medium whitespace-nowrap;
+    @apply inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[var(--ui-radius-sm)] font-medium whitespace-nowrap transition-colors duration-150;
+    font-size: var(--ui-fs-xs);
     background: var(--ui-bg-raised);
     border: 1px solid var(--ui-border);
     color: var(--ui-text-secondary);
@@ -148,141 +130,32 @@
   }
 
   .dot {
-    @apply inline-block w-2 h-2 rounded-full flex-shrink-0;
+    @apply inline-block w-1.5 h-1.5 rounded-full flex-shrink-0;
   }
 
-  /* ═══════════════════════════════════════════
-     STATS / KPI
-     ═══════════════════════════════════════════ */
-
+  /* ── Stats / KPI ── */
   .stat {
     @apply border p-3 rounded-[var(--ui-radius)];
     background: var(--ui-bg-sunken);
     border-color: var(--ui-border);
   }
   .stat-label {
-    @apply flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-semibold;
+    @apply flex items-center gap-1.5 font-semibold;
+    font-size: var(--ui-fs-xs);
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--ui-text-muted);
   }
   .stat-value {
-    @apply text-lg md:text-xl font-bold mt-1;
+    @apply mt-1 font-bold;
+    font-size: var(--ui-fs-lg);
     color: var(--ui-text);
     font-variant-numeric: tabular-nums;
   }
   .stat-delta {
-    @apply text-xs font-medium;
+    font-size: var(--ui-fs-xs);
+    font-weight: 500;
   }
   .stat-delta-up { color: var(--ui-success); }
   .stat-delta-down { color: var(--ui-danger); }
-
-  /* ═══════════════════════════════════════════
-     SKELETON
-     ═══════════════════════════════════════════ */
-
-  .skeleton {
-    @apply rounded-[var(--ui-radius-sm)];
-    background: linear-gradient(90deg, var(--ui-bg-raised) 0%, var(--ui-bg-overlay) 50%, var(--ui-bg-raised) 100%);
-    background-size: 200% 100%;
-    animation: skeleton-shimmer 1.4s infinite linear;
-  }
-  @keyframes skeleton-shimmer {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
-  }
-
-  /* ═══════════════════════════════════════════
-     DIVIDERS
-     ═══════════════════════════════════════════ */
-
-  .divider {
-    @apply h-px w-full;
-    background: var(--ui-border);
-  }
-  .divider-v {
-    @apply w-px self-stretch;
-    background: var(--ui-border);
-  }
-
-  /* ═══════════════════════════════════════════
-     RESPONSIVE CONTAINERS
-     ═══════════════════════════════════════════ */
-
-  .container-app {
-    width: 100%;
-    max-width: var(--content-max-w);
-    margin-inline: auto;
-    padding-inline: clamp(0.75rem, 2vw, 2rem);
-  }
-
-  /* Grille fluide auto */
-  .grid-auto-fit {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-    gap: var(--pad-comfy);
-  }
-  .grid-auto-fit-sm {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
-    gap: 0.5rem;
-  }
-  .grid-auto-fit-lg {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
-    gap: var(--pad-comfy);
-  }
-
-  /* ═══════════════════════════════════════════
-     EMPTY STATE
-     ═══════════════════════════════════════════ */
-
-  .empty-state {
-    @apply flex flex-col items-center justify-center text-center py-8 px-6 rounded-[var(--ui-radius)] border border-dashed;
-    border-color: var(--ui-border-strong);
-    color: var(--ui-text-muted);
-  }
-
-  /* ═══════════════════════════════════════════
-     FOCUS RING UNIFORME
-     ═══════════════════════════════════════════ */
-
-  .focus-ring {
-    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/40;
-  }
-
-  /* ── Inputs ── */
-  select, input[type="text"], input[type="number"], input[type="password"], textarea {
-    @apply rounded-[var(--ui-radius-sm)] px-2.5 py-1.5 text-[12.5px] transition-colors duration-150 w-full outline-none border;
-    background: var(--ui-bg-input);
-    border-color: var(--ui-border);
-    color: var(--ui-text);
-  }
-  select:focus, input[type="text"]:focus, input[type="number"]:focus, input[type="password"]:focus, textarea:focus {
-    border-color: var(--ui-border-focus);
-  }
-
-  /* ── Table ── */
-  .table-container {
-    @apply overflow-x-auto rounded-[var(--ui-radius)] border;
-    border-color: var(--ui-border);
-    background: var(--ui-bg-panel);
-  }
-  table { @apply w-full text-left border-collapse; }
-  thead th {
-    @apply py-2 px-3 text-[10.5px] font-bold uppercase tracking-wider text-muted border-b;
-    border-color: var(--ui-border-strong);
-    background: var(--ui-bg-panel);
-  }
-  tbody td {
-    @apply py-2 px-3 text-[12px] border-b;
-    border-color: var(--ui-border);
-    color: var(--ui-text-secondary);
-  }
-  tbody tr { @apply transition-colors duration-100; }
-  tbody tr:hover { background: var(--ui-bg-raised); }
-
-  /* ── Utility: mono numbers ── */
-  .num {
-    font-family: var(--ui-font-mono, 'JetBrains Mono', monospace);
-    font-variant-numeric: tabular-nums;
-  }
 }

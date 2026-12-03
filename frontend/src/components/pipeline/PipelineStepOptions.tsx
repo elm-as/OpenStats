@@ -23,7 +23,7 @@ export function PipelineStepOptions({
       {step.operation === 'model' && (
         <div className="space-y-3">
           <div>
-            <label className="text-[10px] font-bold text-surface-400 uppercase tracking-wider block mb-1.5">
+            <label className="text-[10px] font-bold text-surface-400 block mb-1.5">
               Algorithmes en compétition
             </label>
             <div className="flex flex-wrap gap-2">
@@ -49,10 +49,10 @@ export function PipelineStepOptions({
                       onUpdateStepParam(stepIdx, 'model_keys', next.length > 0 ? next : [m.key]);
                     }}
                     className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all border ${
-                      isIncluded
-                        ? 'bg-blue-500/15 border-blue-500/40 text-blue-400'
-                        : 'bg-white/5 border-white/10 text-surface-400 hover:text-surface-100'
-                    }`}
+ isIncluded
+ ? 'bg-blue-500/15 border-blue-500/40 text-blue-400'
+ : 'bg-white/5 border-white/10 text-surface-400 hover:text-surface-100'
+ }`}
                   >
                     {m.label}
                   </button>
@@ -63,7 +63,7 @@ export function PipelineStepOptions({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div>
-              <label className="text-[10px] font-bold text-surface-400 uppercase tracking-wider block mb-1">
+              <label className="text-[10px] font-bold text-surface-400 block mb-1">
                 Stratégie de Validation
               </label>
               <div className="flex gap-2">
@@ -71,10 +71,10 @@ export function PipelineStepOptions({
                   type="button"
                   onClick={() => onUpdateStepParam(stepIdx, 'cv_strategy', 'timeseries')}
                   className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-colors border ${
-                    (step.params.cv_strategy || 'timeseries') === 'timeseries'
-                      ? 'bg-sky-500/15 border-sky-500/40 text-sky-400'
-                      : 'bg-white/5 border-white/10 text-surface-400'
-                  }`}
+ (step.params.cv_strategy || 'timeseries') === 'timeseries'
+ ? 'bg-sky-500/15 border-sky-500/40 text-sky-400'
+ : 'bg-white/5 border-white/10 text-surface-400'
+ }`}
                 >
                   Chronologique (TimeSeriesSplit)
                 </button>
@@ -82,10 +82,10 @@ export function PipelineStepOptions({
                   type="button"
                   onClick={() => onUpdateStepParam(stepIdx, 'cv_strategy', 'kfold')}
                   className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
-                    step.params.cv_strategy === 'kfold'
-                      ? 'bg-accent-500/20 border-accent-500/40 text-accent-300'
-                      : 'bg-white/5 border-white/10 text-surface-400'
-                  }`}
+ step.params.cv_strategy === 'kfold'
+ ? 'bg-accent-500/20 border-accent-500/40 text-accent-300'
+ : 'bg-white/5 border-white/10 text-surface-400'
+ }`}
                 >
                   Validation croisée (K-Fold)
                 </button>
@@ -93,7 +93,7 @@ export function PipelineStepOptions({
             </div>
 
             <div>
-              <label className="text-[10px] font-bold text-surface-400 uppercase tracking-wider block mb-1">
+              <label className="text-[10px] font-bold text-surface-400 block mb-1">
                 Nombre de Folds
               </label>
               <div className="flex gap-2">
@@ -103,10 +103,10 @@ export function PipelineStepOptions({
                     type="button"
                     onClick={() => onUpdateStepParam(stepIdx, 'cv_folds', f)}
                     className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all border ${
-                      (step.params.cv_folds || 5) === f
-                        ? 'bg-accent-500/20 border-accent-500 text-accent-300'
-                        : 'bg-white/5 border-white/10 text-surface-400'
-                    }`}
+ (step.params.cv_folds || 5) === f
+ ? 'bg-accent-500/20 border-accent-500 text-accent-300'
+ : 'bg-white/5 border-white/10 text-surface-400'
+ }`}
                   >
                     {f} folds
                   </button>
@@ -120,7 +120,7 @@ export function PipelineStepOptions({
       {step.operation === 'timeseries' && (
         <div className="space-y-3">
           <div>
-            <label className="text-[10px] font-bold text-surface-400 uppercase tracking-wider block mb-1">
+            <label className="text-[10px] font-bold text-surface-400 block mb-1">
               Horizon de prévision futur
             </label>
             <div className="flex gap-2">
@@ -130,10 +130,10 @@ export function PipelineStepOptions({
                   type="button"
                   onClick={() => onUpdateStepParam(stepIdx, 'forecast_steps', h)}
                   className={`flex-1 py-1.5 rounded-lg text-xs font-bold ui-num transition-colors border ${
-                    (step.params.forecast_steps || 10) === h
-                      ? 'bg-sky-500/15 border-sky-500/40 text-sky-400'
-                      : 'bg-white/5 border-white/10 text-surface-400 hover:text-surface-100'
-                  }`}
+ (step.params.forecast_steps || 10) === h
+ ? 'bg-sky-500/15 border-sky-500/40 text-sky-400'
+ : 'bg-white/5 border-white/10 text-surface-400 hover:text-surface-100'
+ }`}
                 >
                   {h} pas
                 </button>
@@ -146,7 +146,7 @@ export function PipelineStepOptions({
       {step.operation === 'timeseries_multivariate' && (
         <div className="space-y-3">
           <div>
-            <label className="text-[10px] font-bold text-surface-400 uppercase tracking-wider block mb-1">
+            <label className="text-[10px] font-bold text-surface-400 block mb-1">
               Architecture du modèle multivarié
             </label>
             <div className="flex flex-wrap gap-2">
@@ -163,10 +163,10 @@ export function PipelineStepOptions({
                     onUpdateStepParam(stepIdx, 'forced_model', m.key === 'auto' ? undefined : m.key)
                   }
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors border ${
-                    (step.params.forced_model || 'auto') === m.key
-                      ? 'bg-sky-500/15 border-sky-500 text-sky-400'
-                      : 'bg-white/5 border-white/10 text-surface-400 hover:text-surface-100'
-                  }`}
+ (step.params.forced_model || 'auto') === m.key
+ ? 'bg-sky-500/15 border-sky-500 text-sky-400'
+ : 'bg-white/5 border-white/10 text-surface-400 hover:text-surface-100'
+ }`}
                 >
                   {m.label}
                 </button>
@@ -178,7 +178,7 @@ export function PipelineStepOptions({
 
       {step.operation === 'correlation' && (
         <div>
-          <label className="text-[10px] font-bold text-surface-400 uppercase tracking-wider block mb-1">
+          <label className="text-[10px] font-bold text-surface-400 block mb-1">
             Type de coefficient
           </label>
           <div className="flex gap-2">
@@ -192,10 +192,10 @@ export function PipelineStepOptions({
                 type="button"
                 onClick={() => onUpdateStepParam(stepIdx, 'method', m.key)}
                 className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
-                  (step.params.method || 'pearson') === m.key
-                    ? 'bg-blue-500/20 border-blue-500 text-blue-300'
-                    : 'bg-white/5 border-white/10 text-surface-400'
-                }`}
+ (step.params.method || 'pearson') === m.key
+ ? 'bg-blue-500/20 border-blue-500 text-blue-300'
+ : 'bg-white/5 border-white/10 text-surface-400'
+ }`}
               >
                 {m.label}
               </button>
@@ -206,7 +206,7 @@ export function PipelineStepOptions({
 
       {step.operation === 'report' && (
         <div>
-          <label className="text-[10px] font-bold text-surface-400 uppercase tracking-wider block mb-1">
+          <label className="text-[10px] font-bold text-surface-400 block mb-1">
             Format du document
           </label>
           <div className="flex gap-2">
@@ -219,10 +219,10 @@ export function PipelineStepOptions({
                 type="button"
                 onClick={() => onUpdateStepParam(stepIdx, 'format', m.key)}
                 className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
-                  (step.params.format || 'pdf') === m.key
-                    ? 'bg-accent-500/20 border-accent-500 text-accent-300'
-                    : 'bg-white/5 border-white/10 text-surface-400'
-                }`}
+ (step.params.format || 'pdf') === m.key
+ ? 'bg-accent-500/20 border-accent-500 text-accent-300'
+ : 'bg-white/5 border-white/10 text-surface-400'
+ }`}
               >
                 {m.label}
               </button>

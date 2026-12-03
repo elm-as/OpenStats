@@ -1,18 +1,20 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
-import { useDeleteDatasetMutation, useGetDatasetQuery } from '../store/api';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { useDeleteDatasetMutation, useGetDatasetQuery, usePreviewDatasetQuery } from '../store/api';
 import { useWorkspace } from '../components/shell/useWorkspace';
 import { useStatus } from '../components/shell/StatusBar';
 import { useToast } from '../components/ui/Toast';
 import { extractErrorMessage } from '../components/ui/errorMessage';
 import DatasetSessionList from '../components/dataset/DatasetSessionList';
 import VariableDockList from '../components/dataset/VariableDockList';
+import ColumnQuickSummary from '../components/dataset/ColumnQuickSummary';
 import SpreadsheetWorkbench from '../components/dataset/SpreadsheetWorkbench';
+import SpreadsheetSkeleton from '../components/dataset/SpreadsheetSkeleton';
 import FileUpload from '../components/dataset/FileUpload';
 
 /**
- * Poste de travail Données & Variables (ergonomie logiciel statistique de bureau).
+ * Poste de travail Données & Variables (direction Instrument de laboratoire).
  */
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -26,6 +28,11 @@ export default function Dashboard() {
     skip: !activeId,
   });
 
+  const { data: quickPreview } = usePreviewDatasetQuery(
+    { id: activeId!, n: 100, cleaned: true },
+    { skip: !activeId || !selectedColumn },
+  );
+
   useEffect(() => {
     setSelectedColumn(null);
   }, [activeId]);
@@ -38,7 +45,7 @@ export default function Dashboard() {
     const colsCount = datasetDetail?.profile?.dictionary?.length ?? active.shape.columns;
     setStatus({
       busy: isDetailFetching,
-      message: 'Tableur DuckDB / Parquet prêt',
+      message: 'Tableur prêt',
       items: [
         { id: 'vars', label: `${colsCount} variables`, tone: 'accent' },
         ...(datasetDetail?.profile?.memory_usage_mb != null
@@ -63,11 +70,26 @@ export default function Dashboard() {
   const sheetName = datasetDetail?.profile?.selected_sheet;
   const memoryMb = datasetDetail?.profile?.memory_usage_mb;
 
+  const selectedProfile = useMemo(
+    () => (selectedColumn ? dictionary.find(c => c.nom_brut === selectedColumn) ?? null : null),
+    [dictionary, selectedColumn],
+  );
+
+  const selectedSampleValues = useMemo(() => {
+    if (!selectedColumn || !quickPreview?.data) return [];
+    return quickPreview.data.map(row => row[selectedColumn]);
+  }, [quickPreview, selectedColumn]);
+
+  const columnsWithMissing = useMemo(
+    () => dictionary.filter(col => (col.taux_nullite ?? 0) > 0).length,
+    [dictionary],
+  );
+
   return (
     <div className="h-full flex min-h-0 overflow-hidden">
       <aside
-        className="hidden md:flex w-[276px] shrink-0 flex-col min-h-0"
-        style={{ background: 'var(--ui-bg-panel)', borderRight: '1px solid var(--ui-border)' }}
+        className="hidden md:flex w-[268px] shrink-0 flex-col min-h-0"
+        style={{ background: 'var(--ui-bg-sunken)', borderRight: '1px solid var(--ui-border)' }}
         aria-label="Inspecteur de session et variables"
       >
         <DatasetSessionList
@@ -88,35 +110,61 @@ export default function Dashboard() {
             />
           </div>
         )}
+
+        {selectedProfile && (
+          <ColumnQuickSummary
+            column={selectedProfile}
+            sampleValues={selectedSampleValues}
+            onClose={() => setSelectedColumn(null)}
+          />
+        )}
       </aside>
 
-      <section className="flex-1 min-w-0 flex flex-col min-h-0 overflow-hidden">
+      <section className="flex-1 min-w-0 flex flex-col min-h-0 overflow-hidden" style={{ background: 'var(--ui-bg-app)' }}>
         {isLoading ? (
-          <div className="flex-1 flex items-center justify-center gap-2 ui-t-muted">
-            <Loader2 className="w-4 h-4 animate-spin" style={{ color: 'var(--ui-accent)' }} />
-            <span style={{ fontSize: 'var(--ui-fs-sm)' }}>Chargement des données locales…</span>
-          </div>
+          <SpreadsheetSkeleton />
         ) : active ? (
           <>
             <div
-              className="px-3 flex items-center gap-2 shrink-0"
+              className="px-3 flex items-center justify-between gap-3 shrink-0"
               style={{
-                height: 32,
-                background: 'var(--ui-bg-panel)',
+                height: 36,
+                background: 'var(--ui-bg-app)',
                 borderBottom: '1px solid var(--ui-border)',
               }}
             >
-              <span className="font-semibold truncate ui-t" style={{ fontSize: 'var(--ui-fs-sm)' }} title={active.name}>
-                {active.name}
-              </span>
-              <span className="ui-tag ui-tag-neutral ui-num shrink-0">
-                {active.shape.rows.toLocaleString('fr-FR')} × {active.shape.columns}
-              </span>
-              {sheetName && <span className="ui-tag ui-tag-accent shrink-0">{sheetName}</span>}
-              {memoryMb != null && (
-                <span className="ui-tag ui-tag-neutral ui-num shrink-0">{memoryMb.toFixed(1)} Mo</span>
+              <div className="flex items-center gap-3 min-w-0">
+                <h1
+                  className="font-semibold truncate"
+                  style={{ fontSize: 'var(--ui-fs-base)', color: 'var(--ui-text)' }}
+                  title={active.name}
+                >
+                  {active.name}
+                </h1>
+                <span className="ui-mono ui-num shrink-0" style={{ color: 'var(--ui-text-muted)' }}>
+                  {active.shape.rows.toLocaleString('fr-FR')} lignes · {active.shape.columns} variables
+                  {memoryMb != null ? ` · ${memoryMb.toFixed(1)} Mo` : ''}
+                </span>
+                {sheetName && (
+                  <span className="ui-mono shrink-0" style={{ color: 'var(--ui-accent-text)' }}>
+                    {sheetName}
+                  </span>
+                )}
+              </div>
+
+              {columnsWithMissing > 0 && (
+                <Link
+                  to={`/workflow/${encodeURIComponent(active.id)}/profile?dataset=${encodeURIComponent(active.id)}`}
+                  className="ui-focusable inline-flex items-center gap-1.5 shrink-0 rounded-[var(--ui-radius-sm)] px-2 py-0.5 transition-colors hover:bg-[var(--ui-bg-raised)]"
+                  style={{ fontSize: 'var(--ui-fs-xs)', color: 'var(--ui-text-muted)' }}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'var(--ui-warning)' }} />
+                  <span className="ui-num">{columnsWithMissing} col. avec NA</span>
+                  <ArrowRight className="w-3 h-3" />
+                </Link>
               )}
             </div>
+
             <SpreadsheetWorkbench
               datasetId={active.id}
               dictionary={dictionary}

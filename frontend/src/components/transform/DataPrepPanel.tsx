@@ -92,7 +92,7 @@ export default function DataPrepPanel({ datasetId }: Props) {
       <div className="p-5 space-y-6">
         {/* Pipeline Configurator */}
         <div className="space-y-3">
-          <h4 className="text-xs font-semibold text-surface-400 uppercase tracking-wider">Pipeline de nettoyage</h4>
+          <h4 className="text-xs font-semibold text-surface-400">Pipeline de nettoyage</h4>
           
           <div className="space-y-2">
             {pipeline.map((step, index) => (

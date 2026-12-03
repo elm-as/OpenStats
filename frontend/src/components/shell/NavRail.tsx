@@ -42,7 +42,7 @@ export default function NavRail({ pathname, expanded, onToggle, buildHref }: Pro
         width: expanded ? 'var(--ui-rail-w-open)' : 'var(--ui-rail-w)',
         background: 'var(--ui-bg-sunken)',
         borderRight: '1px solid var(--ui-border)',
-        transition: 'width 0.14s ease',
+        transition: 'width var(--ui-dur-fast) var(--ui-ease)',
       }}
       aria-label="Navigation principale"
     >

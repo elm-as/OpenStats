@@ -1,13 +1,92 @@
-import React from 'react';
 import { TrendingUp } from 'lucide-react';
 import { EmptyState } from './ResultAtoms';
 import { CorrelationHeatmap } from '../viz';
+
+interface CorrelationPairItem {
+  label: string;
+  r: number;
+}
+
+function extractTopPairs(matrix: Record<string, Record<string, number>>, cols: string[]): CorrelationPairItem[] {
+  const pairs: CorrelationPairItem[] = [];
+  for (let i = 0; i < cols.length; i += 1) {
+    for (let j = i + 1; j < cols.length; j += 1) {
+      const value = Number(matrix[cols[i]]?.[cols[j]]);
+      if (!Number.isFinite(value)) continue;
+      pairs.push({ label: `${cols[i]} × ${cols[j]}`, r: value });
+    }
+  }
+  return pairs.sort((a, b) => Math.abs(b.r) - Math.abs(a.r)).slice(0, 8);
+}
+
+function TopCorrelationsChart({ pairs }: { pairs: CorrelationPairItem[] }) {
+  if (pairs.length === 0) return null;
+  const rowH = 22;
+  const height = pairs.length * rowH + 18;
+  const width = 520;
+  const labelW = 220;
+  const barAreaW = 220;
+  const zeroX = labelW + barAreaW / 2;
+
+  return (
+    <section className="ui-panel overflow-hidden">
+      <header className="ui-panel-header">
+        <span style={{ color: 'var(--ui-text)' }}>Synthèse visuelle des plus fortes corrélations (r)</span>
+        <span className="ui-mono ui-num text-xs ui-t-muted">Top {pairs.length}</span>
+      </header>
+      <div className="p-3 overflow-x-auto">
+        <svg
+          width={width}
+          height={height}
+          viewBox={`0 0 ${width} ${height}`}
+          role="img"
+          aria-label="Graphique des principales corrélations"
+          className="block max-w-full"
+        >
+          <line x1={zeroX} y1={4} x2={zeroX} y2={height - 14} stroke="var(--ui-border-strong)" strokeWidth={1} />
+          {pairs.map((pair, idx) => {
+            const y = idx * rowH + 6;
+            const mag = Math.min(1, Math.abs(pair.r)) * (barAreaW / 2 - 4);
+            const barX = pair.r >= 0 ? zeroX : zeroX - mag;
+            const color = pair.r >= 0 ? 'var(--ui-accent)' : 'var(--ui-danger)';
+            const shortLabel = pair.label.length > 30 ? `${pair.label.slice(0, 29)}…` : pair.label;
+            return (
+              <g key={pair.label}>
+                <text
+                  x={labelW - 8}
+                  y={y + 11}
+                  textAnchor="end"
+                  fill="var(--ui-text-secondary)"
+                  fontSize="11"
+                  fontFamily="var(--ui-font-mono)"
+                >
+                  {shortLabel}
+                </text>
+                <rect x={barX} y={y + 2} width={Math.max(2, mag)} height={11} rx={2} fill={color} fillOpacity={0.85} />
+                <text
+                  x={labelW + barAreaW + 10}
+                  y={y + 11}
+                  fill="var(--ui-text)"
+                  fontSize="11"
+                  fontFamily="var(--ui-font-mono)"
+                >
+                  {pair.r >= 0 ? `+${pair.r.toFixed(2)}` : pair.r.toFixed(2)}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+    </section>
+  );
+}
 
 export function CorrelationsTab({ result }: { result?: any }) {
   if (!result) return <EmptyState message="Pas de résultats de corrélation disponibles" />;
 
   const matrix = result.matrix || result.correlations || {};
   const cols = Object.keys(matrix);
+  const topPairs = extractTopPairs(matrix, cols);
 
   return (
     <div className="space-y-3">
@@ -107,6 +186,8 @@ export function CorrelationsTab({ result }: { result?: any }) {
           </div>
         </section>
       )}
+
+      {topPairs.length > 0 && <TopCorrelationsChart pairs={topPairs} />}
 
       {cols.length > 1 && (
         <div className="ui-panel p-3">

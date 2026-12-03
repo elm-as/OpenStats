@@ -53,7 +53,7 @@ export default function IRFGrid({ cells, height, title = 'Fonctions de réponse 
         y: c.values,
         type: 'scatter',
         mode: 'lines+markers',
-        line: { color: '#06b6d4', width: 1.5 },
+        line: { color: '#4e96e3', width: 1.5 },
         marker: { size: 3, color: '#22d3ee' },
         xaxis, yaxis,
         showlegend: false,

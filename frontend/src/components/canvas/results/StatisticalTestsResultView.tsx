@@ -48,10 +48,10 @@ export const StatisticalTestsResultView = ({
         </Section>
         <div
           className={`p-3.5 rounded-xl border text-xs font-semibold ${
-            resultData.is_significant
-              ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-300'
-              : 'bg-amber-500/10 border-amber-500/20 text-amber-300'
-          }`}
+ resultData.is_significant
+ ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-300'
+ : 'bg-amber-500/10 border-amber-500/20 text-amber-300'
+ }`}
         >
           {resultData.is_significant
             ? ' Différence statistiquement significative détectée entre les groupes (p < 0.05)'
@@ -92,18 +92,18 @@ export const StatisticalTestsResultView = ({
                       <span className="text-xs text-surface-400">p-value</span>
                       <span
                         className={`text-xs font-mono font-bold ${
-                          typeof testResult.adf.p_value === 'number' && testResult.adf.p_value < 0.05
-                            ? 'text-emerald-400'
-                            : 'text-amber-400'
-                        }`}
+ typeof testResult.adf.p_value === 'number' && testResult.adf.p_value < 0.05
+ ? 'text-emerald-400'
+ : 'text-amber-400'
+ }`}
                       >
                         {testResult.adf.p_value === 0 ? '< 0.001' : fmt(testResult.adf.p_value)}
                       </span>
                     </div>
                     <div
                       className={`text-[10px] mt-2 pt-2 border-t border-white/[0.04] ${
-                        testResult.adf.is_stationary ? 'text-emerald-400' : 'text-amber-400'
-                      }`}
+ testResult.adf.is_stationary ? 'text-emerald-400' : 'text-amber-400'
+ }`}
                     >
                       {testResult.adf.interpretation}
                     </div>
@@ -120,18 +120,18 @@ export const StatisticalTestsResultView = ({
                       <span className="text-xs text-surface-400">p-value</span>
                       <span
                         className={`text-xs font-mono font-bold ${
-                          typeof testResult.kpss.p_value === 'number' && testResult.kpss.p_value > 0.05
-                            ? 'text-emerald-400'
-                            : 'text-amber-400'
-                        }`}
+ typeof testResult.kpss.p_value === 'number' && testResult.kpss.p_value > 0.05
+ ? 'text-emerald-400'
+ : 'text-amber-400'
+ }`}
                       >
                         {testResult.kpss.p_value === 0.1 ? '>= 0.10' : fmt(testResult.kpss.p_value)}
                       </span>
                     </div>
                     <div
                       className={`text-[10px] mt-2 pt-2 border-t border-white/[0.04] ${
-                        testResult.kpss.is_stationary ? 'text-emerald-400' : 'text-amber-400'
-                      }`}
+ testResult.kpss.is_stationary ? 'text-emerald-400' : 'text-amber-400'
+ }`}
                     >
                       {testResult.kpss.interpretation}
                     </div>
@@ -184,10 +184,10 @@ export const StatisticalTestsResultView = ({
       {resultData.is_stationary !== undefined && (
         <div
           className={`p-3 rounded-lg border text-sm font-medium ${
-            resultData.is_stationary
-              ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-300'
-              : 'bg-amber-500/10 border-amber-500/20 text-amber-300'
-          }`}
+ resultData.is_stationary
+ ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-300'
+ : 'bg-amber-500/10 border-amber-500/20 text-amber-300'
+ }`}
         >
           {resultData.is_stationary ? 'La série est stationnaire' : "La série n'est pas stationnaire"}
         </div>
@@ -196,7 +196,7 @@ export const StatisticalTestsResultView = ({
         <div className="grid grid-cols-2 gap-2">
           {Object.entries(effectSize).map(([k, v]) => (
             <div key={k} className="bg-surface-800/30 rounded-lg px-3 py-2 border border-white/[0.03]">
-              <div className="text-[9px] text-surface-500 uppercase font-bold tracking-wider">
+              <div className="text-[9px] text-surface-500 font-bold">
                 {k.replace(/_/g, ' ')}
               </div>
               <div className="text-xs text-surface-200 font-mono mt-0.5">{fmt(v)}</div>
@@ -211,7 +211,7 @@ export const StatisticalTestsResultView = ({
 export const BootstrapResultView = ({ resultData }: { resultData: any }) => {
   return (
     <div className="space-y-4">
-      <Section title={`Bootstrap (95% IC) sur '${resultData.column}'`} icon={TrendingUp} color="#06b6d4">
+      <Section title={`Bootstrap (95% IC) sur '${resultData.column}'`} icon={TrendingUp} color="#4e96e3">
         <SummaryStrip
           items={[
             { label: 'Estimation', value: resultData.point_estimate },

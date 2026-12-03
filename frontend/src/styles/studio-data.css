@@ -1,0 +1,184 @@
+/* ═══════════════════════════════════════════════════════════════════
+   STUDIO DATA — sémantique inline, tableaux, skeleton, scroll, focus
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── Indicateurs sémantiques inline (point + texte, zéro pastille bordée) ── */
+.ui-status-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.ui-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: var(--ui-fs-xs);
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.ui-tag:not(:has(svg))::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.ui-tag-neutral { color: var(--ui-text-muted); }
+.ui-tag-accent  { color: var(--ui-accent-text); }
+.ui-tag-success,
+.ui-tag-ok      { color: var(--ui-success); }
+.ui-tag-warning { color: var(--ui-warning); }
+.ui-tag-danger  { color: var(--ui-danger); }
+.ui-tag-info    { color: var(--ui-info); }
+
+/* ── Utilitaires texte & séparateurs ── */
+.ui-t           { color: var(--ui-text); }
+.ui-t-secondary { color: var(--ui-text-secondary); }
+.ui-t-muted     { color: var(--ui-text-muted); }
+.ui-t-faint     { color: var(--ui-text-faint); }
+.ui-t-accent    { color: var(--ui-accent-text); }
+.ui-t-success   { color: var(--ui-success); }
+.ui-t-warning   { color: var(--ui-warning); }
+.ui-t-danger    { color: var(--ui-danger); }
+.ui-mono        { font-family: var(--ui-font-mono); font-size: var(--ui-fs-xs); font-variant-numeric: tabular-nums; }
+
+.ui-label {
+  font-size: var(--ui-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ui-text-muted);
+}
+
+.ui-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--ui-border);
+  flex-shrink: 0;
+}
+
+/* Les chiffres d'un outil scientifique s'alignent toujours en largeur fixe. */
+.ui-num,
+.ui-table td,
+.ui-table th {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Tableaux de données ── */
+.ui-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--ui-fs-sm);
+}
+
+.ui-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: var(--ui-row-h);
+  padding: 0 10px;
+  text-align: left;
+  font-size: var(--ui-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ui-text-secondary);
+  background: var(--ui-bg-sunken);
+  border-bottom: 1px solid var(--ui-border-strong);
+  white-space: nowrap;
+}
+
+.ui-table td {
+  height: var(--ui-row-h);
+  padding: 0 10px;
+  border-bottom: 1px solid var(--ui-border);
+  color: var(--ui-text-secondary);
+  transition: background var(--ui-dur-fast) var(--ui-ease);
+}
+
+.ui-table tbody tr:hover td {
+  background: var(--ui-bg-hover);
+}
+
+.ui-table .ui-td-num {
+  text-align: right;
+  font-family: var(--ui-font-mono);
+  font-size: var(--ui-fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-table th.ui-th-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-cell-na {
+  background: var(--ui-bg-na);
+  color: var(--ui-text-faint);
+  font-family: var(--ui-font-mono);
+  font-size: var(--ui-fs-xs);
+}
+
+/* ── État de chargement skeleton ── */
+@keyframes ui-skeleton-pulse {
+  0%, 100% { opacity: 0.52; }
+  50% { opacity: 0.92; }
+}
+
+.ui-skeleton {
+  background: var(--ui-bg-raised);
+  border-radius: var(--ui-radius-sm);
+  animation: ui-skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+/* Barre de défilement fine, conforme standard CSS + fallback WebKit. */
+.ui-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-border-strong) transparent;
+}
+
+@supports not (scrollbar-color: auto) {
+  .ui-scroll { scrollbar-width: auto; }
+  .ui-scroll::-webkit-scrollbar { width: 9px; height: 9px; }
+  .ui-scroll::-webkit-scrollbar-track { background: transparent; }
+  .ui-scroll::-webkit-scrollbar-thumb {
+    background: var(--ui-border-strong);
+    border-radius: 5px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  .ui-scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--ui-text-faint);
+    background-clip: content-box;
+  }
+}
+
+/* Anneau de focus visible au clavier uniquement. */
+.ui-focusable:focus-visible {
+  outline: 2px solid var(--ui-border-focus);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-skeleton { animation: none !important; }
+  .ui-root *,
+  .ui-root *::before,
+  .ui-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

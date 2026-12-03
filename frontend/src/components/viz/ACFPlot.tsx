@@ -26,7 +26,7 @@ export default function ACFPlot({ values, sampleSize, type = 'ACF', height = 320
       y: [0, values[i]],
       type: 'scatter',
       mode: 'lines',
-      line: { color: '#06b6d4', width: 2 },
+      line: { color: '#4e96e3', width: 2 },
       hoverinfo: 'skip',
       showlegend: false,
     }));

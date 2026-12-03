@@ -161,7 +161,7 @@ export default function ChartBuilder({ datasetId, capabilities, onBack }: Props)
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {chartType !== 'pie' && !isUnivariate && (
             <div>
-              <label className="block text-xs font-medium text-muted mb-1.5 uppercase tracking-wider">
+              <label className="block text-xs font-medium text-muted mb-1.5">
                 Axe X {chartType === 'scatter' ? '(numérique)' : '(catégorie/valeur)'} <span className="text-red-400">*</span>
               </label>
               <select value={xCol} onChange={(e) => setXCol(e.target.value)} title="Axe X">
@@ -176,7 +176,7 @@ export default function ChartBuilder({ datasetId, capabilities, onBack }: Props)
           {chartType === 'pie' && (
             <>
               <div>
-                <label className="block text-xs font-medium text-muted mb-1.5 uppercase tracking-wider">
+                <label className="block text-xs font-medium text-muted mb-1.5">
                   Étiquettes <span className="text-red-400">*</span>
                 </label>
                 <select value={xCol} onChange={(e) => setXCol(e.target.value)} title="Étiquettes">
@@ -185,7 +185,7 @@ export default function ChartBuilder({ datasetId, capabilities, onBack }: Props)
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-muted mb-1.5 uppercase tracking-wider">
+                <label className="block text-xs font-medium text-muted mb-1.5">
                   Valeurs <span className="text-faint normal-case">(vide = comptage)</span>
                 </label>
                 <select
@@ -202,7 +202,7 @@ export default function ChartBuilder({ datasetId, capabilities, onBack }: Props)
 
           {chartType !== 'pie' && (
             <div>
-              <label className="block text-xs font-medium text-muted mb-1.5 uppercase tracking-wider">
+              <label className="block text-xs font-medium text-muted mb-1.5">
                 {isUnivariate ? 'Variable(s) numérique(s)' : 'Valeur(s) Y'} <span className="text-red-400">*</span>
               </label>
               <div
@@ -232,7 +232,7 @@ export default function ChartBuilder({ datasetId, capabilities, onBack }: Props)
 
           {['scatter', 'bubble', 'bar', 'line'].includes(chartType) && (
             <div>
-              <label className="block text-xs font-medium text-muted mb-1.5 uppercase tracking-wider">
+              <label className="block text-xs font-medium text-muted mb-1.5">
                 Couleur <span className="text-faint normal-case">(optionnel)</span>
               </label>
               <select value={colorCol} onChange={(e) => setColorCol(e.target.value)} title="Couleur">
@@ -244,7 +244,7 @@ export default function ChartBuilder({ datasetId, capabilities, onBack }: Props)
 
           {chartType === 'bubble' && (
             <div>
-              <label className="block text-xs font-medium text-muted mb-1.5 uppercase tracking-wider">
+              <label className="block text-xs font-medium text-muted mb-1.5">
                 Taille des bulles <span className="text-red-400">*</span>
               </label>
               <select value={sizeCol} onChange={(e) => setSizeCol(e.target.value)} title="Taille">
@@ -256,7 +256,7 @@ export default function ChartBuilder({ datasetId, capabilities, onBack }: Props)
 
           {chartType !== 'scatter' && !isUnivariate && (chartType !== 'pie' || yCols.length > 0) && (
             <div>
-              <label className="block text-xs font-medium text-muted mb-1.5 uppercase tracking-wider">Agrégation</label>
+              <label className="block text-xs font-medium text-muted mb-1.5">Agrégation</label>
               <select value={aggregation} onChange={(e) => setAggregation(e.target.value)} title="Agrégation">
                 {AGGREGATIONS.map((a) => <option key={a.key} value={a.key}>{a.label}</option>)}
               </select>
@@ -265,7 +265,7 @@ export default function ChartBuilder({ datasetId, capabilities, onBack }: Props)
 
           {chartType !== 'scatter' && !isUnivariate && xCol && temporalCols.includes(xCol) && (
             <div>
-              <label className="block text-xs font-medium text-muted mb-1.5 uppercase tracking-wider">Granularité temporelle</label>
+              <label className="block text-xs font-medium text-muted mb-1.5">Granularité temporelle</label>
               <select value={timeGranularity} onChange={(e) => setTimeGranularity(e.target.value as any)} title="Granularité">
                 <option value="auto">Auto (selon le volume)</option>
                 <option value="day">Jour</option>
@@ -277,7 +277,7 @@ export default function ChartBuilder({ datasetId, capabilities, onBack }: Props)
 
           {(chartType === 'bar' || chartType === 'stacked_bar' || chartType === 'line') && (
             <div>
-              <label className="block text-xs font-medium text-muted mb-1.5 uppercase tracking-wider">
+              <label className="block text-xs font-medium text-muted mb-1.5">
                 Grouper par <span className="text-faint normal-case">(optionnel)</span>
               </label>
               <select value={groupCol} onChange={(e) => setGroupCol(e.target.value)} title="Grouper par">
@@ -289,7 +289,7 @@ export default function ChartBuilder({ datasetId, capabilities, onBack }: Props)
 
           <div className="col-span-1 md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 mt-2 p-3 bg-white/[0.02] border border-white/5 rounded-lg">
             <div>
-              <label className="block text-xs font-medium text-muted mb-1.5 uppercase tracking-wider">
+              <label className="block text-xs font-medium text-muted mb-1.5">
                 Titre personnalisé <span className="text-faint normal-case">(optionnel)</span>
               </label>
               <input type="text" value={chartTitle} onChange={(e) => setChartTitle(e.target.value)} placeholder="Ex: Évolution du CA" className="w-full bg-surface-900 border border-white/10 rounded-md px-3 py-1.5 text-sm text-surface-200" />

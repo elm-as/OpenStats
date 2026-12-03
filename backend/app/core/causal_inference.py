@@ -71,31 +71,38 @@ def run_propensity_score_matching(
     if len(treated_idx) < 3 or len(control_idx) < 3:
         return {"status": "error", "message": "Effectif insuffisant dans les groupes traité ou témoin."}
 
-    ps_treated = sub.loc[treated_idx, "_propensity"].values.reshape(-1, 1)
-    ps_control = sub.loc[control_idx, "_propensity"].values.reshape(-1, 1)
+    ps_treated = sub.loc[treated_idx, "_propensity"].values
+    ps_control = sub.loc[control_idx, "_propensity"].values
 
-    # Caliper basé sur l'écart-type du logit du score de propension
-    ps_std = np.std(propensity_scores)
-    max_distance = caliper * (ps_std if ps_std > 0 else 0.2)
+    # Transformation logit : logit(p) = ln(p / (1 - p)) selon Austin (2011)
+    eps = 1e-4
+    logit_all = np.log(np.clip(propensity_scores, eps, 1.0 - eps) / (1.0 - np.clip(propensity_scores, eps, 1.0 - eps)))
+    logit_treated = np.log(np.clip(ps_treated, eps, 1.0 - eps) / (1.0 - np.clip(ps_treated, eps, 1.0 - eps))).reshape(-1, 1)
+    logit_control = np.log(np.clip(ps_control, eps, 1.0 - eps) / (1.0 - np.clip(ps_control, eps, 1.0 - eps))).reshape(-1, 1)
 
-    # 2. Appariement 1:1 au plus proche voisin
+    logit_std = float(np.std(logit_all, ddof=1)) if len(logit_all) > 1 else 0.2
+    max_distance = caliper * (logit_std if logit_std > 0 else 0.2)
+
+    # 2. Appariement 1:1 au plus proche voisin sur l'échelle du logit
     nn = NearestNeighbors(n_neighbors=1, metric="euclidean")
-    nn.fit(ps_control)
-    distances, indices = nn.kneighbors(ps_treated)
+    nn.fit(logit_control)
+    distances, indices = nn.kneighbors(logit_treated)
 
     matched_pairs = []
     matched_treat_y = []
     matched_ctrl_y = []
     matched_ctrl_indices = []
+    control_usage_counts: dict[Any, int] = {}
 
     for t_i, (dist, c_i) in enumerate(zip(distances, indices)):
         if dist[0] <= max_distance:
             orig_t = treated_idx[t_i]
             orig_c = control_idx[c_i[0]]
             matched_pairs.append((orig_t, orig_c))
-            matched_treat_y.append(sub.loc[orig_t, outcome_col])
-            matched_ctrl_y.append(sub.loc[orig_c, outcome_col])
+            matched_treat_y.append(float(sub.loc[orig_t, outcome_col]))
+            matched_ctrl_y.append(float(sub.loc[orig_c, outcome_col]))
             matched_ctrl_indices.append(orig_c)
+            control_usage_counts[orig_c] = control_usage_counts.get(orig_c, 0) + 1
 
     n_matched = len(matched_pairs)
     if n_matched < 2:
@@ -104,10 +111,17 @@ def run_propensity_score_matching(
             "message": "Nombre d'appariements sous l'étrier trop faible. Essayez d'augmenter le caliper.",
         }
 
-    # 3. Calcul de l'ATT (Average Treatment Effect on the Treated)
-    diffs = np.array(matched_treat_y) - np.array(matched_ctrl_y)
+    # 3. Calcul de l'ATT et variance corrigée de la réutilisation avec remise (Abadie-Imbens / pondération K_j)
+    treat_arr = np.array(matched_treat_y, dtype=float)
+    ctrl_arr = np.array(matched_ctrl_y, dtype=float)
+    diffs = treat_arr - ctrl_arr
     att = float(np.mean(diffs))
-    se_att = float(np.std(diffs, ddof=1) / np.sqrt(n_matched))
+    var_treat = float(np.var(treat_arr, ddof=1))
+    unique_ctrls = list(control_usage_counts.keys())
+    var_ctrl = float(np.var([float(sub.loc[c_id, outcome_col]) for c_id in unique_ctrls], ddof=1)) if len(unique_ctrls) > 1 else float(np.var(ctrl_arr, ddof=1))
+    weight_sq_sum = sum(k * k for k in control_usage_counts.values())
+    var_att = (var_treat / n_matched) + (weight_sq_sum / (n_matched * n_matched)) * var_ctrl
+    se_att = float(np.sqrt(max(1e-12, var_att)))
     t_stat = att / se_att if se_att > 0 else 0.0
     p_val = float(2 * (1 - stats.t.cdf(abs(t_stat), df=n_matched - 1)))
 

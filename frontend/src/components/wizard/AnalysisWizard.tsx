@@ -5,11 +5,11 @@ import {
   useDetectPipelineQuery,
 } from '../../store/api';
 import type { AnalysisCapability } from '../../types';
-import { WizardBreadcrumb } from './WizardBreadcrumb';
 import { WizardOverviewStep } from './WizardOverviewStep';
 import { WizardSelectStep } from './WizardSelectStep';
 import { WizardConfigureStep } from './WizardConfigureStep';
 import { WizardResultsStep } from './WizardResultsStep';
+import { ErrorState, SkeletonCard } from '../ui';
 import { useAnalysisExecutor } from './useAnalysisExecutor';
 import {
   getWizardSnapshot,
@@ -64,6 +64,7 @@ export default function AnalysisWizard({ datasetId }: Props) {
     updater: Record<string, string> | ((prev: Record<string, string>) => Record<string, string>),
   ) => {
     const next = typeof updater === 'function' ? updater(getWizardSnapshot(datasetId).configValues) : updater;
+    setError(null);
     updateWizardSession(datasetId, { configValues: next });
   };
   const setSelectedModels = (
@@ -227,31 +228,25 @@ export default function AnalysisWizard({ datasetId }: Props) {
 
   if (loadingCaps) {
     return (
-      <div className="card p-12 text-center">
-        <div className="animate-spin w-8 h-8 border-4 border-primary-200 border-t-primary-600 rounded-full mx-auto" />
-        <p className="text-surface-400 mt-4">Analyse des types de données...</p>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3" role="status" aria-label="Chargement des capacités">
+        <SkeletonCard />
+        <SkeletonCard />
+        <SkeletonCard />
       </div>
     );
   }
 
   if (!capabilities) {
     return (
-      <div className="card p-8 text-center text-red-500">
-        Impossible de charger les capacités d'analyse
-      </div>
+      <ErrorState
+        title="Impossible de charger les capacités d’analyse"
+        onRetry={() => refetchCapabilities()}
+      />
     );
   }
 
   return (
-    <div className="space-y-6" ref={wizardRef}>
-      <WizardBreadcrumb
-        wizardStep={wizardStep}
-        selectedCategory={selectedCategory}
-        selectedAnalysis={selectedAnalysis}
-        onReset={resetWizard}
-        onGoToSelect={goToSelect}
-      />
-
+    <div className="space-y-4" ref={wizardRef}>
       {wizardStep === 'overview' && (
         <WizardOverviewStep
           capabilities={capabilities}

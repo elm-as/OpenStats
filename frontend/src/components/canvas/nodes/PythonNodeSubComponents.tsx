@@ -109,7 +109,7 @@ export function PythonSnippetsList({
 }) {
   return (
     <div className="space-y-2 nodrag nopan nowheel">
-      <span className="text-[10px] font-semibold text-surface-400 uppercase tracking-wider block">
+      <span className="text-[10px] font-semibold text-surface-400 block">
         Cliquez sur un modèle pour l'appliquer immédiatement :
       </span>
       <div className="space-y-2 max-h-60 overflow-y-auto pr-1">

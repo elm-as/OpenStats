@@ -132,15 +132,15 @@ export function WizardOverviewStep(props: WizardOverviewStepProps) {
                 </span>
               </div>
 
-              <div className="p-2.5 flex flex-wrap gap-1.5">
+              <div className="p-2.5 flex flex-wrap gap-x-3 gap-y-1">
                 {analyses.map(a => (
                   <span
                     key={a.key}
-                    className={
-                      a.available
-                        ? 'ui-tag ui-tag-ok text-[11px]'
-                        : 'ui-tag text-[11px] line-through opacity-55'
-                    }
+                    style={{
+                      fontSize: 'var(--ui-fs-xs)',
+                      color: a.available ? 'var(--ui-text-secondary)' : 'var(--ui-text-faint)',
+                      textDecoration: a.available ? undefined : 'line-through',
+                    }}
                   >
                     {a.label.split('(')[0].split('—')[0].trim()}
                   </span>
