@@ -61,8 +61,7 @@ export default function TemplatesPage() {
   };
 
   return (
-    <div className="space-y-5">
-      {/* Barre unique d'outils et de filtrage */}
+    <div className="flex flex-col gap-6">
       <div className="flex flex-col lg:flex-row lg:items-center gap-2.5">
         <div className="relative flex-1 min-w-[220px]">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 ui-t-faint" aria-hidden="true" />
@@ -72,7 +71,8 @@ export default function TemplatesPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             aria-label="Filtrer les gabarits ou extensions"
-            className="ui-input w-full pl-8 pr-3"
+            className="ui-input w-full"
+            style={{ paddingLeft: 32, height: 36 }}
           />
         </div>
 
@@ -84,17 +84,14 @@ export default function TemplatesPage() {
         />
 
         <div className="flex items-center gap-2 shrink-0">
-          <span className="ui-mono ui-t-muted ui-num">
-            {items.length} élément{items.length > 1 ? 's' : ''}
-          </span>
           <button
             type="button"
             onClick={handleImport}
             disabled={isImporting}
-            className="ui-btn ui-btn-primary ui-focusable"
+            className="ui-btn ui-btn-ghost ui-focusable"
           >
             {isImporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <Upload className="w-3.5 h-3.5" aria-hidden="true" />}
-            Importer (.json)
+            Importer un gabarit
           </button>
         </div>
       </div>
@@ -103,7 +100,7 @@ export default function TemplatesPage() {
         <SuccessState
           compact
           title={`Gabarit « ${importedName} » importé`}
-          description="Elle est désormais disponible dans le catalogue local."
+          description="Il est maintenant disponible dans le catalogue."
           action={
             <button type="button" onClick={() => setImportedName(null)} className="ui-btn ui-btn-ghost ui-focusable">
               Masquer
@@ -113,7 +110,7 @@ export default function TemplatesPage() {
       )}
 
       {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {Array.from({ length: 6 }).map((_, idx) => (
             <SkeletonCard key={idx} lines={2} />
           ))}
@@ -142,7 +139,7 @@ export default function TemplatesPage() {
           }
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {items.map((item) => (
             <MarketplaceCard
               key={item.id}

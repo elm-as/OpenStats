@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ReactFlow, ReactFlowProvider, Background, MiniMap, Controls, Node, Edge } from '@xyflow/react';
+import { ReactFlow, ReactFlowProvider, Background, Controls, Node, Edge } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { Loader2, AlertCircle, Home } from 'lucide-react';
 import { nodeTypes, edgeTypes } from '../components/canvas/CanvasFlow';
@@ -35,7 +35,7 @@ export default function SharedCanvasPage() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center ui-t-muted" style={{ background: 'var(--ui-bg-app)' }}>
         <Loader2 className="animate-spin mb-3 ui-t-accent w-6 h-6" />
-        <p className="text-xs">Chargement du workflow partagé…</p>
+        <p style={{ fontSize: 'var(--ui-fs-sm)' }}>Chargement du flux partagé…</p>
       </div>
     );
   }
@@ -44,10 +44,10 @@ export default function SharedCanvasPage() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-6 ui-t-muted" style={{ background: 'var(--ui-bg-app)' }}>
         <AlertCircle className="ui-t-danger mb-3 w-8 h-8" />
-        <h2 className="text-base font-bold ui-t mb-1">Lien introuvable</h2>
-        <p className="text-xs mb-4">{error}</p>
+        <h2 className="font-semibold ui-t mb-1" style={{ fontSize: 'var(--ui-fs-md)' }}>Lien introuvable</h2>
+        <p className="mb-4" style={{ fontSize: 'var(--ui-fs-sm)' }}>{error}</p>
         <Link to="/" className="ui-btn ui-focusable">
-          <Home className="w-4 h-4" /> Retour à l’accueil
+          <Home className="w-4 h-4" /> Ouvrir OpenStats
         </Link>
       </div>
     );
@@ -67,7 +67,7 @@ export default function SharedCanvasPage() {
     ...e,
     id: `e-${e.source}-${e.target}`,
     type: 'animatedDataEdge',
-    data: { color: '#22b8cf', speed: '3s', speedOffset: '1.5s' },
+    data: { color: 'var(--ui-accent)', speed: '3s', speedOffset: '1.5s' },
   }));
 
   const getNodeLabel = (nodeId: string) => {
@@ -78,15 +78,17 @@ export default function SharedCanvasPage() {
   return (
     <div className="h-screen w-full flex flex-col" style={{ background: 'var(--ui-bg-app)', color: 'var(--ui-text)' }}>
       <header
-        className="h-11 flex items-center justify-between px-4 z-10 shrink-0"
-        style={{ background: 'var(--ui-bg-panel)', borderBottom: '1px solid var(--ui-border)' }}
+        className="flex items-center justify-between gap-4 px-5 z-10 shrink-0"
+        style={{ height: 'var(--ui-module-h)', background: 'var(--ui-bg-frame)', borderBottom: '1px solid var(--ui-border)' }}
       >
-        <div className="flex items-center gap-2.5">
-          <span className="font-bold text-xs ui-t">OpenStats Studio</span>
-          <span className="ui-tag ui-tag-accent">Lecture seule</span>
+        <div className="flex items-baseline gap-3 min-w-0">
+          <span className="font-semibold ui-t" style={{ fontSize: 'var(--ui-fs-md)' }}>Flux partagé</span>
+          <span className="ui-t-muted" style={{ fontSize: 'var(--ui-fs-sm)' }}>
+            Lecture seule. Cliquez un bloc pour voir son résultat.
+          </span>
         </div>
-        <Link to="/" className="ui-btn ui-focusable text-xs">
-          Ouvrir l'espace de travail
+        <Link to="/" className="ui-btn ui-focusable">
+          Ouvrir OpenStats
         </Link>
       </header>
 
@@ -114,9 +116,8 @@ export default function SharedCanvasPage() {
               }}
               style={{ background: 'var(--ui-bg-app)' }}
             >
-              <Background color="var(--ui-border-strong)" gap={24} size={1.2} />
+              <Background color="var(--ui-border)" gap={24} size={1} />
               <Controls showInteractive={false} />
-              <MiniMap maskColor="rgba(15,23,42,0.45)" style={{ right: 16, bottom: 16 }} />
             </ReactFlow>
           </ReactFlowProvider>
         </div>

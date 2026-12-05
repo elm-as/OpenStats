@@ -25,7 +25,8 @@ p{margin:0 0 10px;text-align:justify;hyphens:auto}
 .meta div{padding:8px 24px 8px 0}.meta dt{font-size:12px;color:var(--muted)}.meta dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
 .essentiel{border-left:2px solid var(--ink);padding:2px 0 2px 16px;margin:0 0 8px}
 .essentiel b{font:600 13px Calibri,system-ui,sans-serif}
-.essentiel p{margin:4px 0;text-align:left}
+.essentiel ul{margin:4px 0 0;padding-left:18px}
+.essentiel li{margin:4px 0;text-align:left}
 .cap{font:13px/1.4 Calibri,system-ui,sans-serif;margin:16px 0 6px;break-after:avoid}
 .note{font:12px/1.45 Calibri,system-ui,sans-serif;color:var(--muted);margin:5px 0 12px;text-align:left}
 .wrap{overflow-x:auto}
@@ -69,8 +70,8 @@ def render_html(report: Report) -> str:
     parts = [f"<h1>{escape(report.title)}</h1>",
              '<dl class="meta">' + "".join(f"<div><dt>{escape(k)}</dt><dd>{escape(v)}</dd></div>" for k, v in report.meta) + "</dl>"]
     if report.essentials:
-        parts.append('<div class="essentiel"><b>L’essentiel</b>' +
-                     "".join(f"<p>— {escape(t)}</p>" for t in report.essentials) + "</div>")
+        parts.append('<div class="essentiel"><b>L’essentiel</b><ul>' +
+                     "".join(f"<li>{escape(t)}</li>" for t in report.essentials) + "</ul></div>")
     tables = figures = 0
     for number, section in enumerate(report.sections, start=1):
         annex = section.title == "Annexe"

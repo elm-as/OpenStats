@@ -139,7 +139,7 @@ def render_docx(report: Report) -> bytes:
             p = doc.add_paragraph()
             p.paragraph_format.left_indent = Cm(0.4)
             p.paragraph_format.space_after = Pt(3)
-            _font(p.add_run(f"— {text}"), name=SERIF, size=10.5)
+            _font(p.add_run(f"• {text}"), name=SERIF, size=10.5)
 
     tables = figures = 0
     for number, section in enumerate(report.sections, start=1):

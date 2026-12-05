@@ -175,12 +175,11 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-  margin: 0 calc(-1 * clamp(14px, 2.4vw, 32px)) -24px;
-  padding: 8px clamp(14px, 2.4vw, 32px);
+  margin-top: 8px;
+  padding: 16px 0;
   border-top: 1px solid var(--ui-border);
-  background: var(--ui-bg-panel);
-  box-shadow: 0 -10px 24px -18px rgb(0 0 0 / 0.35);
-  font-size: 13.5px;
+  background: var(--ui-bg-app);
+  font-size: var(--ui-fs-sm);
   color: var(--ui-text-muted);
 }
 .os-auto-actionbar strong { color: var(--ui-text); }

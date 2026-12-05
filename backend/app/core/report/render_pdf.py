@@ -170,7 +170,7 @@ def render_pdf(report: Report) -> bytes:
     counter = _Counter()
     story = [P(_md(report.title), st["title"]), _meta(report, st), Spacer(1, 10)]
     if report.essentials:
-        box = [P("L’essentiel", st["kicker"])] + [P(f"— {_md(t)}", st["lead"]) for t in report.essentials]
+        box = [P("L’essentiel", st["kicker"])] + [P(f"• {_md(t)}", st["lead"]) for t in report.essentials]
         frame = T([[box]], colWidths=[WIDTH])
         frame.setStyle(TableStyle([("LINEBEFORE", (0, 0), (0, -1), 1.6, INK), ("LEFTPADDING", (0, 0), (-1, -1), 12),
                                    ("TOPPADDING", (0, 0), (-1, -1), 2), ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]))

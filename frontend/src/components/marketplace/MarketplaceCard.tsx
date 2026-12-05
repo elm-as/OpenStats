@@ -1,8 +1,6 @@
 import type { useNavigate } from 'react-router-dom';
 import {
   Package,
-  Download,
-  Network,
   ArrowRight,
   TrendingUp,
   BrainCircuit,
@@ -12,7 +10,6 @@ import {
   Dices,
 } from 'lucide-react';
 import type { MarketplaceItemSummary, MarketplaceItemDetail } from '../../types';
-import { StatusDot } from '../ui/StatusDot';
 
 const ICON_MAP: Record<string, React.FC<{ className?: string; style?: React.CSSProperties }>> = {
   'bar-chart-3': BarChart3,
@@ -31,7 +28,8 @@ export interface MarketplaceCardProps {
 }
 
 /**
- * Carte sobre de recette ou extension : sans carré coloré décoratif ni pastille bordée.
+ * Carte de gabarit : nom, une phrase, nombre de blocs. Le détail des blocs
+ * n'apparaît que sur la carte sélectionnée.
  */
 export function MarketplaceCard({ item, isSelected, onSelect, navigate }: MarketplaceCardProps) {
   const IconComponent = ICON_MAP[item.icon] || Package;
@@ -44,73 +42,41 @@ export function MarketplaceCard({ item, isSelected, onSelect, navigate }: Market
     navigate(`/flow?template=${encoded}`);
   };
 
+  const isPipeline = Boolean(item.payload?.nodes);
+
   return (
     <article
-      className="ui-panel p-4 flex flex-col cursor-pointer transition-colors duration-150 hover:border-[var(--ui-border-strong)]"
-      style={{ borderLeft: isSelected ? '2px solid var(--ui-accent)' : undefined }}
+      className="ui-panel p-5 flex flex-col gap-3 cursor-pointer transition-colors duration-150 hover:border-[var(--ui-border-strong)]"
+      style={{ boxShadow: isSelected ? 'inset 2px 0 0 var(--ui-accent)' : undefined }}
       onClick={onSelect}
     >
-      <div className="flex items-start gap-2.5 mb-2">
-        <IconComponent className="w-4 h-4 mt-0.5 shrink-0 ui-t-accent" aria-hidden="true" />
+      <div className="flex items-start gap-3">
+        <IconComponent className="w-4 h-4 mt-1 shrink-0 ui-t-accent" aria-hidden="true" />
         <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="font-semibold ui-t truncate" style={{ fontSize: 'var(--ui-fs-base)' }}>
-              {item.name}
-            </h3>
-            {item.featured && <StatusDot tone="warning" label="Vedette" className="shrink-0" />}
-          </div>
-          <div className="flex items-center gap-2 mt-0.5 ui-t-muted ui-num" style={{ fontSize: 'var(--ui-fs-xs)' }}>
-            <span>{item.author}</span>
-            <span className="ui-t-faint">·</span>
-            <span className="ui-mono">v{item.version}</span>
-            {nodeCount !== null && (
-              <>
-                <span className="ui-t-faint">·</span>
-                <span className="ui-t-muted">{nodeCount} bloc{nodeCount > 1 ? 's' : ''}</span>
-              </>
-            )}
-          </div>
+          <h3 className="font-semibold ui-t" style={{ fontSize: 'var(--ui-fs-md)' }}>{item.name}</h3>
+          <p className="ui-t-muted mt-1 line-clamp-2" style={{ fontSize: 'var(--ui-fs-sm)', lineHeight: 1.5 }}>
+            {item.description}
+          </p>
         </div>
       </div>
 
-      <p className="ui-t-muted leading-snug line-clamp-2 mb-3" style={{ fontSize: 'var(--ui-fs-xs)' }}>
-        {item.description}
-      </p>
-
-      <div className="flex items-center justify-between gap-2 mb-3 mt-auto">
-        <div className="flex items-center gap-2 flex-wrap min-w-0">
-          <StatusDot tone="accent" label={item.item_type} />
-          {item.tags && item.tags.length > 0 && (
-            <span className="ui-mono ui-t-muted truncate">
-              {item.tags.slice(0, 3).join(' · ')}
-            </span>
-          )}
-        </div>
-        <span className="ui-t-muted flex items-center gap-1 shrink-0 ui-num" style={{ fontSize: 'var(--ui-fs-xs)' }}>
-          <Download className="w-3 h-3 ui-t-faint" aria-hidden="true" />
-          {item.downloads}
+      <div className="flex items-center justify-between gap-3 mt-auto pt-1">
+        <span className="ui-t-muted ui-num" style={{ fontSize: 'var(--ui-fs-xs)' }}>
+          {isPipeline ? `${nodeCount} bloc${(nodeCount ?? 0) > 1 ? 's' : ''}` : 'Extension'}
+          {item.featured && ' · recommandé'}
         </span>
+        {isPipeline && (
+          <button type="button" onClick={openInCanvas} className="ui-btn ui-focusable">
+            Ouvrir dans l’éditeur
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        )}
       </div>
 
-      <div className="pt-2.5" style={{ borderTop: '1px solid var(--ui-border)' }}>
-        <button
-          type="button"
-          onClick={openInCanvas}
-          disabled={!item.payload?.nodes}
-          className="w-full ui-btn ui-btn-primary ui-focusable justify-center"
-        >
-          <Network className="w-3.5 h-3.5" aria-hidden="true" />
-          Ouvrir dans Canvas
-          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-        </button>
-      </div>
-
-      {isSelected && item.payload?.nodes && item.payload.nodes.length > 0 && (
-        <div className="mt-2.5 pt-2.5" style={{ borderTop: '1px solid var(--ui-border)' }}>
-          <span className="ui-mono ui-t-muted break-words">
-            Blocs : {item.payload.nodes.map((n) => n.type).join(' · ')}
-          </span>
-        </div>
+      {isSelected && isPipeline && (
+        <p className="ui-mono ui-t-muted break-words pt-3" style={{ fontSize: 'var(--ui-fs-xs)', borderTop: '1px solid var(--ui-border)' }}>
+          {item.payload!.nodes!.map(n => n.type).join(' → ')}
+        </p>
       )}
     </article>
   );

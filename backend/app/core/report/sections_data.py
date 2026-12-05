@@ -35,15 +35,25 @@ def _outliers(ctx: ReportContext) -> dict[str, list[tuple]]:
     return found
 
 
+MONTHS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
+          "septembre", "octobre", "novembre", "décembre")
+
+
 def period_of(ctx: ReportContext) -> str:
     if not ctx.time_col:
         return ""
     t = ctx.df[ctx.time_col].dropna()
     if t.empty:
         return ""
-    fmt = (lambda v: str(v.year)) if hasattr(t.iloc[0], "year") else str
     try:
-        return f"{fmt(t.min())} – {fmt(t.max())}"
+        lo, hi = t.min(), t.max()
+        if not hasattr(lo, "year"):
+            return f"{lo} à {hi}"
+        if lo.year != hi.year:
+            return f"{lo.year} à {hi.year}"
+        if lo.month == hi.month:
+            return f"{MONTHS[lo.month - 1]} {lo.year}"
+        return f"{MONTHS[lo.month - 1]} à {MONTHS[hi.month - 1]} {lo.year}"
     except Exception:
         return ""
 
@@ -61,7 +71,7 @@ def data_section(ctx: ReportContext) -> SectionResult:
     text = (f"Le fichier compte {plural(ctx.n, 'observation')} et {plural(df.shape[1], 'variable')} : "
             f"{join_fr(roles)}.")
     if period:
-        text += f" Les observations couvrent la période {period}."
+        text += f" Période couverte : {period}."
 
     missing = df.isna().sum()
     missing = missing[missing > 0].sort_values(ascending=False)
