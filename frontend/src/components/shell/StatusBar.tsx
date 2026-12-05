@@ -92,7 +92,7 @@ export default function StatusBar({ datasetLabel, rows, columns }: Props) {
       className="flex items-center gap-3 px-2.5 shrink-0 select-none"
       style={{
         height: 'var(--ui-statusbar-h)',
-        background: 'var(--ui-bg-sunken)',
+        background: 'var(--ui-bg-frame)',
         borderTop: '1px solid var(--ui-border)',
         fontSize: 'var(--ui-fs-xs)',
         color: 'var(--ui-text-muted)',
@@ -106,7 +106,7 @@ export default function StatusBar({ datasetLabel, rows, columns }: Props) {
         ) : (
           <Circle className="w-2 h-2" style={{ color: 'var(--ui-success)', fill: 'var(--ui-success)' }} />
         )}
-        <span>{busy ? 'Calcul en cours' : 'Prêt'}</span>
+        <span>{busy ? 'Calcul en cours' : 'Moteur prêt'}</span>
       </span>
 
       {message && (
@@ -126,8 +126,6 @@ export default function StatusBar({ datasetLabel, rows, columns }: Props) {
       ))}
 
       <span className="flex-1" />
-
-      <span className="hidden xl:inline ui-mono ui-t-muted shrink-0">F1 Guide</span>
 
       {datasetLabel && (
         <span className="truncate max-w-[280px]" title={datasetLabel}>

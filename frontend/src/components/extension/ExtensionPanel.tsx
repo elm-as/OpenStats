@@ -226,7 +226,7 @@ export default function ExtensionPanel({ datasetId }: Props) {
                 options={{
                   minimap: { enabled: false },
                   fontSize: 13,
-                  fontFamily: "'Source Code Pro', monospace",
+                  fontFamily: "'IBM Plex Mono', monospace",
                   lineHeight: 1.55,
                   padding: { top: 14 },
                   scrollBeyondLastLine: false,

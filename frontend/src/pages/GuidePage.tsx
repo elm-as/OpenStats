@@ -7,12 +7,13 @@ import {
 } from '../docs/analysesData';
 import { AnalysisDocDetail } from '../components/docs/AnalysisDocDetail';
 import { EmptyState } from '../components/ui';
+import ModuleFrame from '../components/shell/ModuleFrame';
 
 /**
  * Guide des méthodes statistiques en deux panneaux :
  * liste filtrable à gauche et aperçu détaillé avec formules KaTeX à droite.
  */
-export default function DocsPage() {
+export default function GuidePage() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedId, setSelectedId] = useState<string>(ANALYSES_DATA[0]?.id ?? '');
@@ -40,7 +41,8 @@ export default function DocsPage() {
   }, [filteredAnalyses, selectedId]);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[308px_minmax(0,1fr)] gap-3 items-start animate-fade-in">
+    <ModuleFrame title="Guide des méthodes">
+    <div className="grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] gap-6 items-start">
       <aside
         className="ui-panel overflow-hidden flex flex-col lg:sticky lg:top-0"
         style={{ maxHeight: 'calc(100vh - 124px)' }}
@@ -154,5 +156,6 @@ export default function DocsPage() {
         )}
       </section>
     </div>
+    </ModuleFrame>
   );
 }

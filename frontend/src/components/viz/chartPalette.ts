@@ -1,5 +1,5 @@
 /**
- * Palette graphique « Encre & Papier » — miroir JS des tokens `--ui-chart-*`,
+ * Palette graphique Okabe-Ito — miroir JS des tokens `--ui-chart-*`,
  * `--ui-seq-*` et `--ui-div-*` de `styles/tokens.css`.
  *
  * Plotly valide ses couleurs avec tinycolor et refuse `var(--…)` : les graphes
@@ -27,32 +27,32 @@ export interface ChartPalette {
 
 export const CHART_PALETTES: Record<ChartTheme, ChartPalette> = {
   dark: {
-    categorical: ['#f0694b', '#7fa8d6', '#e2b24f', '#7cc08f', '#b79ad9', '#5fc4d0', '#d19a78', '#a3b1bc'],
-    sequential: ['#3a1f18', '#6b2e20', '#a8412b', '#f0694b', '#f7b3a1'],
-    diverging: ['#7fa8d6', '#1a2631', '#f0694b'],
-    ink: '#e4ecf1',
-    inkSecondary: '#b9c7d1',
-    inkMuted: '#8597a4',
-    surface: '#152029',
-    grid: 'rgba(228, 236, 241, 0.07)',
-    axis: 'rgba(228, 236, 241, 0.2)',
-    accent: '#f0694b',
+    categorical: ['#4ea6dd', '#f0b23e', '#33c49c', '#f08a45', '#8fd0f5', '#e3a2c8', '#a3b0bd', '#5a6676'],
+    sequential: ['#132433', '#1d4566', '#2f6f9e', '#4ea6dd', '#a8d3ef'],
+    diverging: ['#4ea6dd', '#1a1f27', '#f08a45'],
+    ink: '#e7eaef',
+    inkSecondary: '#aeb7c2',
+    inkMuted: '#8b96a4',
+    surface: '#1e242d',
+    grid: 'rgba(231, 234, 239, 0.07)',
+    axis: 'rgba(231, 234, 239, 0.22)',
+    accent: '#8ea3ff',
   },
   light: {
-    categorical: ['#b8321a', '#1f4e79', '#c08a1e', '#3e7d5a', '#6b4c8a', '#2e8b9a', '#8c5a3c', '#5e5a52'],
-    sequential: ['#f3ddd5', '#e3a795', '#cf6b52', '#b8321a', '#7e1f0e'],
-    diverging: ['#1f4e79', '#f6f4ee', '#b8321a'],
-    ink: '#17140f',
-    inkSecondary: '#3d382f',
-    inkMuted: '#635c50',
+    categorical: ['#0072b2', '#c97f00', '#00876a', '#c45200', '#3d95c9', '#b0578b', '#5c6672', '#8f887a'],
+    sequential: ['#e3eef7', '#a9cbe6', '#5d9fd0', '#0072b2', '#004a75'],
+    diverging: ['#0072b2', '#fcfbf8', '#c45200'],
+    ink: '#1b1f24',
+    inkSecondary: '#4a525d',
+    inkMuted: '#5f6772',
     surface: '#ffffff',
-    grid: 'rgba(23, 20, 15, 0.07)',
-    axis: 'rgba(23, 20, 15, 0.25)',
-    accent: '#b8321a',
+    grid: 'rgba(27, 31, 36, 0.07)',
+    axis: 'rgba(27, 31, 36, 0.28)',
+    accent: '#2c49b8',
   },
 };
 
-export const CHART_FONT_FAMILY = "'Source Sans 3', 'Segoe UI', system-ui, sans-serif";
+export const CHART_FONT_FAMILY = "'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif";
 
 /** Échelle Plotly continue construite sur la rampe séquentielle du thème. */
 export function buildSequentialColorscale(theme: ChartTheme): [number, string][] {

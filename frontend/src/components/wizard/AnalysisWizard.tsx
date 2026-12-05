@@ -8,7 +8,7 @@ import type { AnalysisCapability } from '../../types';
 import { WizardOverviewStep } from './WizardOverviewStep';
 import { WizardSelectStep } from './WizardSelectStep';
 import { WizardWorkspaceStep, SELF_CONFIGURED } from './WizardWorkspaceStep';
-import { ErrorState, PageHeader, SkeletonCard } from '../ui';
+import { ErrorState, SkeletonCard } from '../ui';
 import { useAnalysisExecutor } from './useAnalysisExecutor';
 import {
   getWizardSnapshot,
@@ -226,13 +226,6 @@ export default function AnalysisWizard({ datasetId }: Props) {
 
   return (
     <div className="flex flex-col" style={{ gap: 'var(--ui-gap-3)' }} ref={wizardRef}>
-      {(wizardStep === 'overview' || wizardStep === 'select') && (
-        <PageHeader
-          title="Analyses"
-          description="Les méthodes compatibles avec les variables du jeu actif sont activées."
-        />
-      )}
-
       {wizardStep === 'overview' && (
         <WizardOverviewStep
           capabilities={capabilities}

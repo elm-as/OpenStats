@@ -46,30 +46,31 @@ export default function CommandPalette({
         run: () => onNavigate(entry.path),
       })),
       {
-        id: 'nav:/docs',
+        id: 'nav:/guide',
         group: 'Aller à',
-        label: 'Guide des méthodes statistiques',
-        hint: 'Fiches méthodologiques & formules KaTeX',
+        label: 'Guide des méthodes',
+        hint: 'Fiches méthodologiques et formules',
         keywords: 'guide docs aide documentation formules',
         shortcut: 'F1',
-        run: () => onNavigate('/docs'),
+        run: () => onNavigate('/guide'),
       },
       {
         id: 'nav:/settings',
         group: 'Aller à',
-        label: 'Paramètres & Diagnostics locaux',
-        hint: 'Thème, densité 32/38 px et état du moteur',
-        keywords: 'settings parametres configuration sante backend',
+        label: 'Réglages',
+        hint: 'Thème, densité et état du moteur local',
+        keywords: 'settings parametres reglages configuration sante backend',
+        shortcut: 'Ctrl+,',
         run: () => onNavigate('/settings'),
       },
     ];
 
     const switching: Command[] = datasets.map(ds => ({
       id: `ds:${ds.id}`,
-      group: 'Dataset actif',
+      group: 'Jeu de données',
       label: ds.name,
       hint: `${ds.shape.rows.toLocaleString('fr-FR')} lignes × ${ds.shape.columns} colonnes`
-        + (ds.id === activeId ? ' — actif' : ''),
+        + (ds.id === activeId ? ' · actif' : ''),
       keywords: ds.id,
       run: () => onSelectDataset(ds.id),
     }));

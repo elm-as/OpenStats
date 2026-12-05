@@ -93,7 +93,7 @@ export default function DatasetSwitcher({ datasets, active, isFetching, onSelect
             );
           })}
         </ul>
-        <Link to="/workflow" onClick={close} className="ui-btn ui-btn-primary os-dataset-import ui-focusable">
+        <Link to="/import" onClick={close} className="ui-btn ui-btn-primary os-dataset-import ui-focusable">
           <Upload className="w-3.5 h-3.5" aria-hidden="true" />
           Importer un jeu de données
         </Link>

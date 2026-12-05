@@ -21,12 +21,6 @@ interface AutoPipelineConfigStageProps {
   onGeneratePipeline: () => void;
 }
 
-const PRESETS = [
-  { id: 'recommended', label: 'Recommandé' },
-  { id: 'all', label: 'Tout' },
-  { id: 'minimal', label: 'Minimal' },
-] as const;
-
 function SectionHead({ index, title, hint, tooltip, children }: { index: number; title: string; hint?: string; tooltip?: string; children?: React.ReactNode }) {
   return (
     <header className="os-auto-section-head" title={tooltip}>
@@ -38,14 +32,17 @@ function SectionHead({ index, title, hint, tooltip, children }: { index: number;
   );
 }
 
-/** Configuration du pipeline : cible, approche, modules, puis barre d'action fixe. */
+/**
+ * Configuration du pipeline : la cible d'abord ; l'approche et les modules
+ * sont repliés, la profondeur choisie dans l'en-tête les règle déjà.
+ */
 export function AutoPipelineConfigStage(props: AutoPipelineConfigStageProps) {
   const moduleCount = props.selectedAnalyses.size;
 
   return (
     <div className="os-auto-config">
       <section className="os-auto-section">
-        <SectionHead index={1} title="Variable à expliquer" tooltip={props.smartFeedback ?? undefined}>
+        <SectionHead index={1} title="Que cherchez-vous à expliquer ?" tooltip={props.smartFeedback ?? undefined}>
           <TypeLegend />
         </SectionHead>
         <TargetPicker
@@ -56,46 +53,42 @@ export function AutoPipelineConfigStage(props: AutoPipelineConfigStageProps) {
         />
       </section>
 
-      <section className="os-auto-section">
-        <SectionHead index={2} title="Approche" />
-        <div className="os-modes" role="radiogroup" aria-label="Approche d’analyse">
-          {TASK_MODES.map(mode => (
-            <button
-              key={mode.id}
-              type="button"
-              role="radio"
-              aria-checked={props.selectedTaskType === mode.id}
-              className="os-mode ui-focusable"
-              style={{ '--family': mode.tone } as CSSProperties}
-              onClick={() => props.onSelectTaskType(mode.id)}
-              title={mode.hint}
-            >
-              <span className="os-mode-art"><StatGlyph name={mode.glyph} /></span>
-              <strong className="os-mode-text">{mode.label}</strong>
-            </button>
-          ))}
-        </div>
-      </section>
+      <details className="os-auto-more">
+        <summary className="ui-focusable">
+          Personnaliser l’approche et les modules
+          <span className="ui-num">{moduleCount} module{moduleCount > 1 ? 's' : ''} activé{moduleCount > 1 ? 's' : ''}</span>
+        </summary>
 
-      <section className="os-auto-section">
-        <SectionHead
-          index={3}
-          title="Modules"
-          hint={`${moduleCount} activé${moduleCount > 1 ? 's' : ''}`}
-        >
-          {PRESETS.map(preset => (
-            <button
-              key={preset.id}
-              type="button"
-              className={`ui-btn ui-focusable${preset.id === 'recommended' ? ' os-preset-main' : ''}`}
-              onClick={() => props.onApplyPreset(preset.id)}
-            >
-              {preset.label}
+        <section className="os-auto-section">
+          <SectionHead index={2} title="Approche" />
+          <div className="os-modes" role="radiogroup" aria-label="Approche d’analyse">
+            {TASK_MODES.map(mode => (
+              <button
+                key={mode.id}
+                type="button"
+                role="radio"
+                aria-checked={props.selectedTaskType === mode.id}
+                className="os-mode ui-focusable"
+                style={{ '--family': mode.tone } as CSSProperties}
+                onClick={() => props.onSelectTaskType(mode.id)}
+                title={mode.hint}
+              >
+                <span className="os-mode-art"><StatGlyph name={mode.glyph} /></span>
+                <strong className="os-mode-text">{mode.label}</strong>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="os-auto-section">
+          <SectionHead index={3} title="Modules">
+            <button type="button" className="ui-btn ui-btn-ghost ui-focusable" onClick={() => props.onApplyPreset('all')}>
+              Tout activer
             </button>
-          ))}
-        </SectionHead>
-        <ModulePicker modules={props.availableAnalyses} selected={props.selectedAnalyses} onToggle={props.onToggleAnalysis} />
-      </section>
+          </SectionHead>
+          <ModulePicker modules={props.availableAnalyses} selected={props.selectedAnalyses} onToggle={props.onToggleAnalysis} />
+        </section>
+      </details>
 
       <div className="os-auto-actionbar">
         <span className="os-auto-actionbar-label">Cible</span>

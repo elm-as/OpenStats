@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Loader2, CheckCircle2, ArrowLeft, Layers } from 'lucide-react';
 import ResultsWizard from '../wizard/ResultsWizard';
 import CodeViewerModal from '../canvas/CodeViewerModal';
@@ -11,10 +11,12 @@ import { useAutoPipeline } from './useAutoPipeline';
 interface Props {
   datasetId: string;
   datasetName?: string;
+  /** Profondeur choisie dans l'en-tête : règle les modules proposés. */
+  preset?: 'minimal' | 'recommended';
   onComplete?: (execution?: any) => void;
 }
 
-export default function AutoPipelinePanel({ datasetId, datasetName, onComplete }: Props) {
+export default function AutoPipelinePanel({ datasetId, datasetName, preset = 'recommended', onComplete }: Props) {
   const [showAutoCodeModal, setShowAutoCodeModal] = useState(false);
   const [pyCode, setPyCode] = useState('');
   const [rCode, setRCode] = useState('');
@@ -60,6 +62,13 @@ export default function AutoPipelinePanel({ datasetId, datasetName, onComplete }
     setCanvasMode,
     execError,
   } = useAutoPipeline(datasetId, onComplete);
+
+  const moduleCount = availableAnalyses.length;
+  useEffect(() => {
+    if (moduleCount > 0) applyPreset(preset);
+    // La profondeur ne s'applique qu'à son changement ou à l'arrivée des modules.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [preset, moduleCount]);
 
   const handleOpenCodeModal = async () => {
     setShowAutoCodeModal(true);
@@ -176,7 +185,7 @@ export default function AutoPipelinePanel({ datasetId, datasetName, onComplete }
                 className="ui-btn ui-btn-primary text-xs"
               >
                 <Layers className="w-3.5 h-3.5" />
-                <span>Explorer dans Canvas</span>
+                <span>Ouvrir dans Flux</span>
               </button>
             </div>
           </div>
@@ -197,7 +206,7 @@ export default function AutoPipelinePanel({ datasetId, datasetName, onComplete }
       <CodeViewerModal
         isOpen={showAutoCodeModal}
         onClose={() => setShowAutoCodeModal(false)}
-        title={`Code Source du Pipeline — ${pipelineTitle}`}
+        title={`Code du pipeline : ${pipelineTitle}`}
         pythonCode={pyCode}
         rCode={rCode}
       />

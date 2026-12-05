@@ -1,32 +1,29 @@
 import { Link, useLocation } from 'react-router-dom';
-import {
-  UTILITY_MODULES, WORKBENCH_MODULES, isModuleActive, resolveModulePath, type WorkbenchModule,
-} from './navigation';
+import { UTILITY_MODULES, WORKBENCH_MODULES, isModuleActive, type WorkbenchModule } from './navigation';
 
 interface Props {
-  activeDatasetId: string | null;
   buildHref: (path: string) => string;
 }
 
 /**
  * Barre d'activité verticale : navigation principale de l'atelier.
- * Icône + libellé court, repère vermillon sur le module actif.
+ * Icône + libellé court, repère d'encre sur le module actif.
  */
-export default function ActivityBar({ activeDatasetId, buildHref }: Props) {
-  const { pathname, search } = useLocation();
+export default function ActivityBar({ buildHref }: Props) {
+  const { pathname } = useLocation();
 
   const renderItem = (module: WorkbenchModule) => {
-    const isActive = isModuleActive(module.key, pathname, search);
+    const isActive = isModuleActive(module.key, pathname);
     const Icon = module.icon;
     const shortcut = module.shortcut ? ` (Alt+${module.shortcut})` : '';
     return (
       <li key={module.key}>
         <Link
-          to={buildHref(resolveModulePath(module, activeDatasetId))}
+          to={buildHref(module.path)}
           className="os-activity-item ui-focusable"
           aria-current={isActive ? 'page' : undefined}
           aria-label={module.label}
-          title={`${module.label} — ${module.hint}${shortcut}`}
+          title={`${module.label} : ${module.hint}${shortcut}`}
         >
           <Icon className="os-activity-icon" aria-hidden="true" strokeWidth={1.75} />
           <span className="os-activity-label">{module.shortLabel}</span>

@@ -75,7 +75,7 @@ export default function IRFGrid({ cells, height, title = 'Fonctions de réponse 
       annotations.push({
         x: (c + 0.5) / ncol, y: 1.04, xref: 'paper', yref: 'paper',
         text: `Choc: ${shock}`, showarrow: false,
-        font: { size: 11, color: theme === 'light' ? '#0891b2' : '#22d3ee', family: "'Source Sans 3', sans-serif" },
+        font: { size: 11, color: theme === 'light' ? '#0891b2' : '#22d3ee', family: "'IBM Plex Sans', sans-serif" },
       });
     });
     responses.forEach((resp, r) => {

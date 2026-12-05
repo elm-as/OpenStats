@@ -52,7 +52,7 @@ export default function AppShell() {
     readStored<Density>(
       'density',
       ['compact', 'comfortable'],
-      typeof window !== 'undefined' && window.innerWidth >= 1600 ? 'comfortable' : 'compact',
+      'comfortable',
     ),
   );
 
@@ -137,11 +137,11 @@ export default function AppShell() {
     {
       id: 'studio:wizard',
       group: 'Outils rapides',
-      label: 'Atelier statistique libre (Tests, Séries, R/Python)',
-      hint: 'Tests d’hypothèses, graphiques, ACP/AFC, scénarios & extensions',
+      label: 'Ouvrir le catalogue des analyses',
+      hint: 'Tests, modèles, ACP, séries temporelles, scripts',
       keywords: 'wizard test chi2 anova acp afc scenario monte carlo monaco',
-      shortcut: 'Alt+3',
-      run: () => goTo('/analyzer?tab=studio'),
+      shortcut: 'Alt+2',
+      run: () => goTo('/analyze'),
     },
     {
       id: 'pref:theme',
@@ -155,7 +155,7 @@ export default function AppShell() {
     {
       id: 'pref:density',
       group: 'Préférences',
-      label: density === 'compact' ? 'Passer en densité confortable (38 px)' : 'Passer en densité compacte (32 px)',
+      label: density === 'compact' ? 'Passer en densité confortable' : 'Passer en densité compacte',
       hint: 'Adapte la hauteur de ligne des tableaux et panneaux',
       keywords: 'density compact comfortable espacement 32 38',
       shortcut: 'Ctrl+Shift+D',
@@ -164,9 +164,10 @@ export default function AppShell() {
     {
       id: 'drawer:pinned',
       group: 'Outils rapides',
-      label: 'Ouvrir le Carnet de bord de l’Analyste',
+      label: 'Ouvrir le carnet',
       hint: `${pinnedCount} élément${pinnedCount > 1 ? 's' : ''} épinglé${pinnedCount > 1 ? 's' : ''}`,
-      keywords: 'notes bookmark memo markdown',
+      keywords: 'notes bookmark memo markdown carnet',
+      shortcut: 'Ctrl+J',
       run: () => dispatch(togglePinnedDrawer()),
     },
   ], [goTo, theme, density, pinnedCount, dispatch]);
@@ -184,11 +185,20 @@ export default function AppShell() {
         return;
       }
 
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'j') {
+        event.preventDefault();
+        dispatch(togglePinnedDrawer());
+        return;
+      }
+      if ((event.ctrlKey || event.metaKey) && event.key === ',') {
+        event.preventDefault();
+        goTo('/settings');
+        return;
+      }
       if (typing) return;
-
       if (event.key === 'F1') {
         event.preventDefault();
-        goTo('/docs');
+        goTo('/guide');
         return;
       }
 
@@ -215,9 +225,7 @@ export default function AppShell() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [goTo]);
-
-  const isFullBleed = workspace.pathname === '/' || workspace.pathname.startsWith('/canvas');
+  }, [goTo, dispatch]);
 
   return (
     <StatusProvider>
@@ -239,24 +247,13 @@ export default function AppShell() {
         />
 
         <div className="flex-1 flex min-h-0">
-          <ActivityBar activeDatasetId={workspace.activeId} buildHref={buildHref} />
-          {isFullBleed ? (
-            <main
-              className="flex-1 min-w-0 flex flex-col overflow-hidden relative"
-              style={{ background: 'var(--ui-bg-app)' }}
-            >
-              <Outlet />
-            </main>
-          ) : (
-            <main
-              className="flex-1 min-w-0 overflow-y-auto ui-scroll"
-              style={{ background: 'var(--ui-bg-app)' }}
-            >
-              <div className="os-page">
-                <Outlet />
-              </div>
-            </main>
-          )}
+          <ActivityBar buildHref={buildHref} />
+          <main
+            className="flex-1 min-w-0 flex flex-col overflow-hidden relative"
+            style={{ background: 'var(--ui-bg-app)' }}
+          >
+            <Outlet />
+          </main>
         </div>
 
         <StatusBar

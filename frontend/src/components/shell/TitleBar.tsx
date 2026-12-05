@@ -32,13 +32,18 @@ const isDesktopApp = () =>
  */
 export default function TitleBar(props: Props) {
   const isDesktop = isDesktopApp();
-  const rowHeightLabel = props.density === 'compact' ? '32 px' : '38 px';
+  const densityLabel = props.density === 'compact' ? 'compacte' : 'confortable';
 
   return (
     <header className={`os-titlebar${isDesktop ? ' is-desktop' : ''}`}>
       <div className="os-titlebar-start">
         <Link to="/" className="os-brand ui-focusable" title="OpenStats">
-          <span className="os-brand-mark" aria-hidden="true">σ</span>
+          <span className="os-brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <path d="M4 17c3 0 4-9 7.5-9S16 15 20 15" />
+              <circle cx="20" cy="15" r="1.9" fill="var(--ui-accent)" stroke="none" />
+            </svg>
+          </span>
           <span className="os-brand-name">OpenStats</span>
         </Link>
         <DesktopMenuBar isDesktop={isDesktop} onAction={props.onMenuAction} />
@@ -69,8 +74,8 @@ export default function TitleBar(props: Props) {
           type="button"
           className="os-titlebar-icon ui-focusable"
           onClick={props.onToggleDensity}
-          title={`Densité des lignes : ${rowHeightLabel} (Ctrl+Shift+D)`}
-          aria-label={`Densité des lignes : ${rowHeightLabel}`}
+          title={`Densité ${densityLabel} (Ctrl+Shift+D)`}
+          aria-label={`Densité ${densityLabel}`}
         >
           {props.density === 'compact' ? <Rows4 aria-hidden="true" /> : <Rows3 aria-hidden="true" />}
         </button>
@@ -78,19 +83,19 @@ export default function TitleBar(props: Props) {
           type="button"
           className="os-titlebar-icon ui-focusable"
           onClick={props.onToggleTheme}
-          title="Basculer le thème (Ctrl+Shift+T)"
+          title="Changer de thème (Ctrl+Shift+T)"
           aria-label={props.theme === 'dark' ? 'Passer au thème clair' : 'Passer au thème sombre'}
         >
           {props.theme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
         </button>
         <button
           type="button"
-          className={`os-titlebar-icon os-notes ui-focusable${props.pinnedCount > 0 ? ' has-items' : ''}`}
+          className={`os-notes ui-focusable${props.pinnedCount > 0 ? ' has-items' : ''}`}
           onClick={props.onTogglePinned}
-          title="Carnet de bord de l’analyste"
-          aria-label="Carnet de bord de l’analyste"
+          title="Carnet : résultats et graphiques épinglés (Ctrl+J)"
         >
           <Bookmark aria-hidden="true" />
+          <span>Carnet</span>
           {props.pinnedCount > 0 && <span className="os-notes-count ui-num">{props.pinnedCount}</span>}
         </button>
       </div>

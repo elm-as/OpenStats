@@ -6,9 +6,9 @@
    ═══════════════════════════════════════════════════════════════════ */
 
 :root {
-  --lg-accent-bright: 244 132 107;
-  --lg-accent-main: 240 105 75;
-  --lg-accent-deep: 184 50 26;
+  --lg-accent-bright: 169 185 255;
+  --lg-accent-main: 142 163 255;
+  --lg-accent-deep: 44 73 184;
   --lg-success-bright: 143 214 173;
   --lg-success-main: 108 199 149;
   --lg-success-deep: 62 125 90;
@@ -21,23 +21,23 @@
   --lg-info-bright: 163 194 228;
   --lg-info-main: 127 168 214;
   --lg-info-deep: 63 111 159;
-  --lg-neutral-50: 228 236 241;
-  --lg-neutral-100: 228 236 241;
-  --lg-neutral-200: 185 199 209;
-  --lg-neutral-300: 133 151 164;
-  --lg-neutral-400: 116 135 154;
-  --lg-neutral-500: 58 74 87;
-  --lg-neutral-600: 26 38 49;
-  --lg-neutral-700: 21 32 41;
-  --lg-neutral-800: 15 23 30;
-  --lg-neutral-900: 10 16 22;
-  --lg-neutral-950: 7 11 15;
+  --lg-neutral-50: 231 234 239;
+  --lg-neutral-100: 231 234 239;
+  --lg-neutral-200: 174 183 194;
+  --lg-neutral-300: 139 150 164;
+  --lg-neutral-400: 122 133 148;
+  --lg-neutral-500: 90 102 118;
+  --lg-neutral-600: 42 50 61;
+  --lg-neutral-700: 35 42 52;
+  --lg-neutral-800: 30 36 45;
+  --lg-neutral-900: 26 31 39;
+  --lg-neutral-950: 20 24 30;
 }
 
 :root[data-theme='light'] {
-  --lg-accent-bright: 156 41 20;
-  --lg-accent-main: 184 50 26;
-  --lg-accent-deep: 126 31 14;
+  --lg-accent-bright: 34 57 154;
+  --lg-accent-main: 44 73 184;
+  --lg-accent-deep: 26 43 115;
   --lg-success-bright: 47 107 63;
   --lg-success-main: 47 107 63;
   --lg-success-deep: 31 74 43;
@@ -50,15 +50,15 @@
   --lg-info-bright: 31 78 121;
   --lg-info-main: 31 78 121;
   --lg-info-deep: 20 53 79;
-  --lg-neutral-50: 23 20 15;
-  --lg-neutral-100: 23 20 15;
-  --lg-neutral-200: 61 56 47;
-  --lg-neutral-300: 99 92 80;
-  --lg-neutral-400: 117 109 96;
-  --lg-neutral-500: 181 174 159;
-  --lg-neutral-600: 230 226 216;
-  --lg-neutral-700: 239 236 228;
+  --lg-neutral-50: 27 31 36;
+  --lg-neutral-100: 27 31 36;
+  --lg-neutral-200: 74 82 93;
+  --lg-neutral-300: 95 103 114;
+  --lg-neutral-400: 107 115 125;
+  --lg-neutral-500: 143 136 122;
+  --lg-neutral-600: 220 215 204;
+  --lg-neutral-700: 239 236 229;
   --lg-neutral-800: 255 255 255;
-  --lg-neutral-900: 251 250 246;
-  --lg-neutral-950: 246 244 238;
+  --lg-neutral-900: 252 251 248;
+  --lg-neutral-950: 244 242 237;
 }

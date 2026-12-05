@@ -12,6 +12,7 @@ import {
   SuccessState,
 } from '../components/ui';
 import { getApiOrigin, getApiV1Base, getSessionToken } from '../lib/apiBase';
+import ModuleFrame from '../components/shell/ModuleFrame';
 
 interface HealthPayload {
   status: string;
@@ -156,7 +157,8 @@ export default function SettingsPage() {
   const missingLibs = health?.bibliotheques_absentes ?? [];
 
   return (
-    <div className="flex flex-col space-y-4 animate-fade-in">
+    <ModuleFrame title="Réglages">
+    <div className="flex flex-col space-y-4">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Apparence et ergonomie */}
         <section className="ui-panel p-4 space-y-4">
@@ -298,6 +300,7 @@ export default function SettingsPage() {
         </section>
       </div>
     </div>
+    </ModuleFrame>
   );
 }
 

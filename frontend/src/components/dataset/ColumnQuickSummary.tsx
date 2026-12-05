@@ -66,19 +66,13 @@ export default function ColumnQuickSummary({ column, sampleValues, onClose }: Pr
   const rows = buildStatRows(column);
 
   return (
-    <div
-      className="shrink-0 p-3 flex flex-col gap-2.5"
-      style={{
-        background: 'var(--ui-bg-panel)',
-        borderTop: '1px solid var(--ui-border-strong)',
-      }}
-    >
+    <div className="p-4 flex flex-col gap-4">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex items-center gap-1.5">
           <VariableTypeGlyph statType={column.type_statistique} size={13} />
           <span
             className="ui-mono truncate font-semibold"
-            style={{ fontSize: 'var(--ui-fs-sm)', color: 'var(--ui-text)' }}
+            style={{ fontSize: 'var(--ui-fs-base)', color: 'var(--ui-text)' }}
             title={column.nom_brut}
           >
             {column.nom_brut}
@@ -88,7 +82,7 @@ export default function ColumnQuickSummary({ column, sampleValues, onClose }: Pr
           type="button"
           onClick={onClose}
           className="ui-btn ui-btn-ghost ui-focusable shrink-0"
-          style={{ width: 22, height: 22, padding: 0 }}
+          style={{ width: 28, height: 28, padding: 0 }}
           title="Fermer la fiche"
           aria-label="Fermer la fiche de variable"
         >
@@ -101,11 +95,15 @@ export default function ColumnQuickSummary({ column, sampleValues, onClose }: Pr
         {column.unite_mesure && <span className="ui-mono">{column.unite_mesure}</span>}
       </div>
 
-      <ColumnMiniHistogram profile={column} values={sampleValues} highlighted height={28} />
+      <ColumnMiniHistogram profile={column} values={sampleValues} highlighted height={72} />
 
-      <dl className="flex flex-col gap-1">
+      <dl className="flex flex-col">
         {rows.map(item => (
-          <div key={item.label} className="flex items-center justify-between gap-2" style={{ fontSize: 'var(--ui-fs-xs)' }}>
+          <div
+            key={item.label}
+            className="flex items-center justify-between gap-2 py-1.5"
+            style={{ fontSize: 'var(--ui-fs-sm)', borderBottom: '1px solid var(--ui-border)' }}
+          >
             <dt className="truncate" style={{ color: 'var(--ui-text-muted)' }} title={item.label}>
               {item.label}
             </dt>

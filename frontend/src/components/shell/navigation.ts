@@ -1,11 +1,13 @@
 import {
-  Table2, ScanSearch, Workflow, FlaskConical, Sparkles, Network, FileText, Store, BookOpen, Settings,
+  Table2, FlaskConical, Sparkles, Network, FileText, BookOpen, Settings,
   type LucideIcon,
 } from 'lucide-react';
 
 /**
  * Modules de l'atelier : source unique pour la barre d'activité,
  * la palette de commandes et les raccourcis `Alt+N`.
+ * Une seule porte par intention : préparer, analyser soi-même,
+ * laisser OpenStats enchaîner, construire un flux, rédiger.
  */
 export interface WorkbenchModule {
   key: string;
@@ -20,48 +22,28 @@ export interface WorkbenchModule {
 }
 
 export const WORKBENCH_MODULES: readonly WorkbenchModule[] = [
-  { key: 'data', label: 'Données', shortLabel: 'Données', hint: 'Tableur et variables du jeu actif', icon: Table2, path: '/', shortcut: '1' },
-  { key: 'prep', label: 'Typage & Nettoyage', shortLabel: 'Typage', hint: 'Profilage, types statistiques et versions', icon: ScanSearch, path: '/workflow', shortcut: '2' },
-  { key: 'studio', label: 'Analyses', shortLabel: 'Analyses', hint: 'Tests, modèles, factorielle et séries temporelles', icon: FlaskConical, path: '/analyzer?tab=studio', shortcut: '3' },
-  { key: 'auto', label: 'Automatique', shortLabel: 'Auto', hint: 'Pipeline automatique et synthèse des insights', icon: Sparkles, path: '/analyzer?tab=overview', shortcut: '4' },
-  { key: 'methodology', label: 'Méthodologie guidée', shortLabel: 'Méthode', hint: 'Pipeline en 11 étapes, remédiations et benchmark', icon: Workflow, path: '/analyzer', shortcut: '5' },
-  { key: 'canvas', label: 'Canvas nodal', shortLabel: 'Canvas', hint: 'Graphe visuel DuckDB et export de code', icon: Network, path: '/canvas', shortcut: '6' },
-  { key: 'report', label: 'Rapport', shortLabel: 'Rapport', hint: 'Rapport d’analyse rédigé, export PDF, Word ou HTML', icon: FileText, path: '/report', shortcut: '7' },
-  { key: 'marketplace', label: 'Recettes', shortLabel: 'Recettes', hint: 'Modèles réutilisables et extensions', icon: Store, path: '/marketplace', shortcut: '8' },
+  { key: 'data', label: 'Données', shortLabel: 'Données', hint: 'Tableur, dictionnaire, nettoyage et versions', icon: Table2, path: '/', shortcut: '1' },
+  { key: 'analyze', label: 'Analyser', shortLabel: 'Analyser', hint: 'Tests, modèles, factorielle et séries temporelles', icon: FlaskConical, path: '/analyze', shortcut: '2' },
+  { key: 'auto', label: 'Automatique', shortLabel: 'Auto', hint: 'OpenStats enchaîne profilage, tests et modèles', icon: Sparkles, path: '/auto', shortcut: '3' },
+  { key: 'flow', label: 'Flux', shortLabel: 'Flux', hint: 'Pipeline visuel et export de code', icon: Network, path: '/flow', shortcut: '4' },
+  { key: 'report', label: 'Rapport', shortLabel: 'Rapport', hint: 'Rapport rédigé, export PDF, Word ou HTML', icon: FileText, path: '/report', shortcut: '5' },
 ];
 
 export const UTILITY_MODULES: readonly WorkbenchModule[] = [
-  { key: 'docs', label: 'Guide des méthodes', shortLabel: 'Guide', hint: 'Fiches méthodologiques (F1)', icon: BookOpen, path: '/docs' },
-  { key: 'settings', label: 'Paramètres', shortLabel: 'Réglages', hint: 'Apparence et moteur analytique', icon: Settings, path: '/settings' },
+  { key: 'guide', label: 'Guide des méthodes', shortLabel: 'Guide', hint: 'Fiches méthodologiques (F1)', icon: BookOpen, path: '/guide' },
+  { key: 'settings', label: 'Réglages', shortLabel: 'Réglages', hint: 'Apparence et moteur local (Ctrl+,)', icon: Settings, path: '/settings' },
 ];
 
-const AUTO_TABS = new Set(['overview', 'insights']);
-
 /** Indique si un module correspond à l'emplacement courant. */
-export function isModuleActive(key: string, pathname: string, search: string): boolean {
-  const inAnalyzer = pathname.startsWith('/analyzer');
-  const tab = new URLSearchParams(search).get('tab');
-  const isPrepTab = inAnalyzer && tab === 'prep';
-  const isStudioTab = inAnalyzer && tab === 'studio';
-  // Les résultats du pipeline automatique s'ouvrent sur /analyzer/results.
-  const isAutoTab = pathname.startsWith('/analyzer/results') || (inAnalyzer && tab !== null && AUTO_TABS.has(tab));
+export function isModuleActive(key: string, pathname: string): boolean {
   switch (key) {
-    case 'data': return pathname === '/';
-    case 'prep': return pathname.startsWith('/workflow') || isPrepTab;
-    case 'studio': return isStudioTab;
-    case 'auto': return isAutoTab;
-    case 'methodology': return inAnalyzer && !isPrepTab && !isStudioTab && !isAutoTab;
-    case 'canvas': return pathname.startsWith('/canvas');
+    case 'data': return pathname === '/' || pathname.startsWith('/data') || pathname.startsWith('/import');
+    case 'analyze': return pathname.startsWith('/analyze');
+    case 'auto': return pathname.startsWith('/auto');
+    case 'flow': return pathname.startsWith('/flow');
     case 'report': return pathname.startsWith('/report');
-    case 'marketplace': return pathname.startsWith('/marketplace');
-    case 'docs': return pathname.startsWith('/docs');
+    case 'guide': return pathname.startsWith('/guide');
     case 'settings': return pathname.startsWith('/settings');
     default: return false;
   }
-}
-
-/** Le module Typage ouvre directement le profil du jeu actif. */
-export function resolveModulePath(module: WorkbenchModule, datasetId: string | null): string {
-  if (module.key === 'prep' && datasetId) return `/workflow/${encodeURIComponent(datasetId)}/profile`;
-  return module.path;
 }

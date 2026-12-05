@@ -41,7 +41,7 @@ export function MarketplaceCard({ item, isSelected, onSelect, navigate }: Market
     e.stopPropagation();
     if (!item.payload?.nodes) return;
     const encoded = encodeURIComponent(JSON.stringify(item.payload));
-    navigate(`/canvas?template=${encoded}`);
+    navigate(`/flow?template=${encoded}`);
   };
 
   return (

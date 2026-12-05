@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useListMarketplaceItemsQuery, useImportMarketplaceItemMutation } from '../store/api';
-import { Search, Package, Upload, Star, Loader2, Network, Grid3X3, Zap } from 'lucide-react';
+import { Search, Package, Upload, Star, Loader2, Grid3X3, Zap } from 'lucide-react';
 import {
   useToast,
   extractErrorMessage,
@@ -18,11 +18,11 @@ type FilterMode = 'all' | 'featured' | 'template' | 'extension';
 const FILTER_OPTIONS = [
   { value: 'all' as const, label: 'Tous' },
   { value: 'featured' as const, label: 'Vedettes', icon: <Star className="w-3 h-3" aria-hidden="true" /> },
-  { value: 'template' as const, label: 'Templates', icon: <Grid3X3 className="w-3 h-3" aria-hidden="true" /> },
+  { value: 'template' as const, label: 'Pipelines', icon: <Grid3X3 className="w-3 h-3" aria-hidden="true" /> },
   { value: 'extension' as const, label: 'Extensions', icon: <Zap className="w-3 h-3" aria-hidden="true" /> },
 ];
 
-export default function MarketplacePage() {
+export default function TemplatesPage() {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<FilterMode>('all');
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
@@ -61,17 +61,17 @@ export default function MarketplacePage() {
   };
 
   return (
-    <div className="space-y-4 animate-fade-in">
+    <div className="space-y-5">
       {/* Barre unique d'outils et de filtrage */}
       <div className="flex flex-col lg:flex-row lg:items-center gap-2.5">
         <div className="relative flex-1 min-w-[220px]">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 ui-t-faint" aria-hidden="true" />
           <input
             type="text"
-            placeholder="Filtrer les recettes ou extensions…"
+            placeholder="Filtrer les gabarits ou extensions…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            aria-label="Filtrer les recettes ou extensions"
+            aria-label="Filtrer les gabarits ou extensions"
             className="ui-input w-full pl-8 pr-3"
           />
         </div>
@@ -96,17 +96,13 @@ export default function MarketplacePage() {
             {isImporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <Upload className="w-3.5 h-3.5" aria-hidden="true" />}
             Importer (.json)
           </button>
-          <button type="button" onClick={() => navigate('/canvas')} className="ui-btn ui-focusable">
-            <Network className="w-3.5 h-3.5" aria-hidden="true" />
-            Canvas
-          </button>
         </div>
       </div>
 
       {importedName && (
         <SuccessState
           compact
-          title={`Recette « ${importedName} » importée`}
+          title={`Gabarit « ${importedName} » importé`}
           description="Elle est désormais disponible dans le catalogue local."
           action={
             <button type="button" onClick={() => setImportedName(null)} className="ui-btn ui-btn-ghost ui-focusable">
@@ -134,8 +130,8 @@ export default function MarketplacePage() {
           title="Aucun élément trouvé"
           description={
             search
-              ? `Aucune recette ne correspond à « ${search} ».`
-              : 'Aucune recette ou extension disponible pour ce filtre.'
+              ? `Aucun gabarit ne correspond à « ${search} ».`
+              : 'Aucun gabarit ni extension pour ce filtre.'
           }
           action={
             search ? (

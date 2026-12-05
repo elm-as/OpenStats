@@ -79,7 +79,7 @@ export default function WizardContextualHelp({ analysis }: Props) {
           <span>Hypothèses &amp; prérequis</span>
         </span>
         <Link
-          to="/docs"
+          to="/guide"
           className="ui-focusable inline-flex items-center gap-1 ui-t-accent hover:underline"
           style={{ fontSize: 'var(--ui-fs-xs)' }}
         >

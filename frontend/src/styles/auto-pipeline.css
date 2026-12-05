@@ -64,8 +64,8 @@
 .os-auto-section { display: flex; flex-direction: column; gap: 8px; }
 
 .os-auto-section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-.os-auto-section-index { font-family: var(--ui-font-serif); font-size: 13px; font-weight: 700; color: var(--ui-accent-text); }
-.os-auto-section-head h2 { margin: 0; font-family: var(--ui-font-serif); font-size: 16px; font-weight: 650; color: var(--ui-text); }
+.os-auto-section-index { font-size: 13px; font-weight: 700; color: var(--ui-accent-text); }
+.os-auto-section-head h2 { margin: 0; font-size: 15px; font-weight: 600; color: var(--ui-text); }
 .os-auto-section-head p { margin: 0; font-size: 13px; color: var(--ui-text-muted); }
 .os-auto-section-tools { display: flex; align-items: center; gap: 4px; margin-left: auto; }
 .os-auto-section-tools .ui-btn { height: 28px; }
@@ -247,7 +247,7 @@
 /* Résumé latéral */
 .os-recipe-side { position: sticky; top: 0; }
 .os-recipe-box { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-lg); background: var(--ui-bg-panel); }
-.os-recipe-box h3 { margin: 0; font-family: var(--ui-font-serif); font-size: 17px; font-weight: 650; color: var(--ui-text); }
+.os-recipe-box h3 { margin: 0; font-size: 17px; font-weight: 600; color: var(--ui-text); }
 .os-recipe-box > p { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin: 0 0 4px; font-size: 12.5px; line-height: 1.45; color: var(--ui-text-muted); }
 .os-recipe-bar { display: flex; gap: 2px; height: 8px; }
 .os-recipe-bar span { border-radius: 2px; }

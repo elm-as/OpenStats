@@ -1,79 +1,89 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import Layout from './components/Layout';
 
-// Lazy-loading des pages pour code-splitting
-const Dashboard = lazy(() => import('./pages/Dashboard'));
-const WorkflowPage = lazy(() => import('./pages/WorkflowPage'));
-const NotFound = lazy(() => import('./pages/NotFound'));
-const CanvasPage = lazy(() => import('./pages/CanvasPage'));
-const AnalyzerPage = lazy(() => import('./pages/AnalyzerPage'));
-const AnalyzerResultsPage = lazy(() => import('./pages/AnalyzerResultsPage'));
-const SharedCanvasPage = lazy(() => import('./pages/SharedCanvasPage'));
-const MarketplacePage = lazy(() => import('./pages/MarketplacePage'));
-const DocsPage = lazy(() => import('./pages/DocsPage'));
-const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+// Chargement différé des modules pour découper le bundle.
+const DataPage = lazy(() => import('./pages/DataPage'));
+const ImportPage = lazy(() => import('./pages/ImportPage'));
+const AnalyzePage = lazy(() => import('./pages/AnalyzePage'));
+const AutoPage = lazy(() => import('./pages/AutoPage'));
+const AutoResultsPage = lazy(() => import('./pages/AutoResultsPage'));
+const FlowPage = lazy(() => import('./pages/FlowPage'));
 const ReportPage = lazy(() => import('./pages/ReportPage'));
+const GuidePage = lazy(() => import('./pages/GuidePage'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const SharedCanvasPage = lazy(() => import('./pages/SharedCanvasPage'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 
 function PageLoader() {
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      aria-label="Chargement de la page"
-      className="container-app py-8 space-y-4 animate-fade-in"
-    >
+    <div role="status" aria-live="polite" aria-label="Chargement du module" className="p-8 space-y-4">
       <div className="skeleton h-8 w-48 rounded-lg" />
-      <div className="grid-auto-fit">
-        <div className="skeleton h-32 rounded-xl" />
-        <div className="skeleton h-32 rounded-xl" />
-        <div className="skeleton h-32 rounded-xl" />
-      </div>
       <div className="skeleton h-64 rounded-xl" />
       <span className="sr-only">Chargement…</span>
     </div>
   );
 }
 
+/** Garde `?dataset=` et les autres paramètres lors d'une redirection. */
+function KeepQuery({ to }: { to: string }) {
+  const { search } = useLocation();
+  const sep = to.includes('?') ? '&' : '?';
+  return <Navigate to={search ? `${to}${sep}${search.slice(1)}` : to} replace />;
+}
+
+/** Anciennes adresses de l'analyseur, avant la refonte à cinq modules. */
+function LegacyAnalyzer() {
+  const [params] = useSearchParams();
+  const tab = params.get('tab');
+  const dataset = params.get('dataset');
+  const ds = dataset ? `dataset=${encodeURIComponent(dataset)}` : '';
+  const target = tab === 'studio' ? '/analyze'
+    : tab === 'prep' ? '/data/nettoyer'
+    : tab === 'overview' || tab === 'insights' ? '/auto'
+    : '/auto?profondeur=rigoureux';
+  const sep = target.includes('?') ? '&' : '?';
+  return <Navigate to={ds ? `${target}${sep}${ds}` : target} replace />;
+}
+
+function LegacyWorkflow() {
+  const { datasetId, step } = useParams<{ datasetId?: string; step?: string }>();
+  if (!datasetId) return <Navigate to="/import" replace />;
+  const tab = step === 'clean' ? 'nettoyer' : 'dictionnaire';
+  return <Navigate to={`/data/${tab}?dataset=${encodeURIComponent(datasetId)}`} replace />;
+}
+
 export default function App() {
   return (
     <Suspense fallback={<PageLoader />}>
       <Routes>
-        {/* Route publique de partage */}
+        {/* Lien public de partage d'un flux, hors du châssis */}
         <Route path="/share/:shareId" element={<SharedCanvasPage />} />
 
-        {/* Routes standards */}
         <Route path="/" element={<Layout />}>
-          <Route index element={<Dashboard />} />
-
-          {/* Workflow sans dataset → étape upload */}
-          <Route path="workflow" element={<WorkflowPage />} />
-
-          {/* Analyseur Intelligent */}
-          <Route path="analyzer" element={<AnalyzerPage />} />
-          <Route path="explorer" element={<Navigate to="/" replace />} />
-          <Route path="analyzer/results" element={<AnalyzerResultsPage />} />
-
-          {/* Canvas Interactif */}
-          <Route path="canvas" element={<CanvasPage />} />
+          <Route index element={<DataPage />} />
+          <Route path="data/:tab" element={<DataPage />} />
+          <Route path="import" element={<ImportPage />} />
+          <Route path="analyze" element={<AnalyzePage />} />
+          <Route path="auto" element={<AutoPage />} />
+          <Route path="auto/results" element={<AutoResultsPage />} />
+          <Route path="flow" element={<FlowPage />} />
+          <Route path="flow/gabarits" element={<FlowPage />} />
           <Route path="report" element={<ReportPage />} />
-
-          {/* Marketplace */}
-          <Route path="marketplace" element={<MarketplacePage />} />
-
-          {/* Documentation */}
-          <Route path="docs" element={<DocsPage />} />
-
-          {/* Paramètres */}
+          <Route path="guide" element={<GuidePage />} />
           <Route path="settings" element={<SettingsPage />} />
 
-          {/* Workflow avec dataset → redirige vers l'étape profilage */}
-          <Route path="workflow/:datasetId" element={<Navigate to="profile" replace />} />
+          {/* Anciennes adresses */}
+          <Route path="workflow" element={<LegacyWorkflow />} />
+          <Route path="workflow/:datasetId" element={<LegacyWorkflow />} />
+          <Route path="workflow/:datasetId/:step" element={<LegacyWorkflow />} />
+          <Route path="analyzer" element={<LegacyAnalyzer />} />
+          <Route path="analyzer/results" element={<KeepQuery to="/auto/results" />} />
+          <Route path="explorer" element={<Navigate to="/" replace />} />
+          <Route path="canvas" element={<KeepQuery to="/flow" />} />
+          <Route path="marketplace" element={<KeepQuery to="/flow/gabarits" />} />
+          <Route path="docs" element={<KeepQuery to="/guide" />} />
 
-          {/* Étapes du workflow */}
-          <Route path="workflow/:datasetId/:step" element={<WorkflowPage />} />
-
-          {/* 404 */}
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

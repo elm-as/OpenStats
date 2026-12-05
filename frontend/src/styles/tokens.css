@@ -1,174 +1,154 @@
 /* ═══════════════════════════════════════════════════════════════════
-   TOKENS v2 — « Encre & Papier » (refonte 2026)
-   Trois niveaux : primitives (--p-*) → sémantique (--ui-*) → composants.
-   Les composants ne consomment QUE le niveau sémantique ou composant.
-   Sombre : nuit d'observatoire (bleu-noir) ; Clair : papier & encre.
-   Accent unique : vermillon. Le rouge d'erreur est un cramoisi distinct,
-   toujours accompagné d'une icône pour ne pas reposer sur la teinte seule.
+   TOKENS v3 : « Instrument de mesure » (refonte des écrans, déc. 2026)
+   Deux niveaux : sémantique (--ui-*) → composants. Les composants ne
+   consomment que le niveau sémantique ou composant.
+   Sombre graphite (bleu nuit) et Clair papier (blanc cassé chaud).
+   Accent unique : l'encre bleue, réservée à la commande (bouton principal,
+   onglet actif, sélection, focus). Une p-valeur significative se marque
+   en encre pleine, jamais en vert ; le vert dit qu'un état système va bien.
+   Graphiques : palette Okabe-Ito, lisible par les daltoniens.
    ═══════════════════════════════════════════════════════════════════ */
 
 :root {
-  /* ── Primitives : papier & encre ── */
-  --p-paper-0: #ffffff;
-  --p-paper-50: #fbfaf6;
-  --p-paper-100: #f6f4ee;
-  --p-paper-200: #efece4;
-  --p-paper-300: #e6e2d8;
-  --p-ink-900: #17140f;
-  --p-ink-700: #3d382f;
-  --p-ink-500: #635c50;
-  --p-ink-400: #756d60;
+  /* ═════ Sémantique : Sombre graphite (défaut) ═════ */
+  --ui-bg-frame: #0d1014;
+  --ui-bg-sunken: #14181e;
+  --ui-bg-app: #1a1f27;
+  --ui-bg-panel: #1e242d;
+  --ui-bg-raised: #232a34;
+  --ui-bg-hover: #262e39;
+  --ui-bg-overlay: #1e242d;
+  --ui-bg-input: #14181e;
+  --ui-backdrop: rgba(5, 7, 10, 0.6);
+  --ui-bg-na: #33281a;
+  --ui-bg-col-selected: rgba(142, 163, 255, 0.07);
 
-  /* ── Primitives : nuit d'observatoire ── */
-  --p-night-950: #070b0f;
-  --p-night-900: #0a1016;
-  --p-night-850: #0c131a;
-  --p-night-800: #0f171e;
-  --p-night-700: #152029;
-  --p-night-650: #18232d;
-  --p-night-600: #1a2631;
-  --p-mist-100: #e4ecf1;
-  --p-mist-300: #b9c7d1;
-  --p-mist-500: #8597a4;
-  --p-mist-600: #74879a;
+  --ui-border: #2a323d;
+  --ui-border-strong: #5a6676;
+  --ui-border-focus: #8ea3ff;
 
-  /* ── Primitives : chromatiques ── */
-  --p-vermilion-600: #9c2914;
-  --p-vermilion-500: #b8321a;
-  --p-vermilion-300: #f0694b;
-  --p-vermilion-200: #f4846b;
-  --p-crimson-600: #a0182f;
-  --p-crimson-300: #ff7088;
-  --p-ink-blue-600: #1f4e79;
-  --p-ink-blue-300: #7fa8d6;
-  --p-forest-600: #2f6b3f;
-  --p-forest-300: #6cc795;
-  --p-ochre-600: #855409;
-  --p-ochre-300: #e2b24f;
-  --p-violet-600: #6b4c8a;
-  --p-violet-300: #b79ad9;
-  --p-lagoon-600: #2e6e8e;
-  --p-lagoon-300: #6fb5d2;
-
-  /* ═════ Sémantique — thème sombre (défaut) ═════ */
-  --ui-bg-sunken: var(--p-night-950);
-  --ui-bg-app: var(--p-night-900);
-  --ui-bg-panel: var(--p-night-800);
-  --ui-bg-raised: var(--p-night-700);
-  --ui-bg-hover: var(--p-night-600);
-  --ui-bg-overlay: var(--p-night-650);
-  --ui-bg-input: var(--p-night-850);
-  --ui-backdrop: rgba(3, 6, 9, 0.62);
-  --ui-bg-na: rgba(226, 178, 79, 0.08);
-  --ui-bg-col-selected: rgba(240, 105, 75, 0.05);
-
-  --ui-border: rgba(228, 236, 241, 0.09);
-  --ui-border-strong: rgba(228, 236, 241, 0.18);
-  --ui-border-focus: rgba(240, 105, 75, 0.7);
-
-  --ui-text: var(--p-mist-100);
+  --ui-text: #e7eaef;
   --ui-text-primary: var(--ui-text);
-  --ui-text-secondary: var(--p-mist-300);
-  --ui-text-muted: var(--p-mist-500);
-  --ui-text-faint: var(--p-mist-600);
-  --ui-text-inverse: var(--p-night-900);
+  --ui-text-secondary: #aeb7c2;
+  --ui-text-muted: #8b96a4;
+  --ui-text-faint: #7a8594;
+  --ui-text-inverse: #1a1f27;
 
-  --ui-accent: var(--p-vermilion-300);
-  --ui-accent-hover: var(--p-vermilion-200);
-  --ui-accent-soft: rgba(240, 105, 75, 0.13);
-  --ui-accent-text: var(--p-vermilion-200);
-  --ui-on-accent: #1a0b07;
+  --ui-accent: #8ea3ff;
+  --ui-accent-hover: #a9b9ff;
+  --ui-accent-soft: #1e2752;
+  --ui-accent-text: #a9b9ff;
+  --ui-on-accent: #0b1030;
 
-  --ui-success: var(--p-forest-300);
-  --ui-success-soft: rgba(108, 199, 149, 0.13);
-  --ui-warning: var(--p-ochre-300);
-  --ui-warning-soft: rgba(226, 178, 79, 0.13);
-  --ui-danger: var(--p-crimson-300);
-  --ui-danger-soft: rgba(255, 112, 136, 0.13);
-  --ui-info: var(--p-ink-blue-300);
-  --ui-info-soft: rgba(127, 168, 214, 0.13);
+  --ui-verdict: #e7eaef;
+  --ui-success: #5fcf94;
+  --ui-success-soft: #14301f;
+  --ui-warning: #e7b250;
+  --ui-warning-soft: #33270d;
+  --ui-danger: #f2858c;
+  --ui-danger-soft: #3b191c;
+  --ui-info: #7cc3ea;
+  --ui-info-soft: #13293a;
+  --ui-methodo: #bea2f2;
+  --ui-methodo-soft: #2a1f45;
   --ui-status-ok: var(--ui-success);
   --ui-status-warn: var(--ui-warning);
   --ui-status-err: var(--ui-danger);
 
   /* Types de variables statistiques (glyphe / point uniquement) */
-  --ui-type-continuous: var(--p-ink-blue-300);
-  --ui-type-discrete: var(--p-lagoon-300);
-  --ui-type-categorical: var(--p-ochre-300);
-  --ui-type-binary: var(--p-forest-300);
+  --ui-type-continuous: #4ea6dd;
+  --ui-type-discrete: #8fd0f5;
+  --ui-type-categorical: #e3a2c8;
+  --ui-type-binary: #f0b23e;
   --ui-type-boolean: var(--ui-type-binary);
-  --ui-type-temporal: var(--p-violet-300);
-  --ui-type-identifier: var(--p-mist-500);
+  --ui-type-temporal: #33c49c;
+  --ui-type-identifier: #8b96a4;
 
-  /* Graphiques : catégorielle (8), séquentielle (5), divergente (5) */
-  --ui-chart-1: #f0694b;
-  --ui-chart-2: #7fa8d6;
-  --ui-chart-3: #e2b24f;
-  --ui-chart-4: #7cc08f;
-  --ui-chart-5: #b79ad9;
-  --ui-chart-6: #5fc4d0;
-  --ui-chart-7: #d19a78;
-  --ui-chart-8: #a3b1bc;
-  --ui-seq-1: #3a1f18;
-  --ui-seq-2: #6b2e20;
-  --ui-seq-3: #a8412b;
-  --ui-seq-4: #f0694b;
-  --ui-seq-5: #f7b3a1;
-  --ui-div-neg: #7fa8d6;
-  --ui-div-mid: #1a2631;
-  --ui-div-pos: #f0694b;
-  --ui-chart-grid: rgba(228, 236, 241, 0.07);
-  --ui-chart-axis: rgba(228, 236, 241, 0.2);
+  /* Familles de méthodes (mêmes teintes que les séries) */
+  --ui-fam-decrire: #a3b0bd;
+  --ui-fam-relier: #8fd0f5;
+  --ui-fam-comparer: #f0b23e;
+  --ui-fam-modeliser: #4ea6dd;
+  --ui-fam-reduire: #e3a2c8;
+  --ui-fam-temps: #33c49c;
+  --ui-fam-simuler: #f08a45;
+  --ui-fam-code: #c4ccd6;
+
+  /* Graphiques : catégorielle Okabe-Ito (8), séquentielle (5), divergente (3) */
+  --ui-chart-1: #4ea6dd;
+  --ui-chart-2: #f0b23e;
+  --ui-chart-3: #33c49c;
+  --ui-chart-4: #f08a45;
+  --ui-chart-5: #8fd0f5;
+  --ui-chart-6: #e3a2c8;
+  --ui-chart-7: #a3b0bd;
+  --ui-chart-8: #5a6676;
+  --ui-seq-1: #132433;
+  --ui-seq-2: #1d4566;
+  --ui-seq-3: #2f6f9e;
+  --ui-seq-4: #4ea6dd;
+  --ui-seq-5: #a8d3ef;
+  --ui-div-neg: #4ea6dd;
+  --ui-div-mid: #1a1f27;
+  --ui-div-pos: #f08a45;
+  --ui-chart-band: rgba(78, 166, 221, 0.2);
+  --ui-chart-grid: rgba(231, 234, 239, 0.07);
+  --ui-chart-axis: rgba(231, 234, 239, 0.22);
 
   --ui-shadow-sm: none;
-  --ui-shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4);
-  --ui-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --ui-shadow-md: 0 10px 28px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --ui-shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4);
 
   /* ═════ Métrique (indépendante du thème) ═════ */
-  --ui-row-h: 30px;
-  --ui-control-h: 28px;
-  --ui-rail-w: 48px;
+  --ui-row-h: 38px;
+  --ui-control-h: 32px;
+  --ui-rail-w: 64px;
   --ui-rail-w-open: 208px;
-  --ui-topbar-h: 38px;
+  --ui-topbar-h: 40px;
   --ui-statusbar-h: 26px;
+  --ui-module-h: 48px;
+  --ui-panel-w: 280px;
+  --ui-drawer-w: 360px;
 
   --ui-gap-1: 4px;
   --ui-gap-2: 8px;
-  --ui-gap-3: 12px;
-  --ui-gap-4: 16px;
-  --ui-gap-5: 24px;
-  --ui-pad-x: 12px;
-  --ui-pad-y: 8px;
+  --ui-gap-3: 16px;
+  --ui-gap-4: 20px;
+  --ui-gap-5: 32px;
+  --ui-pad-x: 16px;
+  --ui-pad-y: 12px;
 
-  --ui-radius-sm: 4px;
-  --ui-radius: 6px;
+  --ui-radius-sm: 3px;
+  --ui-radius: 5px;
   --ui-radius-lg: 8px;
 
-  --ui-font: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+  --ui-font: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
   --ui-font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
-  --ui-font-mono: 'Source Code Pro', 'Cascadia Mono', ui-monospace, Consolas, monospace;
+  --ui-font-mono: 'IBM Plex Mono', 'Cascadia Mono', ui-monospace, Consolas, monospace;
   --ui-fs-xs: 12px;
   --ui-fs-sm: 13px;
   --ui-fs-base: 14px;
   --ui-fs-md: 16px;
   --ui-fs-lg: 20px;
   --ui-fs-xl: 28px;
+  --ui-fs-kpi: 24px;
+  --ui-fs-verdict: 18px;
 
   --ui-ease: cubic-bezier(0.2, 0, 0, 1);
   --ui-dur-fast: 120ms;
   --ui-dur-base: 160ms;
 
   /* ═════ Composants ═════ */
-  --ui-pane-header-h: 32px;
+  --ui-pane-header-h: 36px;
   --ui-splitter-w: 5px;
   --ui-table-rule: var(--ui-text);
   --ui-table-zebra: transparent;
   --ui-console-bg: var(--ui-bg-sunken);
   --ui-console-prompt: var(--ui-accent);
-  --ui-menu-item-h: 28px;
+  --ui-menu-item-h: 32px;
   --ui-dialog-w: 560px;
 
-  --pad-comfy: 0.875rem;
+  --pad-comfy: 1rem;
   --content-max-w: min(1600px, 96vw);
 
   color-scheme: dark;
@@ -176,86 +156,108 @@
 }
 
 :root[data-theme='light'] {
-  --ui-bg-sunken: var(--p-paper-200);
-  --ui-bg-app: var(--p-paper-100);
-  --ui-bg-panel: var(--p-paper-50);
-  --ui-bg-raised: var(--p-paper-0);
-  --ui-bg-hover: #eeebe3;
-  --ui-bg-overlay: var(--p-paper-0);
-  --ui-bg-input: var(--p-paper-0);
-  --ui-backdrop: rgba(23, 20, 15, 0.32);
-  --ui-bg-na: rgba(133, 84, 9, 0.07);
-  --ui-bg-col-selected: rgba(184, 50, 26, 0.04);
+  --ui-bg-frame: #e9e6df;
+  --ui-bg-sunken: #f4f2ed;
+  --ui-bg-app: #fcfbf8;
+  --ui-bg-panel: #ffffff;
+  --ui-bg-raised: #ffffff;
+  --ui-bg-hover: #efece5;
+  --ui-bg-overlay: #ffffff;
+  --ui-bg-input: #ffffff;
+  --ui-backdrop: rgba(27, 31, 36, 0.3);
+  --ui-bg-na: #f6e7d3;
+  --ui-bg-col-selected: rgba(44, 73, 184, 0.05);
 
-  --ui-border: rgba(23, 20, 15, 0.11);
-  --ui-border-strong: rgba(23, 20, 15, 0.22);
-  --ui-border-focus: rgba(184, 50, 26, 0.6);
+  --ui-border: #dcd7cc;
+  --ui-border-strong: #8f887a;
+  --ui-border-focus: #2c49b8;
 
-  --ui-text: var(--p-ink-900);
-  --ui-text-secondary: var(--p-ink-700);
-  --ui-text-muted: var(--p-ink-500);
-  --ui-text-faint: var(--p-ink-400);
-  --ui-text-inverse: var(--p-paper-50);
+  --ui-text: #1b1f24;
+  --ui-text-secondary: #4a525d;
+  --ui-text-muted: #5f6772;
+  --ui-text-faint: #6b737d;
+  --ui-text-inverse: #fcfbf8;
 
-  /* Vermillon instrument : 5,9:1 sur papier (WCAG AA) */
-  --ui-accent: var(--p-vermilion-500);
-  --ui-accent-hover: var(--p-vermilion-600);
-  --ui-accent-soft: rgba(184, 50, 26, 0.08);
-  --ui-accent-text: var(--p-vermilion-600);
+  /* Encre bleue : 7,6:1 sur papier (WCAG AAA) */
+  --ui-accent: #2c49b8;
+  --ui-accent-hover: #22399a;
+  --ui-accent-soft: #e3e8fa;
+  --ui-accent-text: #2c49b8;
   --ui-on-accent: #ffffff;
 
-  --ui-success: var(--p-forest-600);
-  --ui-success-soft: rgba(47, 107, 63, 0.09);
-  --ui-warning: var(--p-ochre-600);
-  --ui-warning-soft: rgba(133, 84, 9, 0.09);
-  --ui-danger: var(--p-crimson-600);
-  --ui-danger-soft: rgba(160, 24, 47, 0.08);
-  --ui-info: var(--p-ink-blue-600);
-  --ui-info-soft: rgba(31, 78, 121, 0.08);
+  --ui-verdict: #1b1f24;
+  --ui-success: #1d7447;
+  --ui-success-soft: #e1f1e7;
+  --ui-warning: #8d5a00;
+  --ui-warning-soft: #f8ecd2;
+  --ui-danger: #b0303a;
+  --ui-danger-soft: #f7e0e1;
+  --ui-info: #22678c;
+  --ui-info-soft: #dfeef6;
+  --ui-methodo: #6a45ad;
+  --ui-methodo-soft: #ece5f8;
 
-  --ui-type-continuous: var(--p-ink-blue-600);
-  --ui-type-discrete: var(--p-lagoon-600);
-  --ui-type-categorical: var(--p-ochre-600);
-  --ui-type-binary: var(--p-forest-600);
-  --ui-type-temporal: var(--p-violet-600);
-  --ui-type-identifier: var(--p-ink-500);
+  --ui-type-continuous: #0072b2;
+  --ui-type-discrete: #3d95c9;
+  --ui-type-categorical: #b0578b;
+  --ui-type-binary: #c97f00;
+  --ui-type-temporal: #00876a;
+  --ui-type-identifier: #5f6772;
 
-  --ui-chart-1: #b8321a;
-  --ui-chart-2: #1f4e79;
-  --ui-chart-3: #c08a1e;
-  --ui-chart-4: #3e7d5a;
-  --ui-chart-5: #6b4c8a;
-  --ui-chart-6: #2e8b9a;
-  --ui-chart-7: #8c5a3c;
-  --ui-chart-8: #5e5a52;
-  --ui-seq-1: #f3ddd5;
-  --ui-seq-2: #e3a795;
-  --ui-seq-3: #cf6b52;
-  --ui-seq-4: #b8321a;
-  --ui-seq-5: #7e1f0e;
-  --ui-div-neg: #1f4e79;
-  --ui-div-mid: #f6f4ee;
-  --ui-div-pos: #b8321a;
-  --ui-chart-grid: rgba(23, 20, 15, 0.07);
-  --ui-chart-axis: rgba(23, 20, 15, 0.25);
+  --ui-fam-decrire: #5c6672;
+  --ui-fam-relier: #3d95c9;
+  --ui-fam-comparer: #c97f00;
+  --ui-fam-modeliser: #0072b2;
+  --ui-fam-reduire: #b0578b;
+  --ui-fam-temps: #00876a;
+  --ui-fam-simuler: #c45200;
+  --ui-fam-code: #3a4350;
 
-  --ui-shadow-md: 0 2px 8px rgba(23, 20, 15, 0.08);
-  --ui-shadow-lg: 0 12px 32px rgba(23, 20, 15, 0.14);
+  --ui-chart-1: #0072b2;
+  --ui-chart-2: #c97f00;
+  --ui-chart-3: #00876a;
+  --ui-chart-4: #c45200;
+  --ui-chart-5: #3d95c9;
+  --ui-chart-6: #b0578b;
+  --ui-chart-7: #5c6672;
+  --ui-chart-8: #8f887a;
+  --ui-seq-1: #e3eef7;
+  --ui-seq-2: #a9cbe6;
+  --ui-seq-3: #5d9fd0;
+  --ui-seq-4: #0072b2;
+  --ui-seq-5: #004a75;
+  --ui-div-neg: #0072b2;
+  --ui-div-mid: #fcfbf8;
+  --ui-div-pos: #c45200;
+  --ui-chart-band: rgba(0, 114, 178, 0.14);
+  --ui-chart-grid: rgba(27, 31, 36, 0.07);
+  --ui-chart-axis: rgba(27, 31, 36, 0.28);
+
+  --ui-shadow-md: 0 8px 24px rgba(27, 31, 36, 0.16), 0 1px 2px rgba(27, 31, 36, 0.12);
+  --ui-shadow-lg: 0 8px 24px rgba(27, 31, 36, 0.16), 0 1px 2px rgba(27, 31, 36, 0.12);
 
   color-scheme: light;
   accent-color: var(--ui-accent);
 }
 
+/* Densité confortable (défaut) : l'écran respire, une information à la fois. */
 :root[data-density='comfortable'] {
-  --ui-row-h: 36px;
+  --ui-row-h: 38px;
   --ui-control-h: 32px;
   --ui-pad-x: 16px;
-  --ui-pad-y: 10px;
+  --ui-pad-y: 12px;
   --ui-menu-item-h: 32px;
 }
 
+/* Densité compacte : pour les grands tableaux et les écrans de portable. */
 :root[data-density='compact'] {
-  --ui-row-h: 30px;
+  --ui-row-h: 32px;
   --ui-control-h: 28px;
+  --ui-pad-x: 12px;
+  --ui-pad-y: 8px;
+  --ui-menu-item-h: 28px;
+  --ui-gap-3: 12px;
+  --ui-gap-4: 16px;
+  --ui-gap-5: 24px;
   --pad-comfy: 0.75rem;
 }
