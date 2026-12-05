@@ -4,11 +4,13 @@ Ce script :
 1. Vérifie la présence du binaire Python compilé (backend/dist/openstats-backend/).
 2. Compile le frontend React et génère le paquet décompressé Electron (electron-builder --dir).
 3. Détecte le compilateur Inno Setup (ISCC.exe) sur le poste.
-4. Produit l'exécutable d'installation final (frontend/release/OpenStats_Setup_v1.0.0-rc.2.exe).
+4. Produit l'installateur final (frontend/release/OpenStats_Setup_v<version>.exe), la version
+   étant lue dans frontend/package.json.
 """
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
@@ -75,7 +77,8 @@ def main() -> int:
         return 1
 
     print(f"\n[3/3] Compilation de l'installateur Windows Inno Setup ({script_iss.name})...")
-    cmd_inno = [str(iscc_path), str(script_iss)]
+    version = json.loads((RACINE / "frontend" / "package.json").read_text(encoding="utf-8"))["version"]
+    cmd_inno = [str(iscc_path), f"/DMyAppVersion={version}", str(script_iss)]
     res_inno = subprocess.run(cmd_inno, cwd=str(RACINE))
     if res_inno.returncode != 0:
         print(f"[ERREUR] Échec de la compilation Inno Setup (code {res_inno.returncode})", file=sys.stderr)
@@ -87,7 +90,7 @@ def main() -> int:
         dernier = max(setups, key=lambda f: f.stat().st_mtime)
         taille_mo = dernier.stat().st_size / (1024 * 1024)
         print("\n" + "=" * 70)
-        print("  Installateur OpenStats Desktop généré avec succès !")
+        print("  Installateur OpenStats généré")
         print("=" * 70)
         print(f"Fichier : {dernier}")
         print(f"Taille  : {taille_mo:.1f} Mo")

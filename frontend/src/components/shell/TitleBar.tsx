@@ -40,8 +40,8 @@ export default function TitleBar(props: Props) {
         <Link to="/" className="os-brand ui-focusable" title="OpenStats">
           <span className="os-brand-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-              <path d="M4 17c3 0 4-9 7.5-9S16 15 20 15" />
-              <circle cx="20" cy="15" r="1.9" fill="var(--ui-accent)" stroke="none" />
+              <path d="M4.5 16.5c3.4 0 4.1-9 7.5-9s4.1 6.75 7.5 6.75" />
+              <circle cx="19.5" cy="14.25" r="2" fill="var(--ui-accent)" stroke="none" />
             </svg>
           </span>
           <span className="os-brand-name">OpenStats</span>

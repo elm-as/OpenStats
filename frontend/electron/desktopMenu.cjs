@@ -116,7 +116,7 @@ function buildDesktopMenu(mainWindow) {
               type: 'info',
               title: 'À propos d’OpenStats Desktop',
               message: `OpenStats Desktop v${app.getVersion()}`,
-              detail: 'Plateforme d’analyse statistique et de Data Science locale.\nElmasCore — Licence AGPLv3.',
+              detail: 'Plateforme d’analyse statistique et de Data Science locale.\nElmasCore · Licence AGPLv3.',
             });
           },
         },
