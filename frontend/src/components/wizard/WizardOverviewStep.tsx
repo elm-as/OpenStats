@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { EyeOff, ListFilter, Search, X } from 'lucide-react';
 import type { AnalysisCapability } from '../../types';
-import { CATEGORY_META } from './WizardTypes';
-import { FamilyRibbon } from './FamilyRibbon';
+import { FAMILY_META } from './WizardTypes';
+import { FamilyList } from './FamilyList';
 import { MethodCards, type CatalogFamily, type CatalogMethod } from './MethodCards';
 
 interface CapabilitySummary {
@@ -31,26 +31,20 @@ interface WizardOverviewStepProps {
 
 const normalize = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-/** Catalogue : ruban de familles illustrées, puis fiches des méthodes de la famille choisie. */
+/** Catalogue : les familles à gauche, les méthodes de la famille choisie à droite. */
 export function WizardOverviewStep(props: WizardOverviewStepProps) {
   const [query, setQuery] = useState('');
   const [chosenFamily, setChosenFamily] = useState<string | null>(null);
   const excludedCount = props.capabilities.summary.excluded_count ?? 0;
 
-  const families = useMemo<CatalogFamily[]>(() => Object.entries(CATEGORY_META)
+  // Ordre fixe des familles : on retrouve chaque méthode au même endroit.
+  const families = useMemo<CatalogFamily[]>(() => Object.entries(FAMILY_META)
     .map(([key, meta]) => ({ key, meta, analyses: props.grouped[key] ?? [] }))
-    .filter(family => family.analyses.length > 0)
-    // Familles exploitables d'abord ; les verrouillées ferment le ruban.
-    .sort((a, b) => Number(b.analyses.some(x => x.available)) - Number(a.analyses.some(x => x.available))),
+    .filter(family => family.analyses.length > 0),
   [props.grouped]);
 
-  // Par défaut : la famille la plus fournie, pour ouvrir sur un écran plein.
-  const richestFamily = useMemo(() => families.reduce<CatalogFamily | null>((best, family) => {
-    const count = family.analyses.filter(a => a.available).length;
-    const bestCount = best ? best.analyses.filter(a => a.available).length : -1;
-    return count > bestCount ? family : best;
-  }, null), [families]);
-  const activeFamily = families.find(f => f.key === chosenFamily) ?? richestFamily;
+  const firstUsable = families.find(f => f.analyses.some(a => a.available)) ?? families[0] ?? null;
+  const activeFamily = families.find(f => f.key === chosenFamily) ?? firstUsable;
   const needle = normalize(query.trim());
 
   const methods = useMemo<CatalogMethod[]>(() => {
@@ -67,15 +61,35 @@ export function WizardOverviewStep(props: WizardOverviewStepProps) {
     setQuery('');
   };
 
+  const includedCount = props.allColumns.length - excludedCount;
+
   return (
-    <div className="os-catalog">
-      <div className="os-cat-toolbar">
+    <div className="os-cat-layout">
+      <aside className="os-cat-side">
+        <span className="os-cat-side-title">Familles</span>
+        <FamilyList families={families} activeKey={needle ? null : activeFamily?.key ?? null} onSelect={selectFamily} />
+        <div className="os-cat-cols">
+          <span className="os-cat-side-title">Colonnes prises en compte</span>
+          <p className="ui-num">{includedCount} sur {props.allColumns.length}</p>
+          <button
+            type="button"
+            onClick={() => props.setShowColumnFilter(!props.showColumnFilter)}
+            className="ui-btn ui-btn-ghost ui-focusable"
+            aria-expanded={props.showColumnFilter}
+          >
+            <ListFilter className="w-3.5 h-3.5" aria-hidden="true" />
+            {props.showColumnFilter ? 'Masquer la liste' : 'Choisir les colonnes'}
+          </button>
+        </div>
+      </aside>
+
+      <div className="os-catalog">
         <label className="os-cat-search">
           <Search aria-hidden="true" />
           <input
             value={query}
             onChange={event => setQuery(event.target.value)}
-            placeholder="Chercher une méthode : régression, khi-deux, ACP…"
+            placeholder="Chercher une méthode : régression, khi-deux, ACP, Kaplan-Meier…"
             aria-label="Chercher une méthode"
           />
           {query && (
@@ -84,59 +98,45 @@ export function WizardOverviewStep(props: WizardOverviewStepProps) {
             </button>
           )}
         </label>
-        <span className="os-cat-tally ui-num">
-          <strong>{props.availableCount}</strong> méthodes applicables sur {props.totalCount}
-        </span>
-        <button
-          type="button"
-          onClick={() => props.setShowColumnFilter(!props.showColumnFilter)}
-          className={`ui-btn ui-focusable${props.showColumnFilter ? ' ui-btn-primary' : ''}`}
-          aria-expanded={props.showColumnFilter}
-        >
-          <ListFilter className="w-3.5 h-3.5" aria-hidden="true" />
-          Colonnes{excludedCount > 0 && <span className="ui-num"> · {excludedCount} exclue{excludedCount > 1 ? 's' : ''}</span>}
-        </button>
-      </div>
 
-      {props.showColumnFilter && (
-        <section className="os-cat-columns" aria-label="Colonnes prises en compte">
-          <header>
-            <span>Colonnes prises en compte</span>
-            <button type="button" onClick={props.onIncludeAll} className="ui-btn ui-btn-ghost ui-focusable">Tout inclure</button>
-            <button type="button" onClick={props.onExcludeAll} className="ui-btn ui-btn-ghost ui-focusable">Tout exclure</button>
-          </header>
-          <div className="os-cat-columns-grid ui-scroll">
-            {props.allColumns.map(col => {
-              const isExcluded = props.excludedSet.has(col);
-              return (
-                <label key={col} className={isExcluded ? 'is-excluded' : undefined}>
-                  <input type="checkbox" checked={!isExcluded} onChange={() => props.onToggleColumn(col)} />
-                  <span>{col}</span>
-                  {isExcluded && <EyeOff aria-hidden="true" />}
-                </label>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      <FamilyRibbon families={families} activeKey={needle ? null : activeFamily?.key ?? null} onSelect={selectFamily} />
-
-      <div className="os-family-title">
-        {needle ? (
-          <>
-            <h2>Résultats</h2>
-            <span className="ui-num">{methods.length} méthode{methods.length > 1 ? 's' : ''} pour « {query.trim()} »</span>
-          </>
-        ) : activeFamily && (
-          <>
-            <h2>{activeFamily.meta.label}</h2>
-            <span>{activeFamily.meta.blurb}</span>
-          </>
+        {props.showColumnFilter && (
+          <section className="os-cat-columns" aria-label="Colonnes prises en compte">
+            <header>
+              <span>Colonnes prises en compte</span>
+              <button type="button" onClick={props.onIncludeAll} className="ui-btn ui-btn-ghost ui-focusable">Tout inclure</button>
+              <button type="button" onClick={props.onExcludeAll} className="ui-btn ui-btn-ghost ui-focusable">Tout exclure</button>
+            </header>
+            <div className="os-cat-columns-grid ui-scroll">
+              {props.allColumns.map(col => {
+                const isExcluded = props.excludedSet.has(col);
+                return (
+                  <label key={col} className={isExcluded ? 'is-excluded' : undefined}>
+                    <input type="checkbox" checked={!isExcluded} onChange={() => props.onToggleColumn(col)} />
+                    <span>{col}</span>
+                    {isExcluded && <EyeOff aria-hidden="true" />}
+                  </label>
+                );
+              })}
+            </div>
+          </section>
         )}
-      </div>
 
-      <MethodCards methods={methods} onSelectAnalysis={props.onSelectAnalysis} />
+        <div className="os-family-title">
+          {needle ? (
+            <>
+              <h2>Résultats</h2>
+              <span className="ui-num">{methods.length} méthode{methods.length > 1 ? 's' : ''} pour « {query.trim()} »</span>
+            </>
+          ) : activeFamily && (
+            <>
+              <h2>{activeFamily.meta.label}</h2>
+              <span>{activeFamily.meta.blurb}</span>
+            </>
+          )}
+        </div>
+
+        <MethodCards methods={methods} onSelectAnalysis={props.onSelectAnalysis} />
+      </div>
     </div>
   );
 }

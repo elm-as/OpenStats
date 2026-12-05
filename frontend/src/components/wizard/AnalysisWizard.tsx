@@ -15,7 +15,7 @@ import {
   subscribeWizardStore,
   updateWizardSession,
 } from './wizardSessionStore';
-import type { WizardStep } from './WizardTypes';
+import { FAMILY_OF, type WizardStep } from './WizardTypes';
 
 interface Props {
   datasetId: string;
@@ -100,8 +100,11 @@ export default function AnalysisWizard({ datasetId }: Props) {
     if (!capabilities) return {};
     const groups: Record<string, AnalysisCapability[]> = {};
     for (const a of capabilities.analyses) {
-      if (!groups[a.category]) groups[a.category] = [];
-      groups[a.category].push(a);
+      // Les transformations se font dans Données › Nettoyer.
+      if (a.category === 'transformation') continue;
+      const family = FAMILY_OF[a.category] ?? 'decrire';
+      if (!groups[family]) groups[family] = [];
+      groups[family].push(a);
     }
     return groups;
   }, [capabilities]);

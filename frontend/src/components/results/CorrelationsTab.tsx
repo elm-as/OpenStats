@@ -168,7 +168,7 @@ export function CorrelationsTab({ result }: { result?: any }) {
                   <tr key={i}>
                     <td className="ui-mono">{pair.var1}</td>
                     <td className="ui-mono">{pair.var2}</td>
-                    <td className="ui-td-num font-bold" style={{ color: pair.coefficient > 0 ? 'var(--ui-success)' : 'var(--ui-danger)' }}>
+                    <td className="ui-td-num font-bold" style={{ color: pair.coefficient > 0 ? 'var(--ui-div-pos)' : 'var(--ui-div-neg)' }}>
                       {pair.coefficient > 0 ? `+${pair.coefficient.toFixed(3)}` : pair.coefficient.toFixed(3)}
                     </td>
                     <td className="ui-td-num">

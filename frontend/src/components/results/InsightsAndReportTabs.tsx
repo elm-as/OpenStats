@@ -65,14 +65,14 @@ export function ShapTab({ result }: { result?: ShapResult }) {
                   <div
                     className="h-full"
                     style={{
-                      background: item.shap_value >= 0 ? 'var(--ui-success)' : 'var(--ui-danger)',
+                      background: item.shap_value >= 0 ? 'var(--ui-div-pos)' : 'var(--ui-div-neg)',
                       width: `${Math.min(Math.abs(item.shap_value) * 100, 100)}%`,
                     }}
                   />
                 </div>
                 <span
                   className="w-16 text-right font-semibold"
-                  style={{ color: item.shap_value >= 0 ? 'var(--ui-success)' : 'var(--ui-danger)' }}
+                  style={{ color: item.shap_value >= 0 ? 'var(--ui-div-pos)' : 'var(--ui-div-neg)' }}
                 >
                   {item.shap_value.toFixed(3)}
                 </span>

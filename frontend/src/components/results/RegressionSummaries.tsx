@@ -109,7 +109,7 @@ export function LogitSummaryView({ logitSummary }: { logitSummary: any }) {
                   <td className="ui-td-num p-2.5 font-bold ui-t-accent">{or.odds_ratio}</td>
                   <td
                     className="ui-td-num p-2.5 font-bold"
-                    style={{ color: or.p_value !== undefined && or.p_value < 0.05 ? 'var(--ui-success)' : 'var(--ui-warning)' }}
+                    style={{ color: or.p_value !== undefined && or.p_value < 0.05 ? 'var(--ui-text)' : 'var(--ui-text-muted)', fontWeight: or.p_value !== undefined && or.p_value < 0.05 ? 600 : 400 }}
                   >
                     {or.p_value !== undefined ? (or.p_value < 0.0001 ? '< 0.0001' : or.p_value.toFixed(4)) : '—'}
                   </td>
@@ -187,7 +187,7 @@ export function OlsSummaryView({ regSummary }: { regSummary: any }) {
                     const isSig = c.robust_significant !== undefined ? c.robust_significant : c.significant;
                     const pVal = c.robust_p_value !== undefined ? c.robust_p_value : c.p_value;
                     return (
-                      <tr key={i} style={isSig ? { background: 'var(--ui-success-soft)' } : undefined}>
+                      <tr key={i} style={isSig ? { boxShadow: 'inset 3px 0 0 var(--ui-verdict)' } : undefined}>
                         <td className="p-2.5 font-medium" style={{ color: 'var(--ui-text)' }}>{c.variable}</td>
                         <td className="ui-td-num p-2.5 font-bold ui-t-accent">
                           {c.coefficient > 0 ? `+${c.coefficient.toFixed(4)}` : c.coefficient.toFixed(4)}
@@ -204,7 +204,7 @@ export function OlsSummaryView({ regSummary }: { regSummary: any }) {
                         </td>
                         <td
                           className="ui-td-num p-2.5 font-bold"
-                          style={{ color: pVal < 0.05 ? 'var(--ui-success)' : 'var(--ui-warning)' }}
+                          style={{ color: pVal < 0.05 ? 'var(--ui-text)' : 'var(--ui-text-muted)', fontWeight: pVal < 0.05 ? 600 : 400 }}
                         >
                           {pVal < 0.0001 ? '< 0.0001' : pVal?.toFixed(4)}
                         </td>

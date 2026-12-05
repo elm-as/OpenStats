@@ -1,6 +1,6 @@
 import { ArrowLeft, Lock, ChevronRight, BarChart3 } from 'lucide-react';
 import type { AnalysisCapability } from '../../types';
-import { CATEGORY_META, ICON_MAP } from './WizardTypes';
+import { FAMILY_META, ICON_MAP } from './WizardTypes';
 
 interface WizardSelectStepProps {
   selectedCategory: string | null;
@@ -22,7 +22,7 @@ export function WizardSelectStep(props: WizardSelectStepProps) {
         </button>
       </div>
 
-      {Object.entries(CATEGORY_META).map(([catKey, meta]) => {
+      {Object.entries(FAMILY_META).map(([catKey, meta]) => {
         const analyses = props.grouped[catKey];
         if (!analyses || analyses.length === 0) return null;
         if (props.selectedCategory && catKey !== props.selectedCategory) return null;
