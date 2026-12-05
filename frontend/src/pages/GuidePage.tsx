@@ -53,11 +53,9 @@ export default function GuidePage() {
             style={{ borderBottom: '1px solid var(--ui-border)', background: 'var(--ui-bg-sunken)' }}
           >
             <div className="flex items-center justify-between gap-2">
-              <h1 className="font-semibold ui-t" style={{ fontSize: 'var(--ui-fs-sm)' }}>
-                Guide des méthodes
-              </h1>
-              <span className="ui-mono ui-num ui-t-faint">
-                {filteredAnalyses.length}/{ANALYSES_DATA.length}
+              <span className="ui-t-muted" style={{ fontSize: 'var(--ui-fs-sm)' }}>Méthodes</span>
+              <span className="ui-num ui-t-faint">
+                {filteredAnalyses.length} sur {ANALYSES_DATA.length}
               </span>
             </div>
 

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  Clock, RotateCcw, FileText, GitBranch, ChevronDown, ChevronRight,
+  RotateCcw, FileText, GitBranch, ChevronDown, ChevronRight,
   CheckCircle2, XCircle, Loader2, Activity,
 } from 'lucide-react';
 import {
@@ -52,52 +52,47 @@ export default function HistoryPanel({ datasetId }: Props) {
   const { data: audit } = useGetAuditTrailQuery({ id: datasetId });
   const [restoreVersion, { isLoading: restoring }] = useRestoreVersionMutation();
 
-  const tabs: { key: Tab; label: string; icon: React.ReactNode; count?: number }[] = [
-    { key: 'history', label: 'Analyses', icon: <Activity size={14} />, count: history?.length },
-    { key: 'versions', label: 'Versions', icon: <GitBranch size={14} />, count: versions?.length },
-    { key: 'audit', label: 'Audit', icon: <FileText size={14} />, count: audit?.length },
+  const tabs: { key: Tab; label: string; hint: string; icon: typeof Activity; count?: number }[] = [
+    { key: 'history', label: 'Analyses', hint: 'Ce qui a été calculé, avec ses paramètres', icon: Activity, count: history?.length },
+    { key: 'versions', label: 'Versions', hint: 'Chaque nettoyage crée une version restaurable', icon: GitBranch, count: versions?.length },
+    { key: 'audit', label: 'Journal', hint: 'Toutes les actions sur ce jeu, dans l’ordre', icon: FileText, count: audit?.length },
   ];
 
   return (
-    <div className="ui-panel overflow-hidden">
-      <header className="ui-panel-header">
-        <span className="flex items-center gap-1.5" style={{ color: 'var(--ui-text)' }}>
-          <Clock size={14} style={{ color: 'var(--ui-accent)' }} />
-          Historique &amp; traçabilité
-        </span>
-      </header>
+    <div className="os-split">
+      <nav className="os-split-nav" aria-label="Historique du jeu">
+        {tabs.map(t => (
+          <button
+            key={t.key}
+            type="button"
+            className="os-split-nav-item ui-focusable"
+            aria-current={tab === t.key ? 'true' : undefined}
+            onClick={() => setTab(t.key)}
+          >
+            <t.icon aria-hidden="true" />
+            <span>
+              <span className="os-split-nav-label">
+                {t.label}
+                {t.count != null && <span className="ui-num ui-t-muted"> · {t.count}</span>}
+              </span>
+              <span className="os-split-nav-hint">{t.hint}</span>
+            </span>
+          </button>
+        ))}
+      </nav>
 
-      <div className="p-3 space-y-3">
-        <div
-          className="flex gap-1 p-1 rounded-[var(--ui-radius-sm)]"
-          style={{ background: 'var(--ui-bg-sunken)', border: '1px solid var(--ui-border)' }}
-        >
-          {tabs.map(t => (
-            <button
-              key={t.key}
-              onClick={() => setTab(t.key)}
-              className={`ui-btn flex-1 justify-center text-xs ${tab === t.key ? 'ui-btn-primary' : 'ui-btn-ghost'}`}
-            >
-              {t.icon}
-              {t.label}
-              {t.count != null && <span className="ui-tag ui-num">{t.count}</span>}
-            </button>
-          ))}
-        </div>
-
-        <div className="max-h-[500px] overflow-y-auto ui-scroll">
-          {tab === 'history' && (
-            <HistoryTab entries={history ?? []} expandedId={expandedId} onToggle={setExpandedId} />
-          )}
-          {tab === 'versions' && (
-            <VersionsTab
-              versions={versions ?? []}
-              onRestore={v => restoreVersion({ id: datasetId, versionNumber: v })}
-              restoring={restoring}
-            />
-          )}
-          {tab === 'audit' && <AuditTab entries={audit ?? []} />}
-        </div>
+      <div className="os-split-body">
+        {tab === 'history' && (
+          <HistoryTab entries={history ?? []} expandedId={expandedId} onToggle={setExpandedId} />
+        )}
+        {tab === 'versions' && (
+          <VersionsTab
+            versions={versions ?? []}
+            onRestore={v => restoreVersion({ id: datasetId, versionNumber: v })}
+            restoring={restoring}
+          />
+        )}
+        {tab === 'audit' && <AuditTab entries={audit ?? []} />}
       </div>
     </div>
   );
@@ -111,7 +106,7 @@ function HistoryTab(props: {
   if (props.entries.length === 0) return <EmptyState message="Aucune analyse exécutée." />;
 
   return (
-    <div className="space-y-1.5">
+    <div className="flex flex-col gap-2">
       {props.entries.map(e => {
         const expanded = props.expandedId === e.id;
         return (
@@ -163,7 +158,7 @@ function VersionsTab(props: {
   if (props.versions.length === 0) return <EmptyState message="Aucune version disponible." />;
 
   return (
-    <div className="space-y-1.5">
+    <div className="flex flex-col gap-2">
       {[...props.versions].reverse().map((v, i) => (
         <div
           key={v.id}
@@ -205,7 +200,7 @@ function AuditTab({ entries }: { entries: AuditLogEntry[] }) {
   if (entries.length === 0) return <EmptyState message="Aucune action enregistrée." />;
 
   return (
-    <div className="space-y-1.5">
+    <div className="flex flex-col gap-2">
       {entries.map(e => (
         <div key={e.id} className="ui-panel px-3 py-2">
           <div className="flex items-center gap-2">
