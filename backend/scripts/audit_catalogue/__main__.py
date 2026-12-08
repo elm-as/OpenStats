@@ -86,6 +86,10 @@ def main() -> int:
     from scripts.audit_catalogue.rapport import ecrire_json, ecrire_matrice
 
     chemins = {cle: (CORPUS / f"openstats_{cle}.csv", None) for cle in ("clients", "series", "panel")}
+    if not all(chemin.exists() for chemin, _ in chemins.values()):
+        # Le corpus n'est pas versionné : on le régénère (générateurs déterministes).
+        from scripts.demo_dataset.__main__ import main as generer_corpus
+        generer_corpus(["demo_dataset", str(CORPUS)])
     contexte = Contexte(application.test_client(), chemins)
     debut = time.perf_counter()
     familles = [f.strip() for f in arguments.familles.split(",") if f.strip()]

@@ -113,6 +113,7 @@ class TransformApplySchema(Schema):
 
 class PCASchema(Schema):
     columns = fields.List(fields.String(), load_default=None)
+    exclude = fields.List(fields.String(), load_default=None)
     n_components = fields.Integer(load_default=None, validate=validate.Range(min=1, max=50))
 
 

@@ -21,6 +21,15 @@ interface UseCanvasGraphProps {
   onResetPipeline: () => void;
 }
 
+/**
+ * Les blocs exposent des ports nommés (« in », « out ») ; un lien de modèle
+ * qui ne les désigne pas n'était pas toujours rattaché, et seuls certains
+ * liens s'affichaient.
+ */
+function withPorts(edge: Edge): Edge {
+  return { ...edge, sourceHandle: edge.sourceHandle ?? 'out', targetHandle: edge.targetHandle ?? 'in' };
+}
+
 export function useCanvasGraph({ onResetPipeline }: UseCanvasGraphProps) {
   const initialSnapshot = getCanvasSessionSnapshot();
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
@@ -165,7 +174,7 @@ export function useCanvasGraph({ onResetPipeline }: UseCanvasGraphProps) {
               getConnectedDatasetId,
             },
           }));
-          const templateEdges = (payload.edges || []).map((e: any) => ({
+          const templateEdges = (payload.edges || []).map((e: any) => withPorts({
             ...e,
             type: 'animatedDataEdge',
           }));
@@ -295,7 +304,7 @@ function resolveEdgeStyle(sourceType?: string): { color: string; speed: string; 
       idCounter = maxId + 1;
 
       setNodes(injectedNodes);
-      setEdges(templateEdges);
+      setEdges(templateEdges.map(withPorts));
       onResetPipeline();
     },
     [setNodes, setEdges, onNodeDataChange, onNodeDelete, getConnectedDatasetId, onResetPipeline]

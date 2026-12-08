@@ -63,6 +63,8 @@ def _sanitize(obj, depth=0):
         return obj
     if isinstance(obj, float):
         return None if (np.isnan(obj) or np.isinf(obj)) else obj
+    if isinstance(obj, np.bool_):
+        return bool(obj)
     if isinstance(obj, (np.integer,)):
         return int(obj)
     if isinstance(obj, (np.floating,)):

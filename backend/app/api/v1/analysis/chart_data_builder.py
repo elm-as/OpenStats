@@ -66,6 +66,8 @@ def _infer_auto_chart_type(req: _ChartRequest) -> str:
 
 def _build_distribution_data(req: _ChartRequest) -> dict[str, Any] | None:
     if req.x_col and req.x_col in req.df.columns:
+        if req.chart_type in ("box", "violin"):
+            return _build_grouped_distribution(req)
         return None
     valid_cols = [c for c in req.y_cols if c in req.df.columns]
     if not valid_cols:
@@ -75,6 +77,28 @@ def _build_distribution_data(req: _ChartRequest) -> dict[str, Any] | None:
         for _, row in req.df[valid_cols].dropna(how="all").iterrows()
     ]
     return {**req.base_result, "data": records, "series": valid_cols}
+
+
+def _build_grouped_distribution(req: _ChartRequest) -> dict[str, Any]:
+    """Une boîte par groupe : les valeurs brutes de chaque groupe, pas leur moyenne."""
+    y_col = next((c for c in req.y_cols if c in req.df.columns), None)
+    if y_col is None or not pd.api.types.is_numeric_dtype(req.df[y_col]):
+        return {"error": "Une variable numérique est requise pour une boîte à moustaches"}
+    frame = req.df[[req.x_col, y_col]].dropna()
+    top = frame[req.x_col].value_counts().head(req.top_n).index
+    groups = [
+        {"name": str(name), "values": [_safe_val(v) for v in values[y_col]]}
+        for name, values in frame[frame[req.x_col].isin(top)].groupby(req.x_col, sort=True)
+    ]
+    summary = [_box_summary(g["name"], pd.Series(g["values"], dtype=float)) for g in groups]
+    return {**req.base_result, "y_col": y_col, "data": summary, "groups": groups,
+            "series": [g["name"] for g in groups]}
+
+
+def _box_summary(name: str, values: pd.Series) -> dict[str, Any]:
+    q1, median, q3 = values.quantile([0.25, 0.5, 0.75])
+    return {"name": name, "n": int(values.size), "min": _safe_val(values.min()), "q1": _safe_val(q1),
+            "median": _safe_val(median), "q3": _safe_val(q3), "max": _safe_val(values.max())}
 
 
 def _build_pie_data(req: _ChartRequest) -> dict[str, Any]:

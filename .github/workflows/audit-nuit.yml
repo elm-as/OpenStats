@@ -1,0 +1,30 @@
+name: Audit du catalogue
+
+# Rejoue chaque analyse sur le corpus de démonstration et compare aux valeurs vraies.
+# Le fichier pièges (enquête privée) n'est pas disponible ici : --sans-pieges.
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.audit_catalogue --sans-pieges --sortie "$RUNNER_TEMP/audit"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-catalogue
+          path: ${{ runner.temp }}/audit

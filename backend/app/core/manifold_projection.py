@@ -10,11 +10,11 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from sklearn.cluster import DBSCAN
 from sklearn.manifold import TSNE
 from sklearn.preprocessing import StandardScaler
 
 from app.core.analysis_scope import variables_analysables
+from app.core.density_clustering import run_dbscan
 
 _MAX_ROWS = 500
 _MAX_POINTS = 300
@@ -38,7 +38,8 @@ def run_manifold_projection(df: pd.DataFrame) -> dict[str, Any]:
     scaled = StandardScaler().fit_transform(sub)
     perplexity = min(30, max(5, len(sub) - 1))
     coords = TSNE(n_components=2, perplexity=perplexity, random_state=42).fit_transform(scaled)
-    labels = DBSCAN(eps=0.5, min_samples=5).fit_predict(scaled)
+    density = run_dbscan(scaled)
+    labels = density["labels"]
 
     points = [
         {"x": round(float(x), 4), "y": round(float(y), 4), "cluster": int(label)}
@@ -55,5 +56,7 @@ def run_manifold_projection(df: pd.DataFrame) -> dict[str, Any]:
         "n_features": len(num_cols),
         "n_clusters": n_clusters,
         "n_noise_points": n_noise,
+        "dbscan_eps": density["eps"],
+        "warnings": density["warnings"],
         "points": points[:_MAX_POINTS],
     }

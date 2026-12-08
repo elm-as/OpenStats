@@ -104,13 +104,13 @@ def cas_reduire() -> list:
     """Analyses factorielles et classification non supervisée."""
     famille = "Réduire et grouper"
     cas = [
-        route(famille, "pca (REST)", "clients", ("POST", "/datasets/{id}/factor-analysis/pca", {})),
+        route(famille, "pca (REST)", "clients", ("POST", "/datasets/{id}/factor-analysis/pca", {"exclude": ["valeur_client"]})),
         route(famille, "ca (segment × canal)", "clients",
               ("POST", "/datasets/{id}/factor-analysis/ca", {"row_col": "segment", "col_col": "canal_prefere"})),
         route(famille, "mca", "clients",
               ("POST", "/datasets/{id}/factor-analysis/mca",
                {"columns": ["type_contrat", "region", "niveau_diplome", "genre"]})),
-        noeud(famille, "nœud pca", "clients", ("pca", {"nComponents": 3})),
+        noeud(famille, "nœud pca", "clients", ("pca", {"nComponents": 3, "targetCol": "valeur_client"})),
         noeud(famille, "nœud ca", "clients", ("ca", {"rowCol": "segment", "colCol": "canal_prefere"})),
         noeud(famille, "nœud mca", "clients", ("mca", {})),
         noeud(famille, "nœud hierarchicalClustering", "clients",

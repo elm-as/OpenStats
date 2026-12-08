@@ -29,7 +29,12 @@ export function ChartRenderer({
 }) {
   if (chartType === 'histogram' || chartType === 'box' || chartType === 'violin') {
     const cols = yCols || [];
-    const series = cols.map((col, i) => ({
+    const groups: { name: string; values: number[] }[] | undefined = (data as any).groups;
+    const series = groups ? groups.map((g, i) => ({
+      name: g.name,
+      values: g.values.filter((v) => typeof v === 'number'),
+      color: SCI_COLORS[i % SCI_COLORS.length],
+    })) : cols.map((col, i) => ({
       name: col,
       values: ((data as any).data?.map((r: any) => r[col]) ?? []).filter(
         (v: any) => typeof v === 'number'

@@ -155,7 +155,9 @@ function DnDFlow() {
         >
           <TemplateSelector
             onSelect={(templateNodes, templateEdges) => {
-              graph.loadTemplate(templateNodes, templateEdges);
+              // Les positions des modèles laissent moins de place que la largeur
+              // d'un bloc : on les recalcule pour que chaque lien reste visible.
+              graph.loadTemplate(computeAutoLayout(templateNodes, templateEdges), templateEdges);
               requestAnimationFrame(() => {
                 graph.reactFlowInstance?.fitView({ maxZoom: 1, padding: 0.16, duration: 150 });
               });
