@@ -32,37 +32,63 @@ def _texte_methodologie(observations: dict) -> str:
     return str(_etapes(observations, "piege")).lower()
 
 
+def _constats(obs: dict, jeu: str, code: str) -> list:
+    corps = obs.get(f"controles_lignes:{jeu}") or {}
+    return [f for f in corps.get("findings") or [] if f.get("code") == code]
+
+
+def _actions_correction(obs: dict) -> list:
+    correction = (_etapes(obs, "piege").get("correction") or {}).get("data") or {}
+    return [a["action"] for i in correction.get("iterations", []) if i.get("kept", True) for a in i.get("applied", [])]
+
+
 def juger_sentinelle(obs: dict) -> tuple[str, str]:
     ligne = obs["ligne_sentinelle"]
     piege, temoin = _problemes(obs, "piege"), _problemes(obs, "temoin")
-    correction = (_etapes(obs, "piege").get("correction") or {}).get("data") or {}
-    actions = [a["action"] for i in correction.get("iterations", []) for a in i.get("applied", [])]
-    apres = obs["nettoyage_auto"]["apres"]["max_notes"]
-    constat = (f"ligne Excel {ligne['ligne_excel']} (1e8 sur 14 notes et 2 retards, 1e11 km). Avec elle : "
-               f"{len(piege)} problèmes ({_compter(piege, 'collinearity')} colinéarités bloquantes, "
-               f"{_compter(piege, 'skewed')} asymétries) ; sans elle : {len(temoin)} problèmes "
-               f"({_compter(temoin, 'collinearity')} colinéarité). Aucun message ne désigne la ligne. "
-               f"La boucle applique {actions.count('log1p')} log1p sur des notes 0-5 et masque le symptôme ; "
-               f"le nettoyage automatique plafonne la ligne (max des notes {max(apres.values()):.0f}) sans le dire. "
-               f"La route des corrélations tire 30 000 lignes au hasard et ne voit pas la ligne.")
-    return "Partiel", constat
+    lignes_vues = [r.get("line") for f in _constats(obs, "piege", "sentinel_row") for r in f.get("rows", [])]
+    faux_temoin = _constats(obs, "temoin", "sentinel_row")
+    nommee = ligne["ligne_excel"] in lignes_vues
+    dans_methodo = _compter(piege, "sentinel_row") > 0
+    retiree = "drop_rows" in _actions_correction(obs)
+    apres = obs["nettoyage_auto"]["apres"]
+    nettoyee = apres["lignes"] == ligne["lignes"] - 1 and max(apres["max_notes"].values()) <= 5
+    constat = (f"ligne Excel {ligne['ligne_excel']} : contrôles par ligne {'la nomment' if nommee else 'ne la nomment pas'} "
+               f"(lignes signalées {lignes_vues}, {len(faux_temoin)} sur le témoin) ; méthodologie : "
+               f"{'problème sentinel_row' if dans_methodo else 'pas de problème dédié'}, "
+               f"{'ligne retirée par la boucle' if retiree else 'ligne gardée par la boucle'} "
+               f"({len(piege)} problèmes avec elle, {len(temoin)} sans) ; nettoyage automatique : "
+               f"{apres['lignes']} lignes, max des notes {max(apres['max_notes'].values()):.0f}.")
+    if nommee and dans_methodo and retiree and nettoyee and not faux_temoin:
+        return "Détecté", constat
+    return ("Partiel" if nommee or dans_methodo else "Raté"), constat
 
 
 def juger_modalites(obs: dict) -> tuple[str, str]:
-    avant = obs["nettoyage_auto"]["avant"]
-    apres = obs["nettoyage_auto"]["apres"]
-    return "Raté", (f"Gender {avant.get('modalites:Gender')}, Class {avant.get('modalites:Class')} : les modalités "
-                    f"MMMMM et XXXXXXXX (1 ligne chacune) passent sans alerte dans le profil, la méthodologie et "
-                    f"le nettoyage automatique (encore présentes après : {apres.get('modalites:Gender')}).")
+    avant, apres = obs["nettoyage_auto"]["avant"], obs["nettoyage_auto"]["apres"]
+    vues = {v for f in _constats(obs, "piege", "rare_modality") for v in f.get("params", {}).get("values", [])}
+    attendues = {"MMMMM", "XXXXXXXX"}
+    restantes = [c for c in ("Gender", "Type of Travel", "Class")
+                 if attendues & set(apres.get(f"modalites:{c}", {}))]
+    constat = (f"Gender {avant.get('modalites:Gender')}, Class {avant.get('modalites:Class')} : modalités signalées "
+               f"{sorted(vues) or 'aucune'} ; après nettoyage automatique, encore présentes dans {restantes or 'aucune colonne'}.")
+    if attendues <= vues and not restantes:
+        return "Détecté", constat
+    return ("Partiel" if vues & attendues else "Raté"), constat
 
 
 def juger_zeros(obs: dict) -> tuple[str, str]:
     avant = obs["nettoyage_auto"]["avant"]["zeros_notes"]
     apres = obs["nettoyage_auto"]["apres"]["zeros_notes"]
     modifies = {c: (avant[c], apres.get(c)) for c in avant if avant[c] != apres.get(c)}
-    return "Raté", (f"zéros (« non concerné ») traités comme des notes : wifi {avant.get('Inflight wifi service')}, "
-                    f"réservation {avant.get('Ease of Online booking')}. Le nettoyage automatique en relève certains "
-                    f"au 1er centile sans le signaler : {modifies}.")
+    colonnes = {c for f in _constats(obs, "piege", "zero_outside_scale") for c in f.get("columns", [])}
+    attendues = {"Inflight wifi service", "Ease of Online booking"}
+    constat = (f"zéros (« non concerné ») : wifi {avant.get('Inflight wifi service')}, réservation "
+               f"{avant.get('Ease of Online booking')} ; question posée sur {len(colonnes)} colonne(s) de notes "
+               f"({'dont' if attendues <= colonnes else 'sans'} wifi et réservation) ; zéros modifiés en silence "
+               f"par le nettoyage automatique : {modifies or 'aucun'}.")
+    if attendues <= colonnes and not modifies:
+        return "Détecté", constat
+    return ("Partiel" if colonnes else "Raté"), constat
 
 
 def juger_identifiants(obs: dict) -> tuple[str, str]:

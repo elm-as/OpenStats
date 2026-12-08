@@ -45,6 +45,21 @@ Constat de la revue (captures 1440 × 860, jeu `openstats_clients`) : les écran
 | B4 | Export fidèle | Export de Flux | Le script reprend variables, encodage, protocole et modèle, puis est rejoué pour comparer le score |
 | B5 | Décision chiffrée | Onglet du résultat de classification ou de régression | Calibration (Platt, isotonique), seuil (Youden, coûts), profit par politique, top-k, intervalles conformes |
 
+### B1 fait (2026-12-08)
+
+Domaine `app/core/row_checks`, route `GET /datasets/<id>/row-checks`, encadré « À vérifier avant d'analyser » dans Données › Nettoyer.
+
+| Contrôle | Règle | Correction |
+|---|---|---|
+| Ligne sentinelle | Valeur à plus de 100 fois le 99e centile, sans valeur intermédiaire (une longue traîne continue n'est pas visée) ; « code de saisie probable » seulement pour une valeur ronde ou faite de 9 | Ligne retirée par le nettoyage automatique et, en méthodologie, avant toute transformation |
+| Modalité invalide | Lettre répétée (« MMMMM ») portée par 3 lignes au plus | Déclarée manquante |
+| Catégorie très rare | Moins de 1 % et 3 lignes au plus, à côté d'au moins deux modalités majeures | Signalée seulement, jamais modifiée |
+| Zéro hors échelle | Notes 1 à K (K ≤ 7) avec des 0 à part | Question posée ; recodé seulement si l'utilisateur coche |
+| Doublons | Lignes identiques hors identifiants, à partir de 3 colonnes | Doublon retiré |
+| Influence | Écart de corrélation avec et sans les lignes sentinelles | Affiché |
+
+Sur le fichier piège, la gravité du diagnostic passe de 124 à 5,6 dès la première itération (une ligne retirée, trois modalités recodées) ; la boucle n'applique plus de log1p à des notes de 0 à 5. Audit des pièges : ligne sentinelle, modalités invalides et zéros « non concerné » passent à « Détecté » (pièges : 4 OK, 6 partiels, 2 ratés, contre 1, 7 et 4). Aucun signalement sur les trois jeux de démo. Sur 25 jeux du hub DataScience, restent des lignes de crypto-actifs aux valeurs réelles extrêmes (signalées « à vérifier », retirées par le nettoyage automatique) et des catégories rares légitimes (signalées, non modifiées).
+
 ## Phase D : méthodes métier
 
 | Lot | Méthodes | Projets du hub |

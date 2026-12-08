@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useAutoCleanMutation, useCleanDatasetMutation } from '../../store/api';
+import { useAutoCleanMutation, useCleanDatasetMutation, useGetRowChecksQuery } from '../../store/api';
+import RowChecksPanel from './RowChecksPanel';
 import type { CleaningResult, CleaningStepConfig } from '../../types';
 import { Settings, CheckCircle2, Play } from 'lucide-react';
 
@@ -12,13 +13,15 @@ export default function CleaningPanel({ datasetId, onCleaned }: Props) {
   const [autoClean, { isLoading: autoLoading }] = useAutoCleanMutation();
   const [cleanDataset, { isLoading: cleanLoading }] = useCleanDatasetMutation();
   const [result, setResult] = useState<CleaningResult | null>(null);
+  const { data: rowChecks } = useGetRowChecksQuery(datasetId);
+  const [zerosMissing, setZerosMissing] = useState(false);
   const [missingStrategy, setMissingStrategy] = useState('median');
   const [outlierMethod, setOutlierMethod] = useState('iqr');
   const [outlierTreatment, setOutlierTreatment] = useState('cap');
 
   const handleAutoClean = async () => {
     try {
-      const res = await autoClean(datasetId).unwrap();
+      const res = await autoClean({ id: datasetId, zerosMissing }).unwrap();
       setResult(res);
       onCleaned();
     } catch (err) {
@@ -27,7 +30,9 @@ export default function CleaningPanel({ datasetId, onCleaned }: Props) {
   };
 
   const handleCustomClean = async () => {
+    const rowActions = ['sentinel_row', 'rare_modality', ...(zerosMissing ? ['zero_outside_scale'] : [])];
     const pipeline: CleaningStepConfig[] = [
+      { step: 'row_checks', config: { actions: rowActions } },
       { step: 'deduplication', config: {} },
       { step: 'missing_values', config: { default_strategy: missingStrategy } },
       { step: 'outliers', config: { method: outlierMethod, treatment: outlierTreatment, threshold: 1.5 } },
@@ -45,6 +50,7 @@ export default function CleaningPanel({ datasetId, onCleaned }: Props) {
 
   return (
     <div className="space-y-3">
+      {rowChecks && <RowChecksPanel report={rowChecks} zerosMissing={zerosMissing} onZerosMissing={setZerosMissing} />}
       {/* Une seule action principale ; les réglages fins restent repliés. */}
       <section className="ui-panel overflow-hidden">
         <header className="ui-panel-header">
@@ -55,7 +61,7 @@ export default function CleaningPanel({ datasetId, onCleaned }: Props) {
         </header>
         <div className="p-3 space-y-3">
           <p className="text-xs ui-t-muted">
-            Supprime les doublons, complète les valeurs manquantes (médiane ou mode) et plafonne les valeurs
+            Retire les lignes aux valeurs hors d'échelle, supprime les doublons, complète les valeurs manquantes (médiane ou mode) et plafonne les valeurs
             très extrêmes (au-delà de 3 × l'écart interquartile). Les identifiants ne sont jamais modifiés.
           </p>
           <button

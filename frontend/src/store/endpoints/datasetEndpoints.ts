@@ -3,6 +3,7 @@ import type {
   DatasetDetail,
   PreviewData,
   CleaningResult,
+  RowChecksReport,
   DatasetVersion,
   AnalysisHistoryEntry,
   AuditLogEntry,
@@ -92,12 +93,18 @@ export const datasetEndpoints = baseApi.injectEndpoints({
       invalidatesTags: (_r, _e, { id }) => [{ type: 'Dataset', id }],
     }),
 
-    autoClean: builder.mutation<CleaningResult, string>({
-      query: id => ({
+    autoClean: builder.mutation<CleaningResult, { id: string; zerosMissing?: boolean }>({
+      query: ({ id, zerosMissing = false }) => ({
         url: `/datasets/${id}/clean/auto`,
         method: 'POST',
+        body: { zeros_missing: zerosMissing },
       }),
-      invalidatesTags: (_r, _e, id) => [{ type: 'Dataset', id }],
+      invalidatesTags: (_r, _e, { id }) => [{ type: 'Dataset', id }],
+    }),
+
+    getRowChecks: builder.query<RowChecksReport, string>({
+      query: id => `/datasets/${id}/row-checks`,
+      providesTags: (_r, _e, id) => [{ type: 'Dataset', id }],
     }),
 
     updateColumnType: builder.mutation<
@@ -209,6 +216,7 @@ export const {
   usePreviewDatasetQuery,
   useCleanDatasetMutation,
   useAutoCleanMutation,
+  useGetRowChecksQuery,
   useUpdateColumnTypeMutation,
   useGetDatasetVersionsQuery,
   useRestoreVersionMutation,

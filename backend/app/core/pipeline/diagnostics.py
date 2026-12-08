@@ -22,6 +22,7 @@ from app.core.pipeline.diagnostics_detectors import (
     detect_multicollinearity,
     detect_non_stationarity,
     detect_outliers,
+    detect_row_findings,
     detect_skewness,
 )
 from app.core.pipeline.diagnostics_models import (
@@ -52,6 +53,7 @@ def diagnose(df: pd.DataFrame, target: str | None = None,
     notes = notes if notes is not None else []
 
     issues: list[Issue] = []
+    issues += detect_row_findings(df)
     issues += detect_duplicates(df)
     issues += detect_constant_columns(df)
     issues += detect_high_cardinality(df)

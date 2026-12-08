@@ -11,6 +11,7 @@ from app.core.pipeline.diagnostics_detectors_quality import (
     detect_duplicates,
     detect_high_cardinality,
     detect_missing_values,
+    detect_row_findings,
 )
 from app.core.pipeline.diagnostics_detectors_statistical import (
     detect_heteroskedasticity,
@@ -25,6 +26,7 @@ __all__ = [
     "detect_constant_columns",
     "detect_high_cardinality",
     "detect_missing_values",
+    "detect_row_findings",
     "detect_outliers",
     "detect_skewness",
     "detect_multicollinearity",

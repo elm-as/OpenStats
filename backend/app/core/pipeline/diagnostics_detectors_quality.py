@@ -118,3 +118,44 @@ def detect_missing_values(df: pd.DataFrame) -> list[Issue]:
         ))
 
     return issues
+
+
+_ROW_SEVERITY = {"critique": 1.0, "attention": 0.5, "methodo": 0.2, "info": 0.05}
+
+
+def detect_row_findings(df: pd.DataFrame) -> list[Issue]:
+    """Lignes sentinelles, modalités isolées et zéros hors échelle, avec leur remède.
+
+    La ligne sentinelle passe en tête : la retirer fait disparaître d'un coup
+    les colinéarités et asymétries qu'elle fabrique, là où une boucle de
+    transformations ne ferait que masquer les symptômes.
+    """
+    from app.core.row_checks import check_rows
+
+    issues = []
+    for finding in check_rows(df):
+        if finding.code == "duplicate_rows":
+            continue  # déjà couvert par detect_duplicates
+        issues.append(Issue(
+            code=finding.code,
+            columns=finding.columns or ("<lignes>",),
+            severity=_ROW_SEVERITY[finding.level],
+            metric=float(len(finding.rows) or len(finding.columns)),
+            metric_label="lignes concernées" if finding.rows else "colonnes concernées",
+            title=finding.title,
+            detail=finding.detail,
+            remedies=_row_remedies(finding),
+            blocks_modeling=finding.level == "critique",
+        ))
+    return issues
+
+
+def _row_remedies(finding) -> list[Remedy]:
+    if finding.code == "sentinel_row":
+        return [Remedy(action="drop_rows", columns=("<lignes>",), label="Retirer la ligne",
+                       rationale=finding.title, params={"rows": finding.params["rows"]})]
+    if finding.code == "rare_modality":
+        return [Remedy(action="recode_missing", columns=finding.columns,
+                       label="Déclarer la modalité manquante", rationale=finding.title,
+                       params={"values": finding.params["values"]})]
+    return []  # zéros hors échelle : question de méthode, laissée à l'utilisateur

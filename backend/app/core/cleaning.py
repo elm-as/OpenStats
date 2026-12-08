@@ -14,6 +14,7 @@ from copy import deepcopy
 
 from app.core.cleaning_base import CleaningStep, protected_columns
 from app.core.cleaning_outliers import OutlierStep
+from app.core.cleaning_row_checks import RowChecksStep
 
 
 
@@ -250,6 +251,7 @@ class EncodingStep(CleaningStep):
 # ── Pipeline orchestrateur ──────────────────────────────────────────────
 
 STEP_REGISTRY = {
+    "row_checks": RowChecksStep,
     "deduplication": DeduplicationStep,
     "missing_values": MissingValuesStep,
     "outliers": OutlierStep,
