@@ -25,6 +25,49 @@ from app.core.pipeline.stages.stage_forecast import stage_forecast
 _IRRELEVANT = "ne s'applique pas à ce type de problème"
 
 
+def _encode_target(target: pd.Series, problem: str) -> pd.Series:
+    """Encode une cible déjà privée de ses valeurs manquantes."""
+    if pd.api.types.is_numeric_dtype(target):
+        return target
+    if problem != "regression":
+        return pd.Series(pd.Categorical(target).codes, index=target.index)
+    from app.core.statistical_types import safe_convert_numeric
+    converted, _ = safe_convert_numeric(target, col_name=target.name)
+    return converted
+
+
+def _model_frame(
+    df: pd.DataFrame, features: list[str], target: str, problem: str
+) -> tuple[pd.DataFrame, dict[str, int]]:
+    """Tableau numérique pour la modélisation, avec le compte des lignes écartées.
+
+    Les lignes sans cible sont retirées avant tout encodage : une cible
+    manquante ne devient jamais une classe et n'est jamais imputée.
+    """
+    with_target = df.loc[df[target].notna(), features + [target]]
+    frame = with_target.copy()
+    for col in features:
+        if not pd.api.types.is_numeric_dtype(frame[col]):
+            frame[col] = pd.Categorical(frame[col]).codes
+    frame[target] = _encode_target(frame[target], problem)
+    frame = frame.apply(pd.to_numeric, errors="coerce")
+    frame = frame.replace([np.inf, -np.inf], np.nan).dropna()
+    dropped = {
+        "without_target": int(len(df) - len(with_target)),
+        "incomplete": int(len(with_target) - len(frame)),
+    }
+    return frame, dropped
+
+
+def _dropped_notes(dropped: dict[str, int]) -> list[str]:
+    notes = []
+    if dropped["without_target"]:
+        notes.append(f"{dropped['without_target']} ligne(s) sans valeur de cible écartée(s), jamais imputée(s).")
+    if dropped["incomplete"]:
+        notes.append(f"{dropped['incomplete']} ligne(s) incomplète(s) écartée(s) avant l'entraînement.")
+    return notes
+
+
 def stage_modeling(
     df: pd.DataFrame,
     target: str | None,
@@ -53,17 +96,7 @@ def stage_modeling(
         )
 
     features = [c for c in df.columns if c != target and c not in temporal]
-    frame = df[features + [target]].copy()
-    for col in features:
-        if not pd.api.types.is_numeric_dtype(frame[col]):
-            frame[col] = pd.Categorical(frame[col]).codes
-    if problem != "regression" and not pd.api.types.is_numeric_dtype(frame[target]):
-        frame[target] = pd.Categorical(frame[target]).codes
-    elif problem == "regression" and not pd.api.types.is_numeric_dtype(frame[target]):
-        from app.core.statistical_types import safe_convert_numeric
-        frame[target], _ = safe_convert_numeric(frame[target], col_name=target)
-    frame = frame.apply(pd.to_numeric, errors="coerce")
-    frame = frame.replace([np.inf, -np.inf], np.nan).dropna()
+    frame, dropped = _model_frame(df, features, target, problem)
 
     reco = recommend(problem, len(frame), len(features), is_timeseries)
 
@@ -109,7 +142,7 @@ def stage_modeling(
         gain = best["gain_vs_baseline"]
         useful = gain > 0.02
         headline = (
-            f"{best['label']} arrive en tête — {comparison['metric']} = "
+            f"{best['label']} arrive en tête : {comparison['metric']} = "
             f"{best['score']:.3f} (± {best['std']:.3f}), "
             f"{'soit ' if useful else 'seulement '}{gain:+.3f} "
             f"par rapport à la référence {comparison['baseline_label']} "
@@ -145,6 +178,7 @@ def stage_modeling(
             "(HC1) pour tout test sur les coefficients."
         )
     notes.append(f"Validation : {comparison['validation']}.")
+    notes += _dropped_notes(dropped)
 
     return StageResult(
         key="modeling",
@@ -165,6 +199,8 @@ def stage_modeling(
             "metric": comparison["metric"],
             "n_features": len(features),
             "n_rows": len(frame),
+            "rows_without_target": dropped["without_target"],
+            "rows_incomplete": dropped["incomplete"],
         },
     )
 

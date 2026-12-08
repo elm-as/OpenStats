@@ -110,10 +110,10 @@ def _sanitize_dataframe(df: pd.DataFrame) -> pd.DataFrame:
     """Supprime les caractères nuls (\x00) pour éviter les erreurs de sérialisation."""
     df.columns = [c.replace('\x00', '') if isinstance(c, str) else c for c in df.columns]
     for col in df.select_dtypes(include=['object']).columns:
-        try:
-            df[col] = df[col].astype(str).str.replace('\x00', '', regex=False)
-        except Exception:
-            pass
+        # Une valeur manquante reste manquante : la convertir en texte ferait
+        # d'une cible absente une classe « None » que dropna ne voit plus.
+        values = df[col]
+        df[col] = values.where(values.isna(), values.astype(str).str.replace('\x00', '', regex=False))
     return df.reset_index(drop=True)
 
 
@@ -132,7 +132,9 @@ def prepare_data(
     if target_col not in working_df.columns:
         raise ValueError(f"Colonne cible '{target_col}' introuvable dans le dataset")
 
+    n_rows = len(working_df)
     working_df = working_df.dropna(subset=[target_col])
+    rows_without_target = n_rows - len(working_df)
     if working_df.empty:
         raise ValueError(f"La colonne cible '{target_col}' ne contient que des valeurs manquantes (NaN)")
 
@@ -275,6 +277,7 @@ def prepare_data(
         "task_type": resolved_task_type,
         "feature_names": X.columns.tolist(),
         "split_info": split_info,
+        "rows_without_target": int(rows_without_target),
     }
 
 

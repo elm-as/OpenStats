@@ -124,7 +124,7 @@ def _dispatch(step: PipelineStep, df: pd.DataFrame, ctx: dict[str, Any]) -> Any:
     params = step.params or {}
 
     if op == "clean":
-        return _exec_clean(df, params)
+        return _exec_clean(df, {**params, "target": ctx.get("target")})
 
     if op == "descriptive":
         from app.core.analysis import compute_descriptive_stats
@@ -183,6 +183,7 @@ def _dispatch(step: PipelineStep, df: pd.DataFrame, ctx: dict[str, Any]) -> Any:
             "features": data["feature_names"],
             "strategy": split.get("strategy"),
             "temporal_column": split.get("temporal_column"),
+            "rows_without_target": data.get("rows_without_target", 0),
         }
         result["target"] = target
         return result
@@ -302,10 +303,13 @@ def _exec_clean(df: pd.DataFrame, params: dict[str, Any]) -> dict[str, Any]:
         summary["actions"].append({"action": "drop_constant_cols", "dropped": cols_to_drop})
 
     if "impute_missing" in actions:
-        # Imputation simple : médiane numériques / mode catégorielles
+        # Imputation simple : médiane numériques / mode catégorielles.
+        # La cible n'est jamais imputée : ses lignes manquantes sont écartées
+        # au moment de la modélisation, et le compte en est donné.
         n_imputed = 0
+        target = params.get("target")
         for col in cleaned.columns:
-            if cleaned[col].isna().any():
+            if col != target and cleaned[col].isna().any():
                 if pd.api.types.is_numeric_dtype(cleaned[col]):
                     val = cleaned[col].median()
                 else:

@@ -10,19 +10,10 @@ from typing import Any
 
 
 def _is_id_like(series: pd.Series, col_name: str = "") -> bool:
-    """Détecte un identifiant (cardinalité ≈ N et type int/str ou nom contenant 'id')."""
-    n = len(series)
-    if n == 0 or pd.api.types.is_float_dtype(series):
-        return False
-    name = (col_name or str(getattr(series, "name", ""))).lower()
-    uniq = series.nunique(dropna=True)
-    if any(k in name for k in ["id", "code", "uuid", "identifiant"]):
-        return uniq >= 0.8 * n
-    return (
-        uniq >= 0.98 * n
-        and n >= 200
-        and (pd.api.types.is_integer_dtype(series) or pd.api.types.is_string_dtype(series))
-    )
+    """Délègue à l'autorité unique du projet (cf. core.identifier_typing)."""
+    from app.core.identifier_typing import is_identifier_series
+
+    return is_identifier_series(series, col_name=col_name)
 
 
 def _is_binary(series: pd.Series) -> bool:

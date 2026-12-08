@@ -43,14 +43,19 @@ def auto_clean_dataset(dataset_id):
     if ds is None:
         return jsonify({"error": "Dataset introuvable"}), 404
 
+    # 3 x IQR : le mode automatique ne vise que les valeurs extrêmes. A 1,5,
+    # il réécrivait jusqu'à 14 % d'une variable à longue traîne (retards).
     auto_pipeline = [
         {"step": "deduplication", "config": {}},
         {"step": "missing_values", "config": {"default_strategy": "median"}},
-        {"step": "outliers", "config": {"method": "iqr", "treatment": "cap", "threshold": 1.5}},
+        {"step": "outliers", "config": {"method": "iqr", "treatment": "cap", "threshold": 3.0}},
     ]
+    body = request.get_json(silent=True) or {}
+    target = body.get("target")
+    protected = [target] if target else []
 
     try:
-        result = dataset_manager.clean(dataset_id, auto_pipeline)
+        result = dataset_manager.clean(dataset_id, auto_pipeline, protected=protected)
         return jsonify(result)
     except Exception as e:
         return jsonify({"error": str(e)}), 500

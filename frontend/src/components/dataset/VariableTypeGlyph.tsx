@@ -30,6 +30,11 @@ const TYPE_META_MAP: Record<string, VariableTypeMeta> = {
     shortLabel: 'Temporel',
     color: 'var(--ui-type-temporal)',
   },
+  identifiant: {
+    label: 'Identifiant (exclu des analyses)',
+    shortLabel: 'Identifiant',
+    color: 'var(--ui-text-muted)',
+  },
 };
 
 const FALLBACK_META: VariableTypeMeta = {

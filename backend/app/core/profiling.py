@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 from typing import Any
 
+from app.core.identifier_typing import is_identifier_series
 from app.core.temporal_typing import (DATE_FORMATS, has_temporal_name,
                                       is_temporal_series, normalize_date_text,
                                       try_parse_dates)
@@ -66,6 +67,9 @@ def infer_statistical_type(series: pd.Series, col_name: str = "") -> str:
     # Une seule autorite sur la question temporelle (cf. temporal_typing).
     if is_temporal_series(series, col_name):
         return "temporel"
+
+    if is_identifier_series(series, col_name=col_name):
+        return "identifiant"
 
     # Binaire
     unique_vals = clean_s.unique()

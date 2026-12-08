@@ -15,6 +15,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from app.core.identifier_typing import is_identifier_series
 from app.core.temporal_typing import is_temporal_series, normalize_date_text, parse_compact_numeric, try_parse_dates
 
 # Vocabulaire canonique des types statistiques
@@ -276,16 +277,10 @@ def infer_column_statistical_type(series: pd.Series, col_name: str = "") -> str:
     if is_temporal_series(series, col_name=name_lower):
         return "temporel"
 
-    n_total = len(series)
     n_unique = clean_s.nunique()
 
-    # Détection des identifiants
-    if any(k in name_lower for k in ["id", "code", "uuid", "identifiant", "num_", "ref_"]):
-        if n_unique >= 0.75 * len(clean_s):
-            return "identifiant"
-    if n_unique >= 0.98 * n_total and n_total >= 50:
-        if pd.api.types.is_string_dtype(series) or pd.api.types.is_integer_dtype(series):
-            return "identifiant"
+    if is_identifier_series(series, col_name=col_name or str(getattr(series, "name", ""))):
+        return "identifiant"
 
     # Détection des binaires
     if n_unique == 2:

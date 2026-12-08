@@ -10,7 +10,7 @@ interface Props {
   datasetId?: string;
 }
 
-const STAT_TYPES = ['continu', 'discret', 'temporel', 'catégoriel_nominal', 'binaire'] as const;
+const STAT_TYPES = ['continu', 'discret', 'temporel', 'catégoriel_nominal', 'binaire', 'identifiant'] as const;
 
 function formatBound(value: unknown): string {
   const num = Number(value);

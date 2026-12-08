@@ -7,7 +7,10 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from app.core.cleaning_base import CleaningStep
+from app.core.cleaning_base import CleaningStep, protected_columns
+
+# En dessous, une variable est discrète (binaire, échelle de notes) : pas d'aberrant.
+MIN_DISTINCT_VALUES = 10
 
 
 class OutlierStep(CleaningStep):
@@ -27,26 +30,40 @@ class OutlierStep(CleaningStep):
         method = config.get("method", "iqr")
         treatment = config.get("treatment", "cap")
         threshold = config.get("threshold", 1.5 if method == "iqr" else 3.0)
-        columns = config.get("columns") or df.select_dtypes(include=[np.number]).columns.tolist()
+        columns = self._eligible_columns(df, config)
 
-        total_outliers = 0
+        per_column: list[dict] = []
         for col in columns:
-            if col not in df.columns or not pd.api.types.is_numeric_dtype(df[col]):
-                continue
-
             mask = self._detect(df[col], method, threshold)
-            n_outliers = mask.sum()
-            total_outliers += n_outliers
-
+            n_outliers = int(mask.sum())
             if n_outliers == 0:
                 continue
-
             df = self._treat(df, col, mask, treatment, config)
+            per_column.append({"column": col, "n": n_outliers})
 
+        total = sum(c["n"] for c in per_column)
+        details = [f"{c['column']}: {c['n']} valeur(s) traitée(s) ({treatment})" for c in per_column]
         return df, self._log(
-            f"{total_outliers} outliers détectés ({method}), traitement: {treatment}",
-            {"method": method, "treatment": treatment, "total_outliers": int(total_outliers)},
+            f"{total} outliers détectés ({method}) dans {len(per_column)} colonne(s), traitement: {treatment}",
+            {"method": method, "treatment": treatment, "total_outliers": total,
+             "columns": per_column, "details": details},
         )
+
+    @staticmethod
+    def _eligible_columns(df: pd.DataFrame, config: dict) -> list[str]:
+        """Colonnes numériques continues, hors colonnes protégées.
+
+        Sur une variable à peu de valeurs (binaire, note de 0 à 5), une valeur
+        rare n'est pas aberrante : la plafonner détruit de l'information.
+        """
+        protected = protected_columns(config)
+        candidates = config.get("columns") or df.select_dtypes(include=[np.number]).columns.tolist()
+        return [
+            c for c in candidates
+            if c in df.columns and c not in protected
+            and pd.api.types.is_numeric_dtype(df[c])
+            and df[c].nunique(dropna=True) >= MIN_DISTINCT_VALUES
+        ]
 
     def _detect(self, series: pd.Series, method: str, threshold: float) -> pd.Series:
         if method == "iqr":
@@ -78,11 +95,13 @@ class OutlierStep(CleaningStep):
         if treatment == "remove":
             df = df[~mask].reset_index(drop=True)
         elif treatment == "cap":
-            lower_p = config.get("cap_lower", 0.01)
-            upper_p = config.get("cap_upper", 0.99)
-            lower = df[col].quantile(lower_p)
-            upper = df[col].quantile(upper_p)
-            df[col] = df[col].clip(lower, upper)
+            # Seules les valeurs aberrantes sont ramenées à la valeur normale la
+            # plus proche ; écrêter toute la colonne modifierait aussi des
+            # valeurs saines (des notes 0 relevées au 1er centile).
+            normal = df.loc[~mask, col]
+            if normal.notna().any():
+                capped = df.loc[mask, col].clip(normal.min(), normal.max())
+                df.loc[mask, col] = capped
         elif treatment == "log":
             min_val = df[col].min()
             if min_val <= 0:

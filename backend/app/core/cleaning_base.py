@@ -18,3 +18,8 @@ class CleaningStep:
 
     def _log(self, message: str, details: dict | None = None) -> dict:
         return {"step": self.name, "message": message, "details": details or {}}
+
+
+def protected_columns(config: dict) -> set[str]:
+    """Colonnes qu'aucune étape ne modifie : la cible déclarée et les identifiants."""
+    return set(config.get("protected_columns") or ())

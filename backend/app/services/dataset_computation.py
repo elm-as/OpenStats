@@ -25,14 +25,14 @@ from app.core.analysis import (
 class DatasetComputationMixin:
     """Fournit les méthodes d'analyse, nettoyage, modélisation et séries temporelles."""
 
-    def clean(self, dataset_id: str, pipeline_config: list[dict]) -> dict:
-        """Applique le pipeline de nettoyage."""
+    def clean(self, dataset_id: str, pipeline_config: list[dict], protected: list[str] | None = None) -> dict:
+        """Applique le pipeline de nettoyage. `protected` : colonnes jamais modifiées (la cible)."""
         ds = db.session.get(Dataset, dataset_id)
         if ds is None:
             raise ValueError(f"Dataset {dataset_id} introuvable")
 
         df_raw = storage.load_dataframe(dataset_id, version=1)
-        df_clean, logs = run_cleaning_pipeline(df_raw.copy(), pipeline_config)
+        df_clean, logs = run_cleaning_pipeline(df_raw.copy(), pipeline_config, protected=protected)
 
         next_version = max(v.version_number for v in ds.versions) + 1
         parquet_path = storage.save_dataframe(df_clean, dataset_id, version=next_version)
@@ -193,6 +193,7 @@ class DatasetComputationMixin:
             "temporal_column": data.get("split_info", {}).get("temporal_column"),
             "train_time_range": data.get("split_info", {}).get("train_time_range"),
             "test_time_range": data.get("split_info", {}).get("test_time_range"),
+            "rows_without_target": data.get("rows_without_target", 0),
         }
         duration = int((time.time() - t0) * 1000)
 

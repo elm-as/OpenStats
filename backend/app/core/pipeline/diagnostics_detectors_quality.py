@@ -60,8 +60,7 @@ def detect_constant_columns(df: pd.DataFrame) -> list[Issue]:
 
 def detect_high_cardinality(df: pd.DataFrame) -> list[Issue]:
     """Colonnes textuelles quasi uniques : identifiants deguises en variables."""
-    suspects = measurements.identifier_like_columns(
-        df, uniqueness=THRESHOLDS["cardinality_ratio"])
+    suspects = measurements.identifier_like_columns(df)
     if not suspects:
         return []
 
