@@ -1,0 +1,205 @@
+/* ═══════════════════════════════════════════════════════════════════
+   EN-TÊTE DE PAGE + CATALOGUE D'ANALYSES (refonte phase 2).
+   Ruban de familles illustrées + fiches de méthodes à pictogramme.
+   Chaque famille porte sa couleur via --family.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── En-tête de page ────────────────────────────────────────────── */
+.os-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 4px 28px;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.os-page-title {
+  margin: 0;
+  padding-bottom: 7px;
+
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--ui-text);
+}
+
+.os-page-actions { display: flex; flex-wrap: wrap; gap: var(--ui-gap-2); margin-left: auto; padding-bottom: 6px; }
+
+.os-page-tabs { display: flex; gap: 2px; margin-bottom: -1px; overflow-x: auto; scrollbar-width: none; }
+
+.os-page-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ui-text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.os-page-tab svg { width: 14px; height: 14px; }
+.os-page-tab:hover { color: var(--ui-text); }
+.os-page-tab[aria-selected='true'] { color: var(--ui-text); border-bottom-color: var(--ui-accent); }
+.os-page-tab[aria-selected='true'] svg { color: var(--ui-accent); }
+
+/* ── Barre d'outils ─────────────────────────────────────────────── */
+.os-catalog { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+.os-cat-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg-input);
+}
+.os-cat-search:focus-within { border-color: var(--ui-border-focus); }
+.os-cat-search > svg { width: 16px; height: 16px; color: var(--ui-text-muted); }
+.os-cat-search input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; color: var(--ui-text); font: inherit; font-size: var(--ui-fs-base); }
+.os-cat-search-clear { display: grid; place-items: center; width: 20px; height: 20px; border: none; border-radius: 3px; background: transparent; color: var(--ui-text-muted); cursor: pointer; }
+.os-cat-search-clear svg { width: 13px; height: 13px; }
+
+
+/* ── Filtre de colonnes ─────────────────────────────────────────── */
+.os-cat-columns { padding: 10px 12px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius); background: var(--ui-bg-panel); }
+.os-cat-columns header { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: var(--ui-text); }
+.os-cat-columns header span { margin-right: auto; }
+.os-cat-columns-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 2px 12px; max-height: 200px; overflow-y: auto; }
+.os-cat-columns-grid label { display: flex; align-items: center; gap: 7px; height: 26px; font-family: var(--ui-font-mono); font-size: 12px; color: var(--ui-text); cursor: pointer; }
+.os-cat-columns-grid label span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.os-cat-columns-grid label.is-excluded { color: var(--ui-text-faint); text-decoration: line-through; }
+.os-cat-columns-grid svg { width: 12px; height: 12px; }
+
+/* ── Ruban des familles ─────────────────────────────────────────── */
+/* Familles en colonne, à gauche du catalogue */
+.os-cat-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 32px; align-items: start; }
+.os-cat-side { position: sticky; top: 0; display: flex; flex-direction: column; gap: 8px; }
+.os-cat-side-title { font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ui-text-muted); }
+.os-famlist { display: flex; flex-direction: column; gap: 2px; }
+.os-famlist-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--ui-radius);
+  background: transparent;
+  color: var(--ui-text-secondary);
+  font-size: var(--ui-fs-base);
+  text-align: left;
+  cursor: pointer;
+}
+.os-famlist-item:hover { background: var(--ui-bg-hover); color: var(--ui-text); }
+.os-famlist-item[aria-current='true'] { background: var(--ui-accent-soft); color: var(--ui-text); font-weight: 600; }
+.os-famlist-glyph { width: 26px; height: 18px; flex-shrink: 0; color: var(--family); }
+.os-famlist-label { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.os-famlist-count { font-size: 12px; color: var(--ui-text-muted); }
+.os-famlist-item.is-locked { color: var(--ui-text-faint); }
+.os-famlist-item.is-locked .os-famlist-glyph { color: var(--ui-text-faint); }
+.os-cat-cols { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--ui-border); }
+.os-cat-cols p { margin: 0; font-size: var(--ui-fs-sm); color: var(--ui-text); }
+.os-cat-cols .ui-btn { margin-left: -8px; }
+
+@media (max-width: 1100px) {
+  .os-cat-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .os-cat-side { position: static; }
+  .os-famlist { flex-direction: row; flex-wrap: wrap; }
+  .os-cat-cols { display: none; }
+}
+
+.os-family-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.os-family-title h2 { margin: 0; font-size: 20px; font-weight: 600; color: var(--ui-text); }
+.os-family-title span { font-size: 13.5px; color: var(--ui-text-muted); }
+
+/* ── Fiches des méthodes ────────────────────────────────────────── */
+.os-method-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 12px;
+}
+
+.os-method-card {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-bg-panel);
+  color: var(--ui-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--ui-dur-fast) var(--ui-ease), box-shadow var(--ui-dur-base) var(--ui-ease), transform var(--ui-dur-base) var(--ui-ease);
+}
+.os-method-card:hover:not(:disabled) {
+  border-color: var(--family);
+  box-shadow: var(--ui-shadow-md);
+  transform: translateY(-1px);
+}
+
+.os-method-art {
+  display: grid;
+  place-items: center;
+  height: 70px;
+  border-radius: var(--ui-radius);
+  background: color-mix(in srgb, var(--family) 9%, transparent);
+  color: var(--family);
+}
+.os-method-glyph { width: 86px; height: 54px; }
+
+.os-method-body { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.os-method-name { font-size: 14.5px; font-weight: 600; line-height: 1.3; }
+
+.os-method-detail {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ui-text-muted);
+}
+
+.os-method-req {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  margin-top: 6px;
+  padding: 2px 8px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--ui-bg-sunken);
+  font-size: 11.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ui-text-secondary);
+}
+.os-method-req svg { width: 11px; height: 11px; flex-shrink: 0; }
+.os-method-req.is-locked { align-items: flex-start; border-radius: 6px; white-space: normal; line-height: 1.35; background: var(--ui-warning-soft); color: var(--ui-warning); }
+.os-method-req.is-locked svg { margin-top: 2px; }
+
+.os-method-card:disabled { cursor: not-allowed; border-style: dashed; background: transparent; }
+.os-method-card:disabled .os-method-art { background: var(--ui-bg-hover); color: var(--ui-text-faint); }
+.os-method-card:disabled .os-method-name { color: var(--ui-text-muted); }
+
+.os-cat-empty { margin: 0; padding: 32px; border: 1px dashed var(--ui-border); border-radius: var(--ui-radius); text-align: center; font-size: 13px; color: var(--ui-text-muted); }
+
+/* ── Repli responsive ───────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .os-method-card { grid-template-columns: 84px minmax(0, 1fr); }
+  .os-method-art { height: 56px; }
+  .os-method-glyph { width: 68px; height: 42px; }
+}

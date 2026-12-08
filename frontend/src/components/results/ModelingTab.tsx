@@ -3,6 +3,7 @@ import { Brain, Trophy, BarChart3 } from 'lucide-react';
 import { EmptyState } from './ResultAtoms';
 import { LogitSummaryView, OlsSummaryView } from './RegressionSummaries';
 import { ModelComparisonTable } from './ModelComparisonTable';
+import { ModelVerdict } from './ModelVerdict';
 
 export function ModelingTab(props: {
   result?: any;
@@ -26,6 +27,13 @@ export function ModelingTab(props: {
 
   return (
     <div className="space-y-3">
+      <ModelVerdict
+        task_type={result.task_type || (problemType?.includes('class') ? 'classification' : 'regression')}
+        ranking={ranking}
+        baselines={result.baselines}
+        diagnostics={result.diagnostics}
+        data_split={result.data_split}
+      />
       <section className="ui-panel overflow-hidden">
         <header className="ui-panel-header">
           <span className="flex items-center gap-2" style={{ color: 'var(--ui-text)' }}>

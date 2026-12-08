@@ -15,7 +15,7 @@
 
 <br/>
 
-<img src="docs/images/methodology-dark.png" alt="OpenStats 11-step iterative methodology and model benchmark" width="96%" />
+<img src="docs/images/donnees.png" alt="OpenStats Data module: spreadsheet, variable list and dataset switcher" width="96%" />
 
 </div>
 
@@ -23,37 +23,39 @@
 
 ## Why OpenStats?
 
-Most tools force a trade-off between point-and-click simplicity (SPSS, Jamovi) and analytical depth (Python, R). **OpenStats gives you both on your own hardware — with zero telemetry and zero account required.**
+Most tools force a trade-off between point-and-click simplicity (SPSS, Jamovi) and analytical depth (Python, R). **OpenStats gives you both on your own hardware, with zero telemetry and zero account required.**
 
-- **Self-Correcting 11-Step Methodology** — Diagnoses skewness, outliers, missingness, and leakage, tests remediations, **automatically rolls back fixes that worsen quality**, and benchmarks 15 ML + 6 forecasting models against a **naïve baseline**.
-- **Session-Wide FDR Control** — The Adaptive Explorer ranks relationships by mutual information and applies **Benjamini-Hochberg (5% FDR)** across every test run so chance correlations aren't sold as findings.
-- **Publication-Grade Visuals (Dark & Light)** — Okabe-Ito colorblind-safe palette, Forest Plots (`coefplot` β ± 95% CI), Kaplan-Meier survival curves, Love Plots, VAR/IRF grids, and 3× HD PNG / SVG / CSV export.
-- **Visual Canvas -> Real Code** — Wire DuckDB SQL, cleaning, econometric models, and Python scripts visually, then export topologically ordered **`.py`**, **`.R`**, **`.ipynb`**, **PDF**, **DOCX**, or **PPTX**.
-- **Standalone Windows Desktop App** — Ships as a single Electron + PyInstaller installer (`OpenStats_Setup_v1.0.0-rc.2.exe`) with Python, DuckDB, Scikit-Learn, XGBoost, LightGBM, Statsmodels, and SHAP bundled inside.
+- **Self-Correcting 11-Step Methodology**: Diagnoses skewness, outliers and missingness, tests remediations, **automatically rolls back fixes that worsen quality**, and benchmarks 15 ML + 6 forecasting models against a **naïve baseline**.
+- **Written Analysis Reports**: The report follows the analyses you actually ran: method, numeric results, numbered tables and figures, limitations and a reproducibility annex, plus your own charts. Export to **PDF**, **Word** or **HTML**.
+- **Publication-Grade Visuals (Dark & Light)**: Okabe-Ito colorblind-safe palette, Forest Plots (`coefplot` β ± 95% CI), Kaplan-Meier survival curves, Love Plots, VAR/IRF grids, and 3× HD PNG / SVG / CSV export.
+- **Visual Canvas -> Real Code**: Wire DuckDB SQL, cleaning, econometric models, and Python scripts visually, then export topologically ordered **`.py`**, **`.R`**, **`.ipynb`**, **PDF**, **DOCX**, or **PPTX**.
+- **Standalone Windows Desktop App**: Ships as a single Electron + PyInstaller installer (`OpenStats_Setup_v1.0.0-rc.2.exe`) with Python, DuckDB, Scikit-Learn, XGBoost, LightGBM, Statsmodels, and SHAP bundled inside.
 
 ---
 
 ## Interface Tour
 
+OpenStats is organised in five modules, always reachable from the left bar (Alt+1 to Alt+5): **Data**, **Analyze**, **Auto**, **Flow** and **Report**. Each screen shows one task at a time; details open on demand.
+
 <table>
   <tr>
     <td width="50%">
-      <img src="docs/images/workbench-dark.png" alt="Jamovi-style Spreadsheet Workbench & Variable Dock" />
-      <p align="center"><b>Data Workbench</b> — Live DuckDB/Parquet grid, variable dock, semantic types & dataset versions.</p>
+      <img src="docs/images/analyser.png" alt="Analyze module: method catalogue in eight families" />
+      <p align="center"><b>Analyze</b>: methods grouped in eight families (describe, relate, compare, model, reduce, time, simulate, scripts), with search and the columns in scope.</p>
     </td>
     <td width="50%">
-      <img src="docs/images/explorer-dark.png" alt="Adaptive Explorer with Benjamini-Hochberg FDR Control" />
-      <p align="center"><b>Adaptive Explorer</b> — Probe-driven discovery with transparent Benjamini-Hochberg 5% FDR accounting.</p>
+      <img src="docs/images/auto.png" alt="Auto module: choose a target, OpenStats builds the pipeline" />
+      <p align="center"><b>Auto</b>: pick what to explain, choose a depth (Express, Standard, Rigorous) and OpenStats chains profiling, tests and compared models.</p>
     </td>
   </tr>
   <tr>
     <td width="50%">
-      <img src="docs/images/studio-dark.png" alt="Free Statistical Studio Catalog" />
-      <p align="center"><b>Statistical & Econometric Studio</b> — Hypothesis tests, TOST, power, OLS/Panel/Quantile, PCA/CA/MCA, ARIMA/VAR.</p>
+      <img src="docs/images/flux.png" alt="Flow module: visual pipeline editor" />
+      <p align="center"><b>Flow</b>: drag-and-drop pipeline editor with templates, then export to Python, R or Notebook.</p>
     </td>
     <td width="50%">
-      <img src="docs/images/canvas-light.png" alt="Nodal Pipeline Canvas in Light Paper Theme" />
-      <p align="center"><b>Nodal Canvas (Light & Dark)</b> — Drag-and-drop analytical pipelines with one-click Python, R & Notebook export.</p>
+      <img src="docs/images/rapport.png" alt="Report module: live document preview and export" />
+      <p align="center"><b>Report</b>: written report that follows the analyses you ran, with a live preview and PDF, Word or HTML export.</p>
     </td>
   </tr>
 </table>
@@ -75,20 +77,20 @@ Most tools force a trade-off between point-and-click simplicity (SPSS, Jamovi) a
 
 ## Quick Start
 
-### Option 1 — Windows Desktop Installer (Recommended)
+### Option 1: Windows Desktop Installer (Recommended)
 
 Download and run **`OpenStats_Setup_v1.0.0-rc.2.exe`** from [**GitHub Releases**](https://github.com/elm-as/OpenStats/releases/latest). No Python or Node.js installation required.
 
-### Option 2 — Run from Source
+### Option 2: Run from Source
 
 ```bash
 git clone https://github.com/elm-as/OpenStats.git && cd OpenStats
 
-# Terminal 1 — Python Analytics Backend (Python 3.10+)
+# Terminal 1: Python Analytics Backend (Python 3.10+)
 cd backend && python -m venv venv && venv\Scripts\activate
 pip install -r requirements.txt && python run.py
 
-# Terminal 2 — React + Vite Frontend (Node 18+)
+# Terminal 2: React + Vite Frontend (Node 18+)
 cd frontend && npm install && npm run dev
 ```
 
@@ -127,17 +129,17 @@ OpenStats explicitly documents both what is test-verified and what its boundarie
 <details>
 <summary><b>Documentation & Engineering Standards (ElmasCore)</b></summary>
 
-- [**User Guide (`docs/USER_GUIDE.md`)**](docs/USER_GUIDE.md) — Complete workspace & statistical methods manual (FR)
-- [**Technical Architecture (`docs/TECHNICAL_ARCHITECTURE.md`)**](docs/TECHNICAL_ARCHITECTURE.md) — IPC, session tokens, DuckDB zero-copy, PyInstaller/Inno Setup pipeline (FR)
-- [**Desktop Build Guide (`DESKTOP_GUIDE.md`)**](DESKTOP_GUIDE.md) — Windows packaging instructions (FR)
-- [**Analysis Engines Design (`ARCHITECTURE.md`)**](ARCHITECTURE.md) & [**Engineering Charter (`ELMAS.md`)**](ELMAS.md) — Strict domain layering & 350-line file ceiling
+- [**User Guide (`docs/USER_GUIDE.md`)**](docs/USER_GUIDE.md): Complete workspace & statistical methods manual (FR)
+- [**Technical Architecture (`docs/TECHNICAL_ARCHITECTURE.md`)**](docs/TECHNICAL_ARCHITECTURE.md): IPC, session tokens, DuckDB zero-copy, PyInstaller/Inno Setup pipeline (FR)
+- [**Desktop Build Guide (`DESKTOP_GUIDE.md`)**](DESKTOP_GUIDE.md): Windows packaging instructions (FR)
+- [**Analysis Engines Design (`ARCHITECTURE.md`)**](ARCHITECTURE.md) & [**Engineering Charter (`ELMAS.md`)**](ELMAS.md): Strict domain layering & 350-line file ceiling
 
 </details>
 
 ## License
 
-Released under **AGPLv3** — local-first, open-source, no paywall, no forced cloud uploads.
+Released under **AGPLv3**: local-first, open-source, no paywall, no forced cloud uploads.
 
 <div align="center">
-  <sub><b>ELMAS CORE LABORATORY</b> — <i>"From Data to Systems"</i></sub>
+  <sub><b>ELMAS CORE LABORATORY</b>: <i>"From Data to Systems"</i></sub>
 </div>

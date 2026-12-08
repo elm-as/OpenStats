@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import ContextBar from './ContextBar';
-import DesktopRibbon from './DesktopRibbon';
-import WorkflowStepper from './WorkflowStepper';
-import { NAV_ENTRIES } from './NavRail';
+import TitleBar from './TitleBar';
+import ActivityBar from './ActivityBar';
+import { WORKBENCH_MODULES } from './navigation';
 import CommandPalette, { type Command } from './CommandPalette';
 import StatusBar, { StatusProvider } from './StatusBar';
 import { useWorkspace } from './useWorkspace';
@@ -32,8 +31,8 @@ function readStored<T extends string>(key: string, allowed: readonly T[], fallba
 }
 
 /**
- * Châssis applicatif bureau : barre de contexte, ruban d'analyses,
- * stepper analytique discret, zone de travail et barre de statut.
+ * Châssis de l'atelier : barre de titre unique, barre d'activité verticale,
+ * zone de travail et barre de statut.
  */
 export default function AppShell() {
   const navigate = useNavigate();
@@ -53,7 +52,7 @@ export default function AppShell() {
     readStored<Density>(
       'density',
       ['compact', 'comfortable'],
-      typeof window !== 'undefined' && window.innerWidth >= 1600 ? 'comfortable' : 'compact',
+      'comfortable',
     ),
   );
 
@@ -138,11 +137,11 @@ export default function AppShell() {
     {
       id: 'studio:wizard',
       group: 'Outils rapides',
-      label: 'Atelier statistique libre (Tests, Séries, R/Python)',
-      hint: 'Tests d’hypothèses, graphiques, ACP/AFC, scénarios & extensions',
+      label: 'Ouvrir le catalogue des analyses',
+      hint: 'Tests, modèles, ACP, séries temporelles, scripts',
       keywords: 'wizard test chi2 anova acp afc scenario monte carlo monaco',
-      shortcut: 'Alt+Shift+4',
-      run: () => goTo('/analyzer?tab=studio'),
+      shortcut: 'Alt+2',
+      run: () => goTo('/analyze'),
     },
     {
       id: 'pref:theme',
@@ -156,7 +155,7 @@ export default function AppShell() {
     {
       id: 'pref:density',
       group: 'Préférences',
-      label: density === 'compact' ? 'Passer en densité confortable (38 px)' : 'Passer en densité compacte (32 px)',
+      label: density === 'compact' ? 'Passer en densité confortable' : 'Passer en densité compacte',
       hint: 'Adapte la hauteur de ligne des tableaux et panneaux',
       keywords: 'density compact comfortable espacement 32 38',
       shortcut: 'Ctrl+Shift+D',
@@ -165,9 +164,10 @@ export default function AppShell() {
     {
       id: 'drawer:pinned',
       group: 'Outils rapides',
-      label: 'Ouvrir le Carnet de bord de l’Analyste',
+      label: 'Ouvrir le carnet',
       hint: `${pinnedCount} élément${pinnedCount > 1 ? 's' : ''} épinglé${pinnedCount > 1 ? 's' : ''}`,
-      keywords: 'notes bookmark memo markdown',
+      keywords: 'notes bookmark memo markdown carnet',
+      shortcut: 'Ctrl+J',
       run: () => dispatch(togglePinnedDrawer()),
     },
   ], [goTo, theme, density, pinnedCount, dispatch]);
@@ -185,11 +185,20 @@ export default function AppShell() {
         return;
       }
 
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'j') {
+        event.preventDefault();
+        dispatch(togglePinnedDrawer());
+        return;
+      }
+      if ((event.ctrlKey || event.metaKey) && event.key === ',') {
+        event.preventDefault();
+        goTo('/settings');
+        return;
+      }
       if (typing) return;
-
       if (event.key === 'F1') {
         event.preventDefault();
-        goTo('/docs');
+        goTo('/guide');
         return;
       }
 
@@ -205,14 +214,8 @@ export default function AppShell() {
         return;
       }
 
-      if (event.altKey && event.shiftKey && (event.key === '4' || event.code === 'Digit4')) {
-        event.preventDefault();
-        goTo('/analyzer?tab=studio');
-        return;
-      }
-
       if (event.altKey && !event.shiftKey && /^[1-9]$/.test(event.key)) {
-        const entry = NAV_ENTRIES.find(item => item.shortcut === event.key);
+        const entry = WORKBENCH_MODULES.find(item => item.shortcut === event.key);
         if (entry) {
           event.preventDefault();
           goTo(entry.path);
@@ -222,18 +225,16 @@ export default function AppShell() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [goTo]);
-
-  const isFullBleed = workspace.pathname === '/' || workspace.pathname.startsWith('/canvas');
+  }, [goTo, dispatch]);
 
   return (
     <StatusProvider>
       <div className="ui-root h-screen flex flex-col overflow-hidden">
-        <ContextBar
+        <TitleBar
           datasets={workspace.datasets}
           active={workspace.active}
           isFetching={workspace.isFetching}
-          onSelect={workspace.selectDataset}
+          onSelectDataset={workspace.selectDataset}
           onRefresh={workspace.refetch}
           onOpenPalette={() => setPaletteOpen(true)}
           onMenuAction={handleMenuAction}
@@ -245,27 +246,14 @@ export default function AppShell() {
           onTogglePinned={() => dispatch(togglePinnedDrawer())}
         />
 
-        <DesktopRibbon activeDatasetId={workspace.activeId} buildHref={buildHref} />
-        <WorkflowStepper activeDatasetId={workspace.activeId} buildHref={buildHref} />
-
         <div className="flex-1 flex min-h-0">
-          {isFullBleed ? (
-            <main
-              className="flex-1 min-w-0 flex flex-col overflow-hidden relative"
-              style={{ background: 'var(--ui-bg-app)' }}
-            >
-              <Outlet />
-            </main>
-          ) : (
-            <main
-              className="flex-1 min-w-0 overflow-y-auto ui-scroll"
-              style={{ background: 'var(--ui-bg-app)' }}
-            >
-              <div style={{ padding: 'var(--ui-gap-3)', width: '100%' }}>
-                <Outlet />
-              </div>
-            </main>
-          )}
+          <ActivityBar buildHref={buildHref} />
+          <main
+            className="flex-1 min-w-0 flex flex-col overflow-hidden relative"
+            style={{ background: 'var(--ui-bg-app)' }}
+          >
+            <Outlet />
+          </main>
         </div>
 
         <StatusBar

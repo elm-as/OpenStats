@@ -1,14 +1,21 @@
-import React from 'react';
-import {
-  ListFilter,
-  Settings2,
-  EyeOff,
-  ChevronRight,
-} from 'lucide-react';
-import { CATEGORY_META } from './WizardTypes';
+import { useMemo, useState } from 'react';
+import { EyeOff, ListFilter, Search, X } from 'lucide-react';
+import type { AnalysisCapability } from '../../types';
+import { FAMILY_META } from './WizardTypes';
+import { FamilyList } from './FamilyList';
+import { MethodCards, type CatalogFamily, type CatalogMethod } from './MethodCards';
+
+interface CapabilitySummary {
+  numeric_count: number;
+  discrete_count?: number;
+  categorical_count: number;
+  binary_count: number;
+  temporal_count: number;
+  excluded_count?: number;
+}
 
 interface WizardOverviewStepProps {
-  capabilities: any;
+  capabilities: { summary: CapabilitySummary };
   availableCount: number;
   totalCount: number;
   showColumnFilter: boolean;
@@ -18,147 +25,118 @@ interface WizardOverviewStepProps {
   onToggleColumn: (col: string) => void;
   onIncludeAll: () => void;
   onExcludeAll: () => void;
-  grouped: Record<string, any[]>;
-  onGoToCategory: (catKey: string) => void;
-  onViewAllAnalyses: () => void;
+  grouped: Record<string, AnalysisCapability[]>;
+  onSelectAnalysis: (analysis: AnalysisCapability) => void;
 }
 
+const normalize = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/** Catalogue : les familles à gauche, les méthodes de la famille choisie à droite. */
 export function WizardOverviewStep(props: WizardOverviewStepProps) {
-  const { summary } = props.capabilities;
-  const excludedCount: number = summary.excluded_count ?? 0;
+  const [query, setQuery] = useState('');
+  const [chosenFamily, setChosenFamily] = useState<string | null>(null);
+  const excludedCount = props.capabilities.summary.excluded_count ?? 0;
+
+  // Ordre fixe des familles : on retrouve chaque méthode au même endroit.
+  const families = useMemo<CatalogFamily[]>(() => Object.entries(FAMILY_META)
+    .map(([key, meta]) => ({ key, meta, analyses: props.grouped[key] ?? [] }))
+    .filter(family => family.analyses.length > 0),
+  [props.grouped]);
+
+  const firstUsable = families.find(f => f.analyses.some(a => a.available)) ?? families[0] ?? null;
+  const activeFamily = families.find(f => f.key === chosenFamily) ?? firstUsable;
+  const needle = normalize(query.trim());
+
+  const methods = useMemo<CatalogMethod[]>(() => {
+    if (needle) {
+      return families.flatMap(family => family.analyses
+        .filter(a => normalize(`${a.label} ${a.description}`).includes(needle))
+        .map(analysis => ({ analysis, meta: family.meta })));
+    }
+    return activeFamily ? activeFamily.analyses.map(analysis => ({ analysis, meta: activeFamily.meta })) : [];
+  }, [families, activeFamily, needle]);
+
+  const selectFamily = (key: string) => {
+    setChosenFamily(key);
+    setQuery('');
+  };
+
+  const includedCount = props.allColumns.length - excludedCount;
 
   return (
-    <>
-      <div
-        className="ui-panel px-3 py-1.5 flex flex-wrap items-center justify-between gap-2"
-        style={{ minHeight: 38 }}
-      >
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
-          <span className="font-semibold" style={{ color: 'var(--ui-text)' }}>
-            Catalogue d&apos;analyses
-          </span>
-          <span className="ui-sep" aria-hidden />
-          <span className="ui-num font-semibold" style={{ color: 'var(--ui-accent-text)' }}>
-            {props.availableCount}/{props.totalCount} disponibles
-          </span>
-          <span className="ui-num ui-t-muted">
-            · {summary.numeric_count} num. · {summary.discrete_count ?? 0} discr. · {summary.categorical_count} catég. · {summary.binary_count} bin. · {summary.temporal_count} temp.
-          </span>
-          {excludedCount > 0 && (
-            <span className="ui-tag ui-tag-warning ui-num">
-              {excludedCount} exclue(s)
-            </span>
+    <div className="os-cat-layout">
+      <aside className="os-cat-side">
+        <span className="os-cat-side-title">Familles</span>
+        <FamilyList families={families} activeKey={needle ? null : activeFamily?.key ?? null} onSelect={selectFamily} />
+        <div className="os-cat-cols">
+          <span className="os-cat-side-title">Colonnes prises en compte</span>
+          <p className="ui-num">{includedCount} sur {props.allColumns.length}</p>
+          <button
+            type="button"
+            onClick={() => props.setShowColumnFilter(!props.showColumnFilter)}
+            className="ui-btn ui-btn-ghost ui-focusable"
+            aria-expanded={props.showColumnFilter}
+          >
+            <ListFilter className="w-3.5 h-3.5" aria-hidden="true" />
+            {props.showColumnFilter ? 'Masquer la liste' : 'Choisir les colonnes'}
+          </button>
+        </div>
+      </aside>
+
+      <div className="os-catalog">
+        <label className="os-cat-search">
+          <Search aria-hidden="true" />
+          <input
+            value={query}
+            onChange={event => setQuery(event.target.value)}
+            placeholder="Chercher une méthode : régression, khi-deux, ACP, Kaplan-Meier…"
+            aria-label="Chercher une méthode"
+          />
+          {query && (
+            <button type="button" className="os-cat-search-clear" onClick={() => setQuery('')} aria-label="Effacer la recherche">
+              <X aria-hidden="true" />
+            </button>
+          )}
+        </label>
+
+        {props.showColumnFilter && (
+          <section className="os-cat-columns" aria-label="Colonnes prises en compte">
+            <header>
+              <span>Colonnes prises en compte</span>
+              <button type="button" onClick={props.onIncludeAll} className="ui-btn ui-btn-ghost ui-focusable">Tout inclure</button>
+              <button type="button" onClick={props.onExcludeAll} className="ui-btn ui-btn-ghost ui-focusable">Tout exclure</button>
+            </header>
+            <div className="os-cat-columns-grid ui-scroll">
+              {props.allColumns.map(col => {
+                const isExcluded = props.excludedSet.has(col);
+                return (
+                  <label key={col} className={isExcluded ? 'is-excluded' : undefined}>
+                    <input type="checkbox" checked={!isExcluded} onChange={() => props.onToggleColumn(col)} />
+                    <span>{col}</span>
+                    {isExcluded && <EyeOff aria-hidden="true" />}
+                  </label>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        <div className="os-family-title">
+          {needle ? (
+            <>
+              <h2>Résultats</h2>
+              <span className="ui-num">{methods.length} méthode{methods.length > 1 ? 's' : ''} pour « {query.trim()} »</span>
+            </>
+          ) : activeFamily && (
+            <>
+              <h2>{activeFamily.meta.label}</h2>
+              <span>{activeFamily.meta.blurb}</span>
+            </>
           )}
         </div>
 
-        <button
-          onClick={() => props.setShowColumnFilter(!props.showColumnFilter)}
-          className={`ui-btn ui-focusable text-xs ${props.showColumnFilter ? 'ui-btn-primary' : ''}`}
-        >
-          <ListFilter className="w-3.5 h-3.5" />
-          Filtrer les colonnes
-          {excludedCount > 0 && <span className="ui-num">({excludedCount})</span>}
-        </button>
+        <MethodCards methods={methods} onSelectAnalysis={props.onSelectAnalysis} />
       </div>
-
-      {props.showColumnFilter && (
-        <div className="ui-panel p-3" style={{ borderColor: 'var(--ui-border-strong)' }}>
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="font-semibold text-xs flex items-center gap-1.5" style={{ color: 'var(--ui-text)' }}>
-              <Settings2 className="w-3.5 h-3.5" style={{ color: 'var(--ui-accent-text)' }} />
-              Sélection des colonnes
-            </h3>
-            <div className="flex items-center gap-2">
-              <button onClick={props.onIncludeAll} className="text-xs ui-t-accent hover:underline">
-                Tout inclure
-              </button>
-              <span className="ui-t-faint">|</span>
-              <button onClick={props.onExcludeAll} className="text-xs ui-t-danger hover:underline">
-                Tout exclure
-              </button>
-            </div>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-1.5 max-h-56 overflow-y-auto ui-scroll">
-            {props.allColumns.map(col => {
-              const isExcluded = props.excludedSet.has(col);
-              return (
-                <label
-                  key={col}
-                  className="flex items-center gap-1.5 text-xs px-2 py-1.5 rounded-[var(--ui-radius-sm)] cursor-pointer transition-colors"
-                  style={{
-                    background: isExcluded ? 'var(--ui-bg-sunken)' : 'var(--ui-bg-raised)',
-                    color: isExcluded ? 'var(--ui-text-faint)' : 'var(--ui-text)',
-                  }}
-                >
-                  <input
-                    type="checkbox"
-                    checked={!isExcluded}
-                    onChange={() => props.onToggleColumn(col)}
-                  />
-                  <span className="truncate">{col}</span>
-                  {isExcluded && <EyeOff className="w-3 h-3 shrink-0 ui-t-faint" />}
-                </label>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-        {Object.entries(CATEGORY_META).map(([catKey, meta]) => {
-          const analyses = props.grouped[catKey] || [];
-          const availableInCat = analyses.filter(a => a.available).length;
-          const Icon = meta.icon;
-
-          return (
-            <button
-              key={catKey}
-              onClick={() => props.onGoToCategory(catKey)}
-              disabled={availableInCat === 0}
-              className={`ui-panel text-left overflow-hidden flex flex-col transition-colors ${
-                availableInCat > 0
-                  ? 'cursor-pointer hover:border-[var(--ui-accent)]'
-                  : 'opacity-50 cursor-not-allowed'
-              }`}
-            >
-              <div className="ui-panel-header w-full">
-                <span className="flex items-center gap-1.5 min-w-0 truncate" style={{ color: 'var(--ui-text)' }}>
-                  <Icon className={`w-3.5 h-3.5 shrink-0 ${meta.color}`} />
-                  <span className="truncate">{meta.label}</span>
-                </span>
-                <span className="flex items-center gap-1 shrink-0 ui-num">
-                  {availableInCat}/{analyses.length}
-                  {availableInCat > 0 && <ChevronRight className="w-3.5 h-3.5 ui-t-faint" />}
-                </span>
-              </div>
-
-              <div className="p-2.5 flex flex-wrap gap-x-3 gap-y-1">
-                {analyses.map(a => (
-                  <span
-                    key={a.key}
-                    style={{
-                      fontSize: 'var(--ui-fs-xs)',
-                      color: a.available ? 'var(--ui-text-secondary)' : 'var(--ui-text-faint)',
-                      textDecoration: a.available ? undefined : 'line-through',
-                    }}
-                  >
-                    {a.label.split('(')[0].split('—')[0].trim()}
-                  </span>
-                ))}
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="flex justify-end">
-        <button
-          onClick={props.onViewAllAnalyses}
-          className="ui-btn ui-btn-primary ui-focusable text-xs"
-        >
-          Voir toutes les analyses ({props.availableCount}) <ChevronRight className="w-3.5 h-3.5" />
-        </button>
-      </div>
-    </>
+    </div>
   );
 }

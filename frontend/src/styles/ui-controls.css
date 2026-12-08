@@ -1,0 +1,230 @@
+/* ═══════════════════════════════════════════════════════════════════
+   CONTRÔLES & STRUCTURE — Field, Checkbox, Select, Toolbar, Kbd,
+   SplitPane, VirtualTable (composants/ui).
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── Champ de formulaire ── */
+.ui-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ui-field-label {
+  font-size: var(--ui-fs-xs);
+  font-weight: 600;
+  color: var(--ui-text-secondary);
+}
+
+.ui-field-hint,
+.ui-field-error {
+  margin: 0;
+  font-size: var(--ui-fs-xs);
+  line-height: 1.4;
+}
+
+.ui-field-hint { color: var(--ui-text-muted); }
+.ui-field-error { color: var(--ui-danger); }
+
+.ui-input[aria-invalid='true'] { border-color: var(--ui-danger); }
+.ui-input.is-numeric { text-align: right; font-variant-numeric: tabular-nums lining-nums; }
+
+.ui-textarea {
+  height: auto;
+  min-height: 72px;
+  padding-block: 6px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+/* ── Liste déroulante native ── */
+.ui-select-wrap {
+  position: relative;
+  display: inline-flex;
+  width: 100%;
+}
+
+.ui-select-native {
+  width: 100%;
+  padding-right: 28px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.ui-select-chevron {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ui-text-muted);
+  pointer-events: none;
+}
+
+/* ── Case à cocher ── */
+.ui-checkbox {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--ui-gap-2);
+  font-size: var(--ui-fs-sm);
+  color: var(--ui-text);
+  cursor: pointer;
+}
+
+.ui-checkbox input {
+  width: 15px;
+  height: 15px;
+  margin: 2px 0 0;
+  accent-color: var(--ui-accent);
+  cursor: inherit;
+}
+
+.ui-checkbox.is-disabled {
+  color: var(--ui-text-faint);
+  cursor: not-allowed;
+}
+
+.ui-checkbox-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.ui-checkbox-hint {
+  font-size: var(--ui-fs-xs);
+  color: var(--ui-text-muted);
+}
+
+/* ── Barre d'outils & raccourcis ── */
+.ui-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ui-toolbar-separator {
+  width: 1px;
+  height: 18px;
+  margin: 0 var(--ui-gap-1);
+  background: var(--ui-border);
+}
+
+.ui-kbd {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 5px;
+  border: 1px solid var(--ui-border-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg-panel);
+  font-family: var(--ui-font-mono);
+  font-size: 11px;
+  color: var(--ui-text-secondary);
+  white-space: nowrap;
+}
+
+/* ── Panneaux redimensionnables ── */
+.ui-split {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.ui-split-row { flex-direction: row; }
+.ui-split-column { flex-direction: column; }
+
+.ui-split-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.ui-split-handle {
+  position: relative;
+  flex: 0 0 1px;
+  background: var(--ui-border);
+  outline: none;
+  touch-action: none;
+}
+
+/* Zone de saisie élargie de part et d'autre du filet visible. */
+.ui-split-handle::after {
+  content: '';
+  position: absolute;
+  inset: 0 calc(var(--ui-splitter-w) * -1);
+}
+
+.ui-split-column > .ui-split-handle::after {
+  inset: calc(var(--ui-splitter-w) * -1) 0;
+}
+
+.ui-split-row > .ui-split-handle { cursor: col-resize; }
+.ui-split-column > .ui-split-handle { cursor: row-resize; }
+
+.ui-split-handle:hover,
+.ui-split-handle:focus-visible,
+.ui-split-handle:active {
+  background: var(--ui-accent);
+}
+
+/* ── Tableau virtualisé ── */
+.ui-vtable {
+  position: relative;
+  height: 100%;
+  overflow: auto;
+  background: var(--ui-bg-raised);
+  font-size: var(--ui-fs-sm);
+}
+
+.ui-vtable-row {
+  display: grid;
+  align-items: center;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.ui-vtable-row.is-clickable { cursor: default; }
+.ui-vtable-row.is-clickable:hover { background: var(--ui-bg-hover); }
+.ui-vtable-row.is-selected { background: var(--ui-accent-soft); }
+
+.ui-vtable-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--ui-bg-panel);
+  border-bottom-color: var(--ui-border-strong);
+  font-weight: 600;
+  color: var(--ui-text-secondary);
+}
+
+.ui-vtable-cell {
+  overflow: hidden;
+  padding: 0 var(--ui-gap-2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ui-vtable-cell.is-end,
+.ui-vtable-cell.is-numeric {
+  text-align: right;
+}
+
+.ui-vtable-cell.is-numeric {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.ui-vtable-cell.is-rownum {
+  position: sticky;
+  left: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  background: var(--ui-bg-panel);
+  border-right: 1px solid var(--ui-border);
+  font-size: var(--ui-fs-xs);
+  color: var(--ui-text-faint);
+  font-variant-numeric: tabular-nums;
+}

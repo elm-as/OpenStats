@@ -100,7 +100,7 @@ export function useAutoPipeline(datasetId: string, onComplete?: (execution?: any
 
       if (res.nodes) {
         const encoded = encodeURIComponent(JSON.stringify({ nodes: res.nodes, edges: res.edges }));
-        navigate(`/canvas?template=${encoded}`);
+        navigate(`/flow?template=${encoded}`);
       }
     } catch (err) {
       console.error('Failed to generate canvas graph:', err);

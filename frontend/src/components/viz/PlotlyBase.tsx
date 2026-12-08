@@ -12,6 +12,7 @@ import {
   customizePlotTraces,
   customizePlotLayout,
   useCurrentTheme,
+  resolveSeriesColors,
 } from './plotlyTheme';
 import {
   getLinearRegression,
@@ -186,14 +187,15 @@ export function PlotlyChart({
       opacity,
       showLabels,
       userTouchedStyle,
-      colors: PALETTES[palette]?.colors || SCI_COLORS,
+      colors: resolveSeriesColors(palette, theme),
       template: theme === 'light' ? LIGHT_TEMPLATE : DARK_TEMPLATE,
     };
     const finalData = customizePlotTraces(opts);
     const traces = trendline && isScatterNumeric ? appendTrendlineTrace(finalData, data) : finalData;
     return {
       customizedData: traces,
-      customizedLayout: customizePlotLayout(opts),
+      // Format français (virgule décimale, espace des milliers), hors gabarit : `separators` ne s'y hérite pas.
+      customizedLayout: { separators: ', ', ...customizePlotLayout(opts) },
     };
   }, [
     data, layout, palette, showGrid, legendPos, pointSize,

@@ -281,10 +281,13 @@ class DatasetVersionsMixin:
         results: list[dict] = []
         for row in rows:
             result = storage.load_result(dataset_id, row.id)
-            if isinstance(result, dict):
-                results.append(result)
-            elif row.result_summary:
-                results.append(copy.deepcopy(row.result_summary))
+            if not isinstance(result, dict):
+                result = copy.deepcopy(row.result_summary) if row.result_summary else None
+            if result is None:
+                continue
+            # Les paramètres disent sur quelles variables porte le résultat (rapport).
+            result.setdefault("parameters", copy.deepcopy(row.parameters or {}))
+            results.append(result)
         return results
 
     def _make_preview_records(self, df: pd.DataFrame | None, limit: int = 25) -> list[dict]:

@@ -3,13 +3,14 @@ import {
   Layers,
   BarChart2,
   AlertCircle,
-  CheckCircle2,
   TrendingUp,
   Database,
   Grid3X3,
 } from 'lucide-react';
-import { Section, SummaryStrip, DataTable, Badge, pctBar, fmt } from './ResultAtoms';
+import { Section, SummaryStrip, DataTable, pctBar, fmt } from './ResultAtoms';
 import { SvgScatterPlot, SvgHeatmap } from './ResultCharts';
+import { ModelVerdict } from '../../results/ModelVerdict';
+import { fmtMetric } from '../../wizard/WizardTypes';
 
 export const ExplainabilityResultView = ({ resultData }: { resultData: any }) => {
   const importance = resultData.global_importance || [];
@@ -150,37 +151,13 @@ export const RegressionClassificationResultView = ({
 
   return (
     <div className="space-y-5">
-      {bestName && (
-        <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center gap-3">
-          <CheckCircle2 size={20} className="text-emerald-400" />
-          <div>
-            <div className="text-xs text-emerald-300/70 font-bold">Meilleur modèle</div>
-            <div className="text-sm font-bold text-emerald-200">{bestName}</div>
-          </div>
-          <Badge color="#10b981">{taskType}</Badge>
-        </div>
-      )}
-
-      {ranking[0]?.metrics?.r2 !== undefined && ranking[0].metrics.r2 < 0 && (
-        <div className="p-3.5 bg-rose-500/10 border border-rose-500/25 rounded-xl flex items-start gap-3">
-          <AlertCircle size={18} className="text-rose-400 shrink-0 mt-0.5" />
-          <div>
-            <div className="text-xs font-bold text-rose-300">
-              Avertissement de Généralisation (R² = {ranking[0].metrics.r2.toFixed(3)})
-            </div>
-            <p className="text-xs text-rose-200/80 mt-0.5 leading-relaxed">
-              Le modèle obtient une erreur hors-échantillon supérieure à celle d'une simple moyenne constante.
-              Ce phénomène survient généralement en cas de rupture structurelle temporelle (extrapolation impossible pour les arbres) ou de multicolinéarité sévère.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {diagnostics?.quality_flag === 'critical' && (!ranking[0]?.metrics?.r2 || ranking[0].metrics.r2 >= 0) && (
-        <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-xs text-red-300">
-          {diagnostics.message || 'Qualité de prédiction faible.'}
-        </div>
-      )}
+      <ModelVerdict
+        task_type={taskType}
+        ranking={ranking}
+        baselines={resultData.baselines}
+        diagnostics={diagnostics}
+        data_split={dataSplit}
+      />
 
       {dataSplit && (
         <SummaryStrip
@@ -211,11 +188,18 @@ export const RegressionClassificationResultView = ({
             <Section title={`Classement (${ranking.length} modèles)`} icon={TrendingUp} color="#8b5cf6">
               <DataTable
                 headers={['#', 'Modèle', ...metricKeys.map(k => k.toUpperCase())]}
-                rows={ranking.map((r: any, i: number) => [
-                  i + 1,
-                  r.model_name || r.model_key,
-                  ...metricKeys.map(k => r.metrics?.[k]),
-                ])}
+                rows={[
+                  ...ranking.map((r: any, i: number) => [
+                    i + 1,
+                    `${r.model_name || r.model_key}${r.beats_baseline ? ' ✓' : ''}`,
+                    ...metricKeys.map(k => fmtMetric(r.metrics?.[k])),
+                  ]),
+                  ...(resultData.baselines || []).map((b: any) => [
+                    '—',
+                    b.model_name,
+                    ...metricKeys.map(k => fmtMetric(b.metrics?.[k])),
+                  ]),
+                ]}
               />
             </Section>
             {cm && Array.isArray(cm) && (

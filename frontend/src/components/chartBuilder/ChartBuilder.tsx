@@ -1,328 +1,136 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { AlertTriangle, Check, FilePlus2, Loader2 } from 'lucide-react';
 import { useGetChartDataMutation } from '../../store/api';
+import { useAddReportFigureMutation } from '../../store/endpoints/reportEndpoints';
+import { findPlotlyDiv, plotToReportPng } from '../report/reportFigure';
 import type { ChartDataResponse, DataCapabilities } from '../../types';
-import {
-  BarChart3, TrendingUp, PieChart as PieIcon, Maximize2,
-  Play, ArrowLeft, Box as BoxIcon, Activity, AreaChart as AreaIcon, GitBranch,
-} from 'lucide-react';
-import { Card, Button } from '../ui';
-import { CHART_TYPES, AGGREGATIONS, type ChartType } from './chartBuilderConstants';
+import { StatGlyph } from '../viz/StatGlyph';
 import { ChartRenderer } from './ChartRenderers';
-
-const CHART_ICONS: Record<string, any> = {
-  line: TrendingUp, bar: BarChart3, stacked_bar: BarChart3, pie: PieIcon,
-  scatter: Maximize2, bubble: Maximize2, area: AreaIcon,
-  histogram: Activity, box: BoxIcon, violin: GitBranch,
-  heatmap: Activity, radar: PieIcon,
-};
+import { ChartSettings, type ChartOptions } from './ChartSettings';
+import { CHART_LOOK, UNIVARIATE, defaultTitle, missingRole, type ChartState } from './chartRoles';
 
 interface Props {
   datasetId: string;
   capabilities: DataCapabilities;
-  onBack: () => void;
+  /** Conservé pour compatibilité : le retour est porté par la barre de l'atelier. */
+  onBack?: () => void;
 }
 
-export default function ChartBuilder({ datasetId, capabilities, onBack }: Props) {
-  const [getChartData, { isLoading }] = useGetChartDataMutation();
+const INITIAL: ChartState = { chartType: null, xCol: '', yCols: [], groupCol: '', colorCol: '', sizeCol: '' };
 
-  const [chartType, setChartType] = useState<ChartType | null>(null);
-  const [xCol, setXCol] = useState('');
-  const [yCols, setYCols] = useState<string[]>([]);
-  const [groupCol, setGroupCol] = useState('');
-  const [aggregation, setAggregation] = useState('mean');
-  const [timeGranularity, setTimeGranularity] = useState<'auto' | 'day' | 'month' | 'year'>('auto');
-  const [colorCol, setColorCol] = useState('');
-  const [sizeCol, setSizeCol] = useState('');
-  const [chartTitle, setChartTitle] = useState('');
-  const [logScale, setLogScale] = useState(false);
+/**
+ * Constructeur de graphiques : réglages à gauche, aperçu à droite.
+ * L'aperçu se met à jour seul dès que les rôles obligatoires sont remplis.
+ */
+export default function ChartBuilder({ datasetId, capabilities }: Props) {
+  const [getChartData, { isLoading }] = useGetChartDataMutation();
+  const [state, setState] = useState<ChartState>(INITIAL);
+  const [options, setOptions] = useState<ChartOptions>({ aggregation: 'mean', timeGranularity: 'auto', logScale: false, chartTitle: '' });
   const [chartData, setChartData] = useState<ChartDataResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const requestId = useRef(0);
+  const liveRef = useRef<HTMLDivElement>(null);
+  const [addFigure, { isLoading: isAdding }] = useAddReportFigureMutation();
+  const [added, setAdded] = useState(false);
 
-  const allCols = [
-    ...capabilities.columns.numeric,
-    ...capabilities.columns.categorical,
-    ...capabilities.columns.temporal,
-  ];
-  const numericCols = capabilities.columns.numeric;
-  const categoricalCols = [...capabilities.columns.categorical, ...capabilities.columns.temporal];
-  const temporalCols = capabilities.columns.temporal;
+  const missing = missingRole(state);
+  const title = options.chartTitle || (missing ? '' : defaultTitle(state));
 
-  const isUnivariate = chartType === 'histogram' || chartType === 'box' || chartType === 'violin';
-
-  const handleGenerate = async () => {
-    if (!chartType) return;
-    setError(null);
-
-    if (chartType === 'pie') {
-      if (!xCol) { setError("Sélectionnez une colonne d'étiquettes"); return; }
-    } else if (chartType === 'scatter') {
-      if (!xCol) { setError('Sélectionnez la variable X'); return; }
-      if (yCols.length === 0) { setError('Sélectionnez au moins une variable Y'); return; }
-    } else if (isUnivariate) {
-      if (yCols.length === 0) { setError('Sélectionnez au moins une variable numérique'); return; }
-    } else {
-      if (!xCol) { setError("Sélectionnez la variable pour l'axe X"); return; }
-      if (yCols.length === 0) { setError('Sélectionnez au moins une variable Y (numérique)'); return; }
-    }
-
-    if (isUnivariate) {
+  useEffect(() => {
+    if (missing || !state.chartType) { setChartData(null); return; }
+    const chartType = state.chartType;
+    const current = ++requestId.current;
+    const timer = window.setTimeout(async () => {
+      setError(null);
       try {
-        const result = await getChartData({
-          id: datasetId,
-          chart_type: 'raw_values' as any,
-          y_cols: yCols,
-        }).unwrap();
+        const result = UNIVARIATE.has(chartType)
+          ? await getChartData({ id: datasetId, chart_type: 'raw_values' as any, y_cols: state.yCols }).unwrap()
+          : await getChartData({
+            id: datasetId,
+            chart_type: chartType as any,
+            x_col: state.xCol || undefined,
+            y_cols: state.yCols.length ? state.yCols : undefined,
+            group_col: state.groupCol || undefined,
+            color_col: state.colorCol || undefined,
+            size_col: state.sizeCol || undefined,
+            chart_title: title || undefined,
+            log_y: options.logScale || undefined,
+            aggregation: options.aggregation as any,
+            time_granularity: capabilities.columns.temporal.includes(state.xCol) && chartType !== 'scatter' && chartType !== 'bubble'
+              ? options.timeGranularity : undefined,
+          }).unwrap();
+        if (current !== requestId.current) return;
         if (result.error) setError(result.error);
-        else setChartData({ ...result, chart_type: chartType } as any);
+        else setChartData({ ...result, chart_type: chartType } as ChartDataResponse);
       } catch (err: any) {
-        setError(err?.data?.error || 'Erreur lors de la récupération des données');
+        if (current === requestId.current) setError(err?.data?.error || 'Le graphique n’a pas pu être généré.');
       }
-      return;
-    }
+    }, 300);
+    return () => window.clearTimeout(timer);
+    // `title` suit chartTitle ; les autres dépendances décrivent le graphique demandé.
+  }, [state, options, missing, title, datasetId, capabilities, getChartData]);
 
+  useEffect(() => setAdded(false), [chartData]);
+
+  const addToReport = async () => {
+    const graph = findPlotlyDiv(liveRef.current);
+    if (!graph) return;
     try {
-      const result = await getChartData({
-        id: datasetId,
-        chart_type: chartType as any,
-        x_col: xCol || undefined,
-        y_cols: yCols.length > 0 ? yCols : undefined,
-        group_col: groupCol || undefined,
-        color_col: colorCol || undefined,
-        size_col: sizeCol || undefined,
-        chart_title: chartTitle || undefined,
-        log_y: logScale || undefined,
-        aggregation: aggregation as any,
-        time_granularity:
-          xCol && temporalCols.includes(xCol) && chartType !== 'scatter' && chartType !== 'bubble'
-            ? timeGranularity
-            : undefined,
-      }).unwrap();
-
-      if (result.error) setError(result.error);
-      else setChartData(result);
+      const png = await plotToReportPng(graph);
+      await addFigure({ id: datasetId, caption: title || 'Graphique', png }).unwrap();
+      setAdded(true);
     } catch (err: any) {
-      setError(err?.data?.error || 'Erreur lors de la génération du graphique');
+      setError(err?.data?.error || 'Le graphique n’a pas pu être ajouté au rapport.');
     }
   };
 
-  const toggleYCol = (col: string) => {
-    setYCols((prev) =>
-      prev.includes(col) ? prev.filter((c) => c !== col) : [...prev, col],
-    );
-  };
-
-  if (!chartType) {
-    return (
-      <div className="section">
-        <div className="section-header">
-          <h3 className="section-title">Choisir un type de graphique</h3>
-          <Button variant="secondary" size="sm" onClick={onBack} icon={<ArrowLeft className="w-4 h-4" />}>
-            Retour
-          </Button>
-        </div>
-        <div className="grid-auto-fit">
-          {CHART_TYPES.map((ct) => {
-            const Icon = CHART_ICONS[ct.key];
-            return (
-              <button
-                key={ct.key}
-                onClick={() => setChartType(ct.key)}
-                className="ui-panel text-left px-3 py-2.5 flex items-center gap-2.5 hover:border-accent-500/40 hover:bg-accent-500/5 transition-all focus-ring group"
-              >
-                <Icon className="w-4 h-4 text-accent-400 shrink-0" />
-                <span className="text-strong text-xs font-semibold">{ct.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    );
-  }
-
-  const currentLabel = CHART_TYPES.find((c) => c.key === chartType)?.label;
+  const patchState = (patch: Partial<ChartState>) => setState(prev => {
+    const next = { ...prev, ...patch };
+    if (patch.chartType && patch.chartType !== prev.chartType && patch.chartType === 'pie') next.yCols = next.yCols.slice(0, 1);
+    return next;
+  });
 
   return (
-    <div className="section">
-      <div className="section-header">
-        <h3 className="section-title">{currentLabel}</h3>
-        <div className="flex gap-2">
-          <Button variant="secondary" size="sm" onClick={() => { setChartType(null); setChartData(null); }}>
-            Changer de type
-          </Button>
-          <Button variant="secondary" size="sm" onClick={onBack} icon={<ArrowLeft className="w-4 h-4" />}>
-            Retour
-          </Button>
+    <div className="os-ws-body">
+      <aside className="os-ws-settings" aria-label="Réglages du graphique">
+        <div className="os-ws-settings-scroll">
+          <ChartSettings
+            capabilities={capabilities}
+            state={state}
+            options={options}
+            onState={patchState}
+            onOptions={patch => setOptions(prev => ({ ...prev, ...patch }))}
+          />
         </div>
-      </div>
+      </aside>
 
-      <Card>
-        <h4 className="text-strong mb-3 text-sm">Configuration</h4>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {chartType !== 'pie' && !isUnivariate && (
-            <div>
-              <label className="block text-xs font-medium text-muted mb-1.5">
-                Axe X {chartType === 'scatter' ? '(numérique)' : '(catégorie/valeur)'} <span className="text-red-400">*</span>
-              </label>
-              <select value={xCol} onChange={(e) => setXCol(e.target.value)} title="Axe X">
-                <option value="">Sélectionner…</option>
-                {(chartType === 'scatter' ? numericCols : allCols).map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          {chartType === 'pie' && (
-            <>
-              <div>
-                <label className="block text-xs font-medium text-muted mb-1.5">
-                  Étiquettes <span className="text-red-400">*</span>
-                </label>
-                <select value={xCol} onChange={(e) => setXCol(e.target.value)} title="Étiquettes">
-                  <option value="">Sélectionner…</option>
-                  {allCols.map((c) => <option key={c} value={c}>{c}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-muted mb-1.5">
-                  Valeurs <span className="text-faint normal-case">(vide = comptage)</span>
-                </label>
-                <select
-                  value={yCols[0] || ''}
-                  onChange={(e) => setYCols(e.target.value ? [e.target.value] : [])}
-                  title="Valeurs"
-                >
-                  <option value="">Comptage automatique</option>
-                  {numericCols.map((c) => <option key={c} value={c}>{c}</option>)}
-                </select>
-              </div>
-            </>
-          )}
-
-          {chartType !== 'pie' && (
-            <div>
-              <label className="block text-xs font-medium text-muted mb-1.5">
-                {isUnivariate ? 'Variable(s) numérique(s)' : 'Valeur(s) Y'} <span className="text-red-400">*</span>
-              </label>
-              <div
-                className="max-h-36 overflow-y-auto rounded-[var(--ui-radius-sm)] p-1.5 space-y-0.5"
-                style={{ background: 'var(--ui-bg-sunken)', border: '1px solid var(--ui-border)' }}
-              >
-                {numericCols.map((c) => {
-                  const checked = yCols.includes(c);
-                  return (
-                    <label
-                      key={c}
-                      className="flex items-center gap-2 text-xs cursor-pointer p-1.5 rounded transition-colors"
-                      style={{
-                        background: checked ? 'var(--ui-accent-soft)' : 'transparent',
-                        color: checked ? 'var(--ui-accent-text)' : 'var(--ui-text-secondary)',
-                        fontWeight: checked ? 600 : 400,
-                      }}
-                    >
-                      <input type="checkbox" checked={checked} onChange={() => toggleYCol(c)} className="accent-accent-500 !w-3.5 !h-3.5" />
-                      {c}
-                    </label>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {['scatter', 'bubble', 'bar', 'line'].includes(chartType) && (
-            <div>
-              <label className="block text-xs font-medium text-muted mb-1.5">
-                Couleur <span className="text-faint normal-case">(optionnel)</span>
-              </label>
-              <select value={colorCol} onChange={(e) => setColorCol(e.target.value)} title="Couleur">
-                <option value="">Aucune</option>
-                {allCols.map((c) => <option key={c} value={c}>{c}</option>)}
-              </select>
-            </div>
-          )}
-
-          {chartType === 'bubble' && (
-            <div>
-              <label className="block text-xs font-medium text-muted mb-1.5">
-                Taille des bulles <span className="text-red-400">*</span>
-              </label>
-              <select value={sizeCol} onChange={(e) => setSizeCol(e.target.value)} title="Taille">
-                <option value="">Sélectionner…</option>
-                {numericCols.map((c) => <option key={c} value={c}>{c}</option>)}
-              </select>
-            </div>
-          )}
-
-          {chartType !== 'scatter' && !isUnivariate && (chartType !== 'pie' || yCols.length > 0) && (
-            <div>
-              <label className="block text-xs font-medium text-muted mb-1.5">Agrégation</label>
-              <select value={aggregation} onChange={(e) => setAggregation(e.target.value)} title="Agrégation">
-                {AGGREGATIONS.map((a) => <option key={a.key} value={a.key}>{a.label}</option>)}
-              </select>
-            </div>
-          )}
-
-          {chartType !== 'scatter' && !isUnivariate && xCol && temporalCols.includes(xCol) && (
-            <div>
-              <label className="block text-xs font-medium text-muted mb-1.5">Granularité temporelle</label>
-              <select value={timeGranularity} onChange={(e) => setTimeGranularity(e.target.value as any)} title="Granularité">
-                <option value="auto">Auto (selon le volume)</option>
-                <option value="day">Jour</option>
-                <option value="month">Mois</option>
-                <option value="year">Année</option>
-              </select>
-            </div>
-          )}
-
-          {(chartType === 'bar' || chartType === 'stacked_bar' || chartType === 'line') && (
-            <div>
-              <label className="block text-xs font-medium text-muted mb-1.5">
-                Grouper par <span className="text-faint normal-case">(optionnel)</span>
-              </label>
-              <select value={groupCol} onChange={(e) => setGroupCol(e.target.value)} title="Grouper par">
-                <option value="">Aucun</option>
-                {categoricalCols.map((c) => <option key={c} value={c}>{c}</option>)}
-              </select>
-            </div>
-          )}
-
-          <div className="col-span-1 md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 mt-2 p-3 bg-white/[0.02] border border-white/5 rounded-lg">
-            <div>
-              <label className="block text-xs font-medium text-muted mb-1.5">
-                Titre personnalisé <span className="text-faint normal-case">(optionnel)</span>
-              </label>
-              <input type="text" value={chartTitle} onChange={(e) => setChartTitle(e.target.value)} placeholder="Ex: Évolution du CA" className="w-full bg-surface-900 border border-white/10 rounded-md px-3 py-1.5 text-sm text-surface-200" />
-            </div>
-            {['line', 'bar', 'scatter', 'bubble', 'area'].includes(chartType) && (
-              <div className="flex items-center mt-6">
-                <label className="flex items-center gap-2 cursor-pointer text-sm text-surface-200">
-                  <input type="checkbox" checked={logScale} onChange={(e) => setLogScale(e.target.checked)} className="accent-accent-500 w-4 h-4" />
-                  Échelle logarithmique (Axe Y)
-                </label>
-              </div>
-            )}
+      <section className="os-ws-result os-chart-preview">
+        {missing || !state.chartType ? (
+          <div className="os-ws-empty">
+            <StatGlyph name={state.chartType ? CHART_LOOK[state.chartType].glyph : 'chart'} className="os-ws-empty-glyph" />
+            <strong>Il manque : {missing}</strong>
+            <p>L’aperçu apparaît dès que c’est choisi, à gauche.</p>
           </div>
-        </div>
-
-        {error && (
-          <Card variant="flat" className="!bg-red-500/5 !border-red-500/30 mt-4">
-            <p className="text-red-300 text-sm">{error}</p>
-          </Card>
+        ) : (
+          <div className="os-chart-live" ref={liveRef}>
+            {chartData && !chartData.error && (
+              <button
+                type="button"
+                className="ui-btn ui-btn-ghost ui-focusable os-chart-to-report"
+                onClick={addToReport}
+                disabled={isAdding || added}
+                title="Joindre ce graphique au rapport d’analyse (module Rapport)"
+              >
+                {added ? <Check aria-hidden="true" /> : <FilePlus2 aria-hidden="true" />}
+                {added ? 'Ajouté au rapport' : 'Ajouter au rapport'}
+              </button>
+            )}
+            {isLoading && <Loader2 className="os-chart-busy animate-spin" aria-label="Mise à jour" />}
+            {error && <p className="os-chart-error" role="alert"><AlertTriangle aria-hidden="true" />{error}</p>}
+            {chartData && !chartData.error && <ChartRenderer data={chartData} chartType={state.chartType} yCols={state.yCols} />}
+          </div>
         )}
-
-        <div className="mt-4">
-          <Button onClick={handleGenerate} disabled={isLoading} loading={isLoading} icon={<Play className="w-4 h-4" />}>
-            {isLoading ? 'Génération…' : 'Générer le graphique'}
-          </Button>
-        </div>
-      </Card>
-
-      {chartData && !chartData.error && (
-        <Card>
-          <ChartRenderer data={chartData} chartType={chartType} yCols={yCols} />
-        </Card>
-      )}
+      </section>
     </div>
   );
 }

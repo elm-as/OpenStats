@@ -9,6 +9,9 @@ from concurrent.futures import ThreadPoolExecutor, TimeoutError
 from typing import Any, Callable
 from app.core.modeling_registry import REGRESSION_MODELS, CLASSIFICATION_MODELS
 from app.core.modeling_trainers import train_single_model
+from app.core.modeling_baselines import (
+    classification_baselines, regression_baselines, regression_diagnostics,
+)
 
 
 def _execute_with_timeout(task: Callable[[], dict], timeout_seconds: float) -> dict:
@@ -144,20 +147,18 @@ def train_competitive(
 
     failed = [r for r in results if "error" in r]
 
-    diagnostics = {}
-    if task_type == "regression" and ranking:
-        best_r2 = ranking[0]["metrics"].get("r2")
-        diagnostics["best_r2"] = best_r2
-        diagnostics["quality_flag"] = "critical" if best_r2 is not None and best_r2 < 0 else "ok"
-        if best_r2 is not None and best_r2 < 0:
-            diagnostics["message"] = (
-                "Tous les modèles généralisent mal (R² < 0). Vérifiez la cible, le split temporel, "
-                "les valeurs extrêmes et la pertinence des features."
-            )
+    diagnostics: dict = {}
+    if task_type == "regression":
+        baselines = regression_baselines(data)
+        if ranking:
+            diagnostics = regression_diagnostics(data, ranking, baselines)
+    else:
+        baselines = classification_baselines(data)
 
     return {
         "task_type": task_type,
         "ranking": ranking,
+        "baselines": baselines,
         "failed": failed,
         "best_model": best_model,
         "best_model_key": ranking[0]["model_key"] if ranking else None,

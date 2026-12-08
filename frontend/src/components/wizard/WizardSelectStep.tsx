@@ -1,6 +1,6 @@
 import { ArrowLeft, Lock, ChevronRight, BarChart3 } from 'lucide-react';
 import type { AnalysisCapability } from '../../types';
-import { CATEGORY_META, ICON_MAP } from './WizardTypes';
+import { FAMILY_META, ICON_MAP } from './WizardTypes';
 
 interface WizardSelectStepProps {
   selectedCategory: string | null;
@@ -22,7 +22,7 @@ export function WizardSelectStep(props: WizardSelectStepProps) {
         </button>
       </div>
 
-      {Object.entries(CATEGORY_META).map(([catKey, meta]) => {
+      {Object.entries(FAMILY_META).map(([catKey, meta]) => {
         const analyses = props.grouped[catKey];
         if (!analyses || analyses.length === 0) return null;
         if (props.selectedCategory && catKey !== props.selectedCategory) return null;
@@ -31,7 +31,7 @@ export function WizardSelectStep(props: WizardSelectStepProps) {
         return (
           <section key={catKey} className="space-y-2">
             <div className="flex items-center gap-1.5 px-1">
-              <Icon className={`w-3.5 h-3.5 ${meta.color}`} />
+              <Icon className="w-3.5 h-3.5" style={{ color: meta.tone }} />
               <h3 className="ui-label">{meta.label}</h3>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -51,7 +51,7 @@ export function WizardSelectStep(props: WizardSelectStepProps) {
                   >
                     <span className="mt-0.5 shrink-0">
                       {analysis.available ? (
-                        <AIcon className={`w-3.5 h-3.5 ${meta.color}`} />
+                        <AIcon className="w-3.5 h-3.5" style={{ color: meta.tone }} />
                       ) : (
                         <Lock className="w-3.5 h-3.5 ui-t-faint" />
                       )}

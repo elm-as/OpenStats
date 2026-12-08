@@ -5,6 +5,7 @@ __pycache__/
 .env
 uploads/
 data/
+!frontend/src/docs/data/
 reports/
 *.egg-info/
 dist/
@@ -43,3 +44,6 @@ scratch_*
 
 # Secret scelle a la construction du binaire : genere, jamais versionne.
 backend/app/core/_secret_licence.py
+
+# Audit du catalogue : base, versions et exports jetables
+backend/scripts/audit_catalogue/.execution/

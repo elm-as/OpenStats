@@ -30,7 +30,7 @@ export default function DatasetSessionList(props: DatasetSessionListProps) {
         </div>
 
         <Link
-          to="/workflow"
+          to="/import"
           className="ui-focusable inline-flex items-center gap-1 rounded-[var(--ui-radius-sm)] px-1.5 py-0.5 transition-colors hover:bg-[var(--ui-bg-raised)]"
           style={{
             fontSize: 'var(--ui-fs-xs)',

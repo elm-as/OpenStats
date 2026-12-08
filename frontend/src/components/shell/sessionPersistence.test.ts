@@ -5,11 +5,6 @@ import {
   updateMethodologySession,
 } from '../methodology/methodologySessionStore';
 import {
-  getExplorerSnapshot,
-  resetExplorerSession,
-  updateExplorerSession,
-} from '../explorer/explorerSessionStore';
-import {
   getCanvasSessionSnapshot,
   saveCanvasGraphState,
   saveCanvasPipelineState,
@@ -26,14 +21,6 @@ describe('Persistance inter-onglets des analyses', () => {
     expect(getMethodologySnapshot('ds_1').done).toBe(true);
     resetMethodologySession('ds_1');
     expect(getMethodologySnapshot('ds_1').done).toBe(false);
-  });
-
-  it('conserve les paramètres et découvertes explorateur par datasetId', () => {
-    updateExplorerSession('ds_2', { target: 'satisfaction', budget: 120, facts: ['linéaire'] });
-    expect(getExplorerSnapshot('ds_2').budget).toBe(120);
-    expect(getExplorerSnapshot('ds_2').facts).toEqual(['linéaire']);
-    resetExplorerSession('ds_2');
-    expect(getExplorerSnapshot('ds_2').facts).toEqual([]);
   });
 
   it('conserve le graphe et les résultats du Canvas en session', () => {

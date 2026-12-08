@@ -47,7 +47,7 @@ OpenStats adopte une architecture hybride desktop découplée combinant un shell
 │  ┌───────────────────────┐ ┌───────────────────────┐ ┌───────────────────┐  │
 │  │    Couche API REST    │ │  Moteurs Métier Core  │ │  Services Métier  │  │
 │  │   (/api/v1/* modulaire│ │  • Pipeline 11 Étapes │ │  • Ingestion      │  │
-│  │    Flask Blueprints)  │ │  • Explorateur Adapt. │ │  • Versioning     │  │
+│  │    Flask Blueprints)  │ │  • Rapports d'analyse │ │  • Versioning     │  │
 │  │                       │ │  • Modélisation ML/TS │ │  • Cache          │  │
 │  └───────────┬───────────┘ └───────────┬───────────┘ └─────────┬─────────┘  │
 │              │                         │                       │            │
@@ -154,12 +154,12 @@ Plutôt que de charger un DataFrame Pandas de plusieurs gigaoctets en RAM pour c
 
 ### 3.3 Streaming d'Analyses Longues via Server-Sent Events (SSE)
 
-Certains traitements statistiques (l'exploration combinatoire de l'Explorateur Adaptatif, l'AutoML compétitif, le calcul exact des valeurs SHAP) requièrent plusieurs dizaines de secondes. Une requête HTTP POST classique bloquante risquerait de déclencher un timeout réseau ou de figer l'interface.
+Certains traitements statistiques (la méthodologie guidée en 11 étapes, l'AutoML compétitif, le calcul exact des valeurs SHAP) requièrent plusieurs dizaines de secondes. Une requête HTTP POST classique bloquante risquerait de déclencher un timeout réseau ou de figer l'interface.
 
 OpenStats résout ce défi via le protocole SSE (`text/event-stream`) :
-1. Le client envoie une requête d'initialisation vers `/api/v1/analysis/explore/stream`.
+1. Le client envoie une requête d'initialisation vers `/api/v1/datasets/<id>/methodology/stream`.
 2. Le backend instancie un thread de calcul en arrière-plan et établit une file de messages thread-safe (`queue.Queue`).
-3. Le flux HTTP émet un paquet `data: {...}` à chaque fois qu'une nouvelle découverte (*finding*) est confirmée.
+3. Le flux HTTP émet un paquet `data: {...}` à chaque étape terminée de l'analyse.
 4. En cas d'inactivité temporaire, le générateur émet des pulsations de maintien de liaison (`: keep-alive\n\n`) toutes les 2 secondes pour empêcher la fermeture de la connexion par les couches de transport intermédiaires.
 
 ---
@@ -237,7 +237,7 @@ python scripts/check_line_counts.py
 
 La suite de tests Python (`backend/tests/`) couvre l'ensemble des fonctionnalités selon une pyramide de tests en 4 niveaux :
 - **Niveau 1 (Unit)** : Validation unitaire des fonctions mathématiques pures (`measurements`, `hypothesis_testing`, `posthoc_tests`, `equivalence_tests`), ainsi que la vérification statique par AST (`tests/core/test_exception_discipline.py`).
-- **Niveau 2 (Core Engines)** : Tests d'intégration de l'Explorateur Adaptatif, convergence et annulation de la boucle de remédiation, génération de code topologique.
+- **Niveau 2 (Core Engines)** : Tests d'intégration du moteur de rapport, convergence et annulation de la boucle de remédiation, génération de code topologique.
 - **Niveau 3 (Services & Data)** : Tests d'ingestion multiformats, étanchéité des magic bytes, requêtes DuckDB, persistance SQLite.
 - **Niveau 4 (API Endpoints & E2E)** : Tests complets des contrôleurs Flask, simulation des flux SSE, validation du cycle de vie des sessions (également orchestrables via `python scripts/run_e2e_tests.py`).
 

@@ -2,75 +2,82 @@ import numpy as np
 import pandas as pd
 from typing import Any
 
+from statsmodels.tsa.api import VAR
 from statsmodels.tsa.stattools import grangercausalitytests
 from statsmodels.tsa.vector_ar.vecm import coint_johansen
 
 from app.core.timeseries.residual_diagnostics import _sf
 
 
+# Erreurs numériques propres à une paire (série constante, matrice singulière) :
+# la paire est signalée, les autres sont calculées. Toute autre exception remonte.
+_PAIR_ERRORS = (ValueError, np.linalg.LinAlgError)
+
+
+def _select_lag(pair: pd.DataFrame, max_lag: int) -> int:
+    """Retard choisi par le BIC d'un VAR bivarié, sur un échantillon commun à tous les retards."""
+    orders = VAR(pair.to_numpy()).select_order(max_lag).selected_orders
+    return max(1, int(orders["bic"]))
+
+
+def _granger_pair(pair: pd.DataFrame, max_lag: int) -> tuple[int, float]:
+    """Test F de Granger (pair[1] cause pair[0]) au seul retard choisi par le BIC."""
+    lag = _select_lag(pair, max_lag)
+    gc = grangercausalitytests(pair, maxlag=[lag])
+    return lag, float(gc[lag][0]["ssr_ftest"][1])
+
+
+def _pair_detail(cause: str, effect: str, lag: int, p_value: float) -> dict[str, Any]:
+    significant = p_value < 0.05
+    verdict = (
+        f"{cause} cause-Granger {effect} (lag {lag}, p={_sf(p_value)})"
+        if significant
+        else f"{cause} ne cause-Granger pas {effect}"
+    )
+    return {
+        "cause": cause,
+        "effect": effect,
+        "p_value": _sf(p_value),
+        "optimal_lag": lag,
+        "significant": significant,
+        "interpretation": verdict,
+    }
+
+
 def test_granger_causality(
     data: pd.DataFrame,
     max_lag: int = 4,
 ) -> dict[str, Any]:
-    """Teste la causalité de Granger entre toutes les paires de variables."""
+    """Teste la causalité de Granger entre toutes les paires de variables.
+
+    Le retard est choisi par critère d'information avant le test, puis le test F
+    est lu à ce seul retard : aucune p-value n'est choisie parmi plusieurs.
+    """
     cols = data.columns.tolist()
-    results_matrix: dict[str, dict[str, float | None]] = {}
+    matrix: dict[str, dict[str, float | None]] = {c: dict.fromkeys(cols) for c in cols}
     details: list[dict[str, Any]] = []
+    errors: list[dict[str, str]] = []
 
-    for cause in cols:
-        results_matrix[cause] = {}
-        for effect in cols:
-            if cause == effect:
-                results_matrix[cause][effect] = None
-                continue
-            try:
-                test_df = data[[effect, cause]].dropna()
-                if len(test_df) < max_lag + 5:
-                    results_matrix[cause][effect] = None
-                    continue
-                gc = grangercausalitytests(test_df, maxlag=max_lag, verbose=False)
-                # Économétrie rigoureuse : sélectionner le lag selon le critère BIC/AIC
-                # plutôt que le minimum aveugle des p-values (p-hacking)
-                best_lag = 1
-                min_bic = float("inf")
-                for lag in gc:
-                    # Approximation d'information basée sur les résidus du modèle non contraint
-                    ssr = gc[lag][0]["ssr_ftest"][0]
-                    n_obs = len(test_df) - lag
-                    # critère pénalisant le sur-paramétrage
-                    bic_approx = n_obs * np.log(max(1e-12, ssr / n_obs)) + (lag * 2) * np.log(n_obs)
-                    if bic_approx < min_bic:
-                        min_bic = bic_approx
-                        best_lag = lag
-
-                # P-value sur le retard sélectionné par critère d'information
-                target_p = gc[best_lag][0]["ssr_ftest"][1]
-                # P-value avec ajustement conservateur de Bonferroni sur les retards explorés
-                raw_p_values = [gc[lag][0]["ssr_ftest"][1] for lag in gc]
-                bonferroni_p = min(1.0, min(raw_p_values) * len(gc))
-                final_p = min(target_p, bonferroni_p)
-
-                results_matrix[cause][effect] = _sf(final_p)
-                details.append({
-                    "cause": cause,
-                    "effect": effect,
-                    "p_value": _sf(final_p),
-                    "optimal_lag": best_lag,
-                    "significant": final_p < 0.05,
-                    "interpretation": (
-                        f"{cause} cause-Granger {effect} (lag {best_lag}, p={_sf(final_p)})"
-                        if final_p < 0.05
-                        else f"{cause} ne cause-Granger pas {effect}"
-                    ),
-                })
-            except Exception:
-                results_matrix[cause][effect] = None
+    for cause, effect in ((c, e) for c in cols for e in cols if c != e):
+        pair = data[[effect, cause]].dropna()
+        if len(pair) < max_lag + 5:
+            errors.append({"cause": cause, "effect": effect, "error": "Trop peu d'observations"})
+            continue
+        try:
+            lag, p_value = _granger_pair(pair, max_lag)
+        except _PAIR_ERRORS as exc:
+            errors.append({"cause": cause, "effect": effect, "error": str(exc)})
+            continue
+        matrix[cause][effect] = _sf(p_value)
+        details.append(_pair_detail(cause, effect, lag, p_value))
 
     return {
         "max_lag": max_lag,
-        "matrix": results_matrix,
+        "lag_selection": "bic",
+        "matrix": matrix,
         "columns": cols,
         "details": details,
+        "errors": errors,
     }
 
 

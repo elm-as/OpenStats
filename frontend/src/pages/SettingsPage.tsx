@@ -12,6 +12,7 @@ import {
   SuccessState,
 } from '../components/ui';
 import { getApiOrigin, getApiV1Base, getSessionToken } from '../lib/apiBase';
+import ModuleFrame from '../components/shell/ModuleFrame';
 
 interface HealthPayload {
   status: string;
@@ -156,148 +157,150 @@ export default function SettingsPage() {
   const missingLibs = health?.bibliotheques_absentes ?? [];
 
   return (
-    <div className="flex flex-col space-y-4 animate-fade-in">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* Apparence et ergonomie */}
-        <section className="ui-panel p-4 space-y-4">
-          <div
-            className="flex items-center justify-between gap-2 pb-2.5"
-            style={{ borderBottom: '1px solid var(--ui-border)' }}
-          >
-            <div className="flex items-center gap-2">
-              <Sliders className="w-4 h-4 ui-t-accent" aria-hidden="true" />
-              <h2 className="font-semibold ui-t" style={{ fontSize: 'var(--ui-fs-base)' }}>
-                Apparence et densité d’interface
-              </h2>
-            </div>
-            <button type="button" onClick={handleResetPreferences} className="ui-btn ui-focusable">
-              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-              Réinitialiser
-            </button>
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <div className="font-medium ui-t" style={{ fontSize: 'var(--ui-fs-sm)' }}>Thème visuel</div>
-              <div className="ui-t-muted" style={{ fontSize: 'var(--ui-fs-xs)' }}>
-                Bascule instantanée (<kbd className="ui-mono">Ctrl+Shift+T</kbd>)
+    <ModuleFrame title="Réglages">
+      <div className="flex flex-col space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {/* Apparence et ergonomie */}
+          <section className="ui-panel p-4 space-y-4">
+            <div
+              className="flex items-center justify-between gap-2 pb-2.5"
+              style={{ borderBottom: '1px solid var(--ui-border)' }}
+            >
+              <div className="flex items-center gap-2">
+                <Sliders className="w-4 h-4 ui-t-accent" aria-hidden="true" />
+                <h2 className="font-semibold ui-t" style={{ fontSize: 'var(--ui-fs-base)' }}>
+                  Apparence et densité d’interface
+                </h2>
               </div>
-            </div>
-            <SegmentedControl
-              value={theme}
-              options={THEME_OPTIONS}
-              onChange={applyTheme}
-              ariaLabel="Sélectionner le thème visuel"
-            />
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <div className="font-medium ui-t" style={{ fontSize: 'var(--ui-fs-sm)' }}>Densité des lignes</div>
-              <div className="ui-t-muted" style={{ fontSize: 'var(--ui-fs-xs)' }}>
-                Tableaux et panneaux (<kbd className="ui-mono">Ctrl+Shift+D</kbd>)
-              </div>
-            </div>
-            <SegmentedControl
-              value={density}
-              options={DENSITY_OPTIONS}
-              onChange={applyDensity}
-              ariaLabel="Sélectionner la densité des lignes"
-            />
-          </div>
-
-          {resetDone && (
-            <SuccessState
-              compact
-              title="Préférences par défaut restaurées"
-              description="Stockées localement sur ce poste (thème sombre, hauteur de ligne 32 px)."
-            />
-          )}
-        </section>
-
-        {/* Diagnostics Moteur Local */}
-        <section className="ui-panel p-4 space-y-4">
-          <div
-            className="flex items-center justify-between gap-2 pb-2.5"
-            style={{ borderBottom: '1px solid var(--ui-border)' }}
-          >
-            <div className="flex items-center gap-2">
-              <Activity className="w-4 h-4 ui-t-accent" aria-hidden="true" />
-              <h2 className="font-semibold ui-t" style={{ fontSize: 'var(--ui-fs-base)' }}>
-                Moteur analytique et environnement
-              </h2>
-            </div>
-            <div className="flex items-center gap-2.5">
-              {!healthLoading && (
-                health && !healthError
-                  ? <StatusDot tone="success" label="Opérationnel" />
-                  : <StatusDot tone="danger" label="Hors ligne" />
-              )}
-              <button
-                type="button"
-                onClick={fetchHealth}
-                disabled={healthLoading}
-                className="ui-btn ui-focusable"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${healthLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
-                Tester le moteur
+              <button type="button" onClick={handleResetPreferences} className="ui-btn ui-focusable">
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                Réinitialiser
               </button>
             </div>
-          </div>
 
-          {healthLoading ? (
-            <SkeletonText lines={3} />
-          ) : healthError ? (
-            <ErrorState
-              compact
-              title="Moteur local inaccessible"
-              description={healthError}
-              onRetry={fetchHealth}
-            />
-          ) : !health ? (
-            <EmptyState
-              compact
-              title="Aucune donnée de diagnostic"
-              description="Le serveur local n’a pas retourné d’état."
-              action={
-                <button type="button" onClick={fetchHealth} className="ui-btn ui-focusable">
-                  Vérifier
-                </button>
-              }
-            />
-          ) : (
-            <>
-              <div className="space-y-2">
-                <DiagRow
-                  label="Mode d’exécution"
-                  value={isElectron ? 'Desktop Electron (autonome)' : 'Application Web locale'}
-                  icon={Monitor}
-                />
-                <DiagRow label="API Backend" value={health.version ? `OpenStats v${health.version}` : health.status} mono />
-                <DiagRow label="Endpoint actif" value={getApiV1Base()} mono />
-              </div>
-
-              {missingLibs.length === 0 ? (
-                <SuccessState
-                  compact
-                  title="Dépendances scientifiques actives"
-                  description="XGBoost, LightGBM, SHAP, Statsmodels et DuckDB sont disponibles."
-                />
-              ) : (
-                <div className="pt-2 space-y-1.5" style={{ borderTop: '1px solid var(--ui-border)' }}>
-                  <span className="ui-label block">Librairies optionnelles absentes</span>
-                  <div className="flex flex-wrap gap-3">
-                    {missingLibs.map((lib) => (
-                      <StatusDot key={lib} tone="warning" label={lib} className="ui-mono" />
-                    ))}
-                  </div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <div className="font-medium ui-t" style={{ fontSize: 'var(--ui-fs-sm)' }}>Thème visuel</div>
+                <div className="ui-t-muted" style={{ fontSize: 'var(--ui-fs-xs)' }}>
+                  Bascule instantanée (<kbd className="ui-mono">Ctrl+Shift+T</kbd>)
                 </div>
-              )}
-            </>
-          )}
-        </section>
+              </div>
+              <SegmentedControl
+                value={theme}
+                options={THEME_OPTIONS}
+                onChange={applyTheme}
+                ariaLabel="Sélectionner le thème visuel"
+              />
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <div className="font-medium ui-t" style={{ fontSize: 'var(--ui-fs-sm)' }}>Densité des lignes</div>
+                <div className="ui-t-muted" style={{ fontSize: 'var(--ui-fs-xs)' }}>
+                  Tableaux et panneaux (<kbd className="ui-mono">Ctrl+Shift+D</kbd>)
+                </div>
+              </div>
+              <SegmentedControl
+                value={density}
+                options={DENSITY_OPTIONS}
+                onChange={applyDensity}
+                ariaLabel="Sélectionner la densité des lignes"
+              />
+            </div>
+
+            {resetDone && (
+              <SuccessState
+                compact
+                title="Préférences par défaut restaurées"
+                description="Stockées localement sur ce poste (thème sombre, hauteur de ligne 32 px)."
+              />
+            )}
+          </section>
+
+          {/* Diagnostics Moteur Local */}
+          <section className="ui-panel p-4 space-y-4">
+            <div
+              className="flex items-center justify-between gap-2 pb-2.5"
+              style={{ borderBottom: '1px solid var(--ui-border)' }}
+            >
+              <div className="flex items-center gap-2">
+                <Activity className="w-4 h-4 ui-t-accent" aria-hidden="true" />
+                <h2 className="font-semibold ui-t" style={{ fontSize: 'var(--ui-fs-base)' }}>
+                  Moteur analytique et environnement
+                </h2>
+              </div>
+              <div className="flex items-center gap-2.5">
+                {!healthLoading && (
+                  health && !healthError
+                    ? <StatusDot tone="success" label="Opérationnel" />
+                    : <StatusDot tone="danger" label="Hors ligne" />
+                )}
+                <button
+                  type="button"
+                  onClick={fetchHealth}
+                  disabled={healthLoading}
+                  className="ui-btn ui-focusable"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${healthLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
+                  Tester le moteur
+                </button>
+              </div>
+            </div>
+
+            {healthLoading ? (
+              <SkeletonText lines={3} />
+            ) : healthError ? (
+              <ErrorState
+                compact
+                title="Moteur local inaccessible"
+                description={healthError}
+                onRetry={fetchHealth}
+              />
+            ) : !health ? (
+              <EmptyState
+                compact
+                title="Aucune donnée de diagnostic"
+                description="Le serveur local n’a pas retourné d’état."
+                action={
+                  <button type="button" onClick={fetchHealth} className="ui-btn ui-focusable">
+                    Vérifier
+                  </button>
+                }
+              />
+            ) : (
+              <>
+                <div className="space-y-2">
+                  <DiagRow
+                    label="Mode d’exécution"
+                    value={isElectron ? 'Desktop Electron (autonome)' : 'Application Web locale'}
+                    icon={Monitor}
+                  />
+                  <DiagRow label="API Backend" value={health.version ? `OpenStats v${health.version}` : health.status} mono />
+                  <DiagRow label="Endpoint actif" value={getApiV1Base()} mono />
+                </div>
+
+                {missingLibs.length === 0 ? (
+                  <SuccessState
+                    compact
+                    title="Dépendances scientifiques actives"
+                    description="XGBoost, LightGBM, SHAP, Statsmodels et DuckDB sont disponibles."
+                  />
+                ) : (
+                  <div className="pt-2 space-y-1.5" style={{ borderTop: '1px solid var(--ui-border)' }}>
+                    <span className="ui-label block">Librairies optionnelles absentes</span>
+                    <div className="flex flex-wrap gap-3">
+                      {missingLibs.map((lib) => (
+                        <StatusDot key={lib} tone="warning" label={lib} className="ui-mono" />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+        </div>
       </div>
-    </div>
+    </ModuleFrame>
   );
 }
 

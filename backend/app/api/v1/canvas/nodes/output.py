@@ -83,12 +83,12 @@ def execute_output(data, dataset_id):
         return {"status": "skipped", "message": "Aucun dataset connecté pour générer le rapport"}
 
     try:
-        if fmt in ("pdf", "docx", "pptx"):
-            if fmt == "pdf":
-                file_path = dataset_manager.generate_pdf_report(dataset_id, title=title, organization=org)
-                filename = os.path.basename(file_path)
+        if fmt in ("pdf", "docx", "pptx", "html"):
+            if fmt != "pptx":
+                from app.services.report_service import dataset_report
+                file_path, filename, _ = dataset_report(dataset_id, fmt, title=None if title == "Rapport Canvas" else title)
             else:
-                from app.core.professional_report import build_report_payload, generate_docx, generate_pptx
+                from app.core.professional_report import build_report_payload, generate_pptx
                 from app.config import Config
                 bundle = dataset_manager.get_export_bundle(dataset_id, title=title, organization=org)
                 content = build_report_payload(
@@ -97,15 +97,14 @@ def execute_output(data, dataset_id):
                     descriptive=bundle.get("analysis", {}).get("descriptive_stats"),
                     model_results=bundle.get("modeling"),
                 )
-                blob = generate_docx(content) if fmt == "docx" else generate_pptx(content)
                 base_dir = os.path.join(Config.REPORTS_DIR, dataset_id)
                 os.makedirs(base_dir, exist_ok=True)
-                filename = f"rapport_{dataset_id}.{fmt}"
+                filename = f"rapport_{dataset_id}.pptx"
                 file_path = os.path.join(base_dir, filename)
                 with open(file_path, "wb") as f:
-                    f.write(blob)
+                    f.write(generate_pptx(content))
 
-            download_url = f"/api/v1/datasets/{dataset_id}/report" if fmt == "pdf" else f"/api/v1/datasets/{dataset_id}/report/professional/{fmt}"
+            download_url = f"/api/v1/datasets/{dataset_id}/report/professional/{fmt}"
             return {
                 "status": "success",
                 "message": f"Rapport ({fmt.upper()}) généré avec succès.",

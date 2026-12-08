@@ -1,0 +1,26 @@
+/* ═══════════════════════════════════════════════════════════════════
+   MODULE RAPPORT — réglages à gauche, aperçu du document à droite.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.os-report { grid-template-columns: 300px minmax(0, 1fr); }
+.os-report .os-ws-settings { height: calc(var(--ws-height) - 8px); }
+
+.os-report-toc { display: flex; flex-direction: column; gap: 1px; margin: 0; padding: 0; list-style: none; }
+.os-report-toc li { display: flex; align-items: baseline; gap: 8px; padding: 3px 2px; font-size: 13px; color: var(--ui-text); }
+.os-report-toc li span { width: 14px; font-variant-numeric: tabular-nums; font-size: 12px; color: var(--ui-text-faint); text-align: right; }
+.os-report-hint { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--ui-text-faint); }
+
+.os-report-figs { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.os-report-figs li { display: flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 2px 0 8px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius); font-size: 12.5px; }
+.os-report-figs li span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.os-report-figs .ui-btn-icon { width: 24px; height: 24px; }
+.os-report-figs svg { width: 13px; height: 13px; }
+
+.os-report-export { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--ui-border); }
+.os-report-export .os-chart-error { grid-column: 1 / -1; }
+.os-report-export .ui-btn { justify-content: center; height: 36px; font-size: 13px; font-weight: 650; }
+.os-report-export svg { width: 15px; height: 15px; }
+
+.os-report-preview { position: relative; height: calc(var(--ws-height) - 8px); }
+.os-report-preview iframe { flex: 1; width: 100%; min-height: 0; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-lg); background: #eceae5; }
+.os-report-preview .os-chart-busy { top: 12px; right: 22px; }

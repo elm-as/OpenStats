@@ -52,7 +52,7 @@ export default function DataPrepPanel({ datasetId }: Props) {
       await cleanDataset({ id: newDatasetId, pipeline: cleanPayload }).unwrap();
 
       dispatch(setCurrentDataset(newDatasetId));
-      navigate(`/workflow/${encodeURIComponent(newDatasetId)}/profile`, { replace: true });
+      navigate(`/data/dictionnaire?dataset=${encodeURIComponent(newDatasetId)}`, { replace: true });
     } catch (e) {
       console.error(e);
     }

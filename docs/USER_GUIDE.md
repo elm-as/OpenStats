@@ -11,16 +11,15 @@ Signée par la charte d'ingénierie logicielle [ELMAS.md](../ELMAS.md) (*"From D
 1. [Prise en main & Ergonomie Native](#1-prise-en-main--ergonomie-native)
 2. [Formats de Données, Ingestion & Sécurité](#2-formats-de-données-ingestion--sécurité)
 3. [L'Analyse Méthodique en 11 Étapes](#3-lanalyse-méthodique-en-11-étapes)
-4. [L'Explorateur Adaptatif & Contrôle FDR](#4-lexplorateur-adaptatif--contrôle-fdr)
-5. [Atelier Statistique Libre & Tests d'Hypothèses](#5-atelier-statistique-libre--tests-dhypothèses)
-6. [Analyses Post-Hoc, Tests d'Équivalence & Puissance](#6-analyses-post-hoc-tests-déquivalence--puissance)
-7. [Analyses Factorielles Multivariées](#7-analyses-factorielles-multivariées)
-8. [Économétrie, Causalité & Régressions Avancées](#8-économétrie-causalité--régressions-avancées)
-9. [Analyse des Séries Temporelles](#9-analyse-des-séries-temporelles)
-10. [Machine Learning, AutoML & Explicabilité SHAP](#10-machine-learning-automl--explicabilité-shap)
-11. [Canvas Nodal & Simulations Stochastiques](#11-canvas-nodal--simulations-stochastiques)
-12. [Exports, Rapports Automatisés & Génération de Code](#12-exports-rapports-automatisés--génération-de-code)
-13. [Raccourcis Clavier & Dépannage](#13-raccourcis-clavier--dépannage)
+4. [Atelier Statistique Libre & Tests d'Hypothèses](#4-atelier-statistique-libre--tests-dhypothèses)
+5. [Analyses Post-Hoc, Tests d'Équivalence & Puissance](#5-analyses-post-hoc-tests-déquivalence--puissance)
+6. [Analyses Factorielles Multivariées](#6-analyses-factorielles-multivariées)
+7. [Économétrie, Causalité & Régressions Avancées](#7-économétrie-causalité--régressions-avancées)
+8. [Analyse des Séries Temporelles](#8-analyse-des-séries-temporelles)
+9. [Machine Learning, AutoML & Explicabilité SHAP](#9-machine-learning-automl--explicabilité-shap)
+10. [Canvas Nodal & Simulations Stochastiques](#10-canvas-nodal--simulations-stochastiques)
+11. [Exports, Rapports Automatisés & Génération de Code](#11-exports-rapports-automatisés--génération-de-code)
+12. [Raccourcis Clavier & Dépannage](#12-raccourcis-clavier--dépannage)
 
 ---
 
@@ -28,32 +27,33 @@ Signée par la charte d'ingénierie logicielle [ELMAS.md](../ELMAS.md) (*"From D
 
 OpenStats propose une expérience de bureau native, exempte des artifices web superflus (dégradés décoratifs, ombres portées inutiles, marges démesurées). L'interface privilégie la **densité d'information**, la **lisibilité immédiate** et la **précision tabulaire**.
 
-### 1.1 Architecture de l'Interface Bureau (AppShell & Ruban Jamovi)
+### 1.1 Architecture de l'Interface (atelier multi-modules)
 
 L'espace de travail Desktop s'inspire des logiciels statistiques de référence (ergonomie à double panneau type Jamovi, sans barre latérale redondante) et s'articule autour de cinq zones structurantes, complétées sous Windows Electron par une **barre de menus native** (*Fichier*, *Analyses*, *Affichage*, *Aide*) :
 
 ```
-┌────────────────────────────────────────────────────────────────────────┐
-│ Menu natif Electron : Fichier | Analyses | Affichage | Aide            │
-├────────────────────────────────────────────────────────────────────────┤
-│ ContextBar : Dataset actif (30 × 7) | v2 | Commandes Ctrl+K | Thème    │
-├────────────────────────────────────────────────────────────────────────┤
-│ DesktopRibbon : Données | Typage | Explorateur | Méthodologie | Canvas │
-├───────────────┬────────────────────────────────────────┬───────────────┤
-│ Dock gauche   │                                        │ PinnedDrawer  │
-│ • Sessions    │   Zone de Travail Principale           │ (Résultats    │
-│ • Variables   │                                        │  épinglés,    │
-│   CONT/DISC/  │  • Tableur interactif synchronisé      │  comparaisons,│
-│   DATE/CAT/BIN│    (Nettoyées | Brutes, NA alignés)    │  historique)  │
-│   + % NA      │  • Ou Atelier / Méthodologie / Canvas  │               │
-├───────────────┴────────────────────────────────────────┴───────────────┤
-│ StatusBar : ● Prêt | Tableur DuckDB / Parquet prêt | Variables | Nom   │
-└────────────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────┐
+│ Barre de titre : menus Fichier | Analyses | Affichage | Aide ·           │
+│                  jeu actif (30 × 7) · recherche Ctrl+K · thème           │
+├──────────┬───────────────────────────────────────────────────────────────┤
+│ Barre    │                                                               │
+│ d'activ. │   Zone de travail du module actif                             │
+│ Données  │   • Tableur et variables (Données)                            │
+│ Typage   │   • Catalogue et ateliers d'analyse (Analyses)                │
+│ Analyses │   • Pipeline automatique, méthodologie guidée, Canvas         │
+│ Auto     │   • Rapport : aperçu du document et export                    │
+│ Méthode  │                                                               │
+│ Canvas   │                                                               │
+│ Rapport  │                                                               │
+│ Recettes │                                                               │
+├──────────┴───────────────────────────────────────────────────────────────┤
+│ Barre d'état : ● Prêt | jeu actif | dimensions                           │
+└──────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Barre de menus native Desktop (`desktopMenu.cjs`)** : Accessible en mode Electron autonome (`Fichier`, `Analyses`, `Affichage`, `Aide`), avec raccourcis clavier globaux (`Ctrl+Shift+T` pour basculer le thème Sombre/Clair, `Ctrl+Shift+D` pour basculer la densité Compact/Confortable, `Alt+1` à `Alt+8` pour changer de vue, `F1` pour ouvrir le guide).
-- **ContextBar (Bandeau supérieur)** : Affiche l'état de la session locale, le jeu de données actif, ses dimensions (`N × P`), sa version courante, la palette `Ctrl+K`, la bascule de thème et l'accès au Bloc-notes.
-- **DesktopRibbon (Ruban supérieur de 36 px)** : Donne un accès immédiat en un clic aux modules principaux (*Données*, *Typage & Nettoyage*, *Explorateur FDR*, *Méthodologie (11 ét.)*, *Tests, Séries & Modèles*, *Canvas Nodal*, *Recettes*) ainsi qu'aux raccourcis *Importer*, *Guide* et *Paramètres*.
+- **Barre de menus native Desktop (`desktopMenu.cjs`)** : en mode Electron (`Fichier`, `Analyses`, `Affichage`, `Aide`), avec les mêmes raccourcis que la version web : `Alt+1` à `Alt+8` pour changer de module, `Ctrl+Shift+T` pour le thème, `Ctrl+Shift+D` pour la densité, `F1` pour le guide.
+- **Barre de titre** : menus, jeu de données actif et ses dimensions (`N × P`), palette de commandes `Ctrl+K`, bascule de thème et Bloc-notes.
+- **Barre d'activité (à gauche)** : un clic par module : *Données* (`Alt+1`), *Typage* (`Alt+2`), *Analyses* (`Alt+3`), *Auto* (`Alt+4`), *Méthode* (`Alt+5`), *Canvas* (`Alt+6`), *Rapport* (`Alt+7`), *Recettes* (`Alt+8`) ; en bas, *Guide* et *Réglages*.
 - **Établi Données & Tableur (`/` — Split Workbench)** : Lorsque des données sont chargées, l'accueil affiche directement au bord gauche le dock (`DatasetSessionList` + `VariableDockList` filtrable avec codes d'échelle `CONT`, `DISC`, `DATE`, `CAT`, `BIN` et badge `% NA`) couplé au tableur (`SpreadsheetWorkbench` à colonne `#` figée, colonnes typées, surbrillance synchronisée variable ↔ colonne, bascule **Nettoyées | Brutes** et sélecteur **50 / 100 / 250 lignes**).
 - **PinnedDrawer (Volet latéral escamotable)** : Permet d'épingler des résultats d'analyses ou des graphiques pour les comparer côte à côte, quel que soit l'onglet actif.
 - **StatusBar (Pied de page technique)** : Indique en temps réel l'état du backend local, le statut du tableur DuckDB / Parquet, le nombre de variables et le nom du jeu actif.
@@ -206,71 +206,17 @@ Synthèse narrative rédigée en langage clair résumant les découvertes majeur
 
 ---
 
-## 4. L'Explorateur Adaptatif & Contrôle FDR
-
-À l'inverse de l'Analyse Méthodique qui suit un plan prédéfini, l'**Explorateur Adaptatif** (`core/exploration/`) est un moteur de découverte opportuniste : il cherche ce qu'il y a d'intéressant dans vos données sans altérer le DataFrame d'origine.
-
-```
-       [Contexte & Matrice d'Information Mutuelle]
-                            │
-                            ▼
-      [Sélection de la sonde optimale Coût / Bénéfice]
-                            │
-                            ▼
-              [Exécution de la Sonde]
-                            │
-                            ▼
-           [Collecte des Découvertes (Findings)]
-                            │
-                            ▼
-        [Mise à jour du Graphe de Faits Établis]
-                            │
-        ┌───────────────────┴───────────────────┐
-        ▼                                       ▼
-[Déblocage de Nouvelles Sondes]       [Contrôle Global FDR]
- (ex: VIF, Interaction, Granger)      (Benjamini-Hochberg 5%)
-```
-
-### 4.1 Mécanisme des Sondes et Déblocage Conditionnel
-
-L'exploration est régie par un graphe orienté de sondes statistiques. Chaque sonde déclare les faits qui la déclenchent (`triggered_by`) et les faits qu'elle produit (`yields`) :
-- Une sonde initiale de corrélation linéaire qui découvre une liaison forte débloque les sondes d'interaction et de redondance (multicolinéarité).
-- Une sonde de comparaison de groupes significative débloque la sonde de segmentation fine.
-- Une sonde temporelle qui identifie une corrélation débloque le test de causalité de Granger.
-
-Deux jeux de données différents n'exécutent jamais les mêmes sondes ni dans le même ordre.
-
-### 4.2 Contrôle Global du Taux de Fausses Découvertes (FDR)
-
-Le problème majeur du *data mining* non supervisé est le risque de faux positifs : en testant 100 relations aléatoires au seuil $\alpha = 0.05$, environ 5 relations apparaîtront significatives par pur hasard (*p-hacking* mécanique).
-
-OpenStats apporte une solution rigoureuse :
-1. **Comptabilisation exhaustive** : chaque hypothèse évaluée est enregistrée dans le dénominateur de session, y compris les tests non concluants.
-2. **Correction de Benjamini-Hochberg** : appliquée globalement à l'ensemble de la session d'exploration (via `statsmodels.stats.multitest.multipletests`).
-3. **Transparence totale** : l'écran affiche en permanence le bilan complet, par exemple :  
-   `"48 hypothèses testées — 4 découvertes confirmées au seuil FDR de 5 %"`.
-
-### 4.3 Classement des Découvertes
-
-Les découvertes (*findings*) sont triées selon un indice d'intérêt composite :
-
-$$\text{Intérêt} = |\text{Taille de l'effet}| \times \text{Confiance} \times \text{Nouveauté}$$
-
-Le facteur de **nouveauté** applique une pénalité progressive aux variables déjà surreprésentées dans les découvertes précédentes, évitant ainsi que dix variantes de la même corrélation ne monopolisent les dix premières places du classement.
-
----
-
-## 5. Atelier Statistique Libre & Tests d'Hypothèses
+## 4. Atelier Statistique Libre & Tests d'Hypothèses
 
 Accessible via l'onglet **Studio**, l'Atelier Statistique Libre permet d'exécuter des tests d'hypothèses ciblés à la demande avec sélection automatique des tests paramétriques ou non paramétriques en fonction des postulats de distribution.
 
-### 5.1 Test de Normalité (Shapiro-Wilk)
+### 4.1 Test de Normalité (Shapiro-Wilk)
 
 - **Objectif** : Évaluer si une série quantitative continue suit une distribution normale gaussienne.
 - **Sous-échantillonnage intelligent** : Pour les échantillons volumineux ($N > 5000$), le test de Shapiro-Wilk devient artificiellement hypersensible aux écarts microscopiques. OpenStats applique automatiquement un sous-échantillonnage stratifié représentatif ($N=5000$) tout en affichant l'asymétrie et l'aplatissement réels de l'échantillon complet.
 - **Règle de décision** : Si $p \ge 0.05$, l'hypothèse nulle de normalité est conservée.
 
-### 5.2 Comparaisons de Deux Groupes Indépendants
+### 4.2 Comparaisons de Deux Groupes Indépendants
 
 Pour comparer une variable quantitative $Y$ entre deux groupes d'une variable binaire $X$ :
 
@@ -299,7 +245,7 @@ Pour comparer une variable quantitative $Y$ entre deux groupes d'une variable bi
 3. **Test U de Mann-Whitney (Wilcoxon)** : Test non paramétrique sur les rangs appliqué si la normalité est rejetée.  
    *Taille d'effet* : Corrélation de rang bisériale $r = 1 - \frac{2U}{n_1 n_2}$.
 
-### 5.3 Comparaisons de Plus de Deux Groupes (K Groupes)
+### 4.3 Comparaisons de Plus de Deux Groupes (K Groupes)
 
 1. **ANOVA à un facteur (One-way ANOVA)** :  
    Modèle linéaire décomposant la somme des carrés inter-groupes et intra-groupes ($F$-test).  
@@ -308,7 +254,7 @@ Pour comparer une variable quantitative $Y$ entre deux groupes d'une variable bi
    Équivalent non paramétrique basé sur les sommes des rangs.  
    *Taille d'effet* : $\eta^2_H = \frac{H - k + 1}{N - k}$.
 
-### 5.4 Analyse d'Indépendance & Contingence
+### 4.4 Analyse d'Indépendance & Contingence
 
 1. **Test du $\chi^2$ de Pearson** :  
    Évalue l'indépendance statistique entre deux variables qualitatives à partir du tableau croisé des effectifs observés vs attendus.  
@@ -318,18 +264,18 @@ Pour comparer une variable quantitative $Y$ entre deux groupes d'une variable bi
 
 ---
 
-## 6. Analyses Post-Hoc, Tests d'Équivalence & Puissance
+## 5. Analyses Post-Hoc, Tests d'Équivalence & Puissance
 
 Lorsque les tests globaux (ANOVA, Kruskal-Wallis) rejettent l'hypothèse nulle ($p < 0.05$), il est nécessaire d'identifier précisément quelles paires de groupes diffèrent significativement.
 
-### 6.1 Tests Post-Hoc par Paires
+### 5.1 Tests Post-Hoc par Paires
 
 - **Test de Tukey HSD (Honestly Significant Difference)** :  
   Contrôle le taux d'erreur par famille (*Family-Wise Error Rate*) pour toutes les comparaisons par paires lorsque l'hypothèse d'homogénéité des variances de Levene est validée ($p \ge 0.05$).
 - **Test de Games-Howell** :  
   Test post-hoc robuste utilisé impérativement lorsque les variances sont hétérogènes ($p_{\text{Levene}} < 0.05$) ou que les effectifs des groupes sont fortement inégaux. Utilise les degrés de liberté de Welch-Satterthwaite et la distribution de l'amplitude studentisée.
 
-### 6.2 Tests d'Équivalence (TOST — Two One-Sided Tests)
+### 5.2 Tests d'Équivalence (TOST — Two One-Sided Tests)
 
 Une p-value non significative ($p > 0.05$) dans un test t classique ne démontre **jamais** que deux moyennes sont égales : elle indique seulement un manque de preuve pour affirmer leur différence.
 
@@ -340,7 +286,7 @@ Pour prouver rigoureusement que deux groupes sont équivalents :
   2. $H_{02} : \mu_1 - \mu_2 \ge +\Delta$
 - Si les deux p-values sont inférieures à $\alpha = 0.05$, l'équivalence pratique est statistiquement établie à 95% de confiance.
 
-### 6.3 Puissance Statistique & Dimensionnement d'Échantillon
+### 5.3 Puissance Statistique & Dimensionnement d'Échantillon
 
 L'Atelier intègre un module de planification statistique (`core/statistical_power.py`) :
 - **Puissance observée post-hoc** ($1 - \beta$) : Calcule la probabilité qu'avait l'étude de détecter l'effet observé compte tenu de la taille réelle de l'échantillon.
@@ -349,7 +295,7 @@ L'Atelier intègre un module de planification statistique (`core/statistical_pow
 
 ---
 
-## 7. Analyses Factorielles Multivariées
+## 6. Analyses Factorielles Multivariées
 
 OpenStats fournit une suite complète d'analyses factorielles géométriques (`core/factor_*.py`) permettant de réduire la dimensionnalité et de visualiser les proximités entre individus et variables.
 
@@ -368,7 +314,7 @@ OpenStats fournit une suite complète d'analyses factorielles géométriques (`c
 • Biplot 2D/3D   • Inertie totale • Mesures eta^2
 ```
 
-### 7.1 Analyse en Composantes Principales (ACP / PCA)
+### 6.1 Analyse en Composantes Principales (ACP / PCA)
 
 Dédiée aux tableaux d'individus $\times$ variables quantitatives continues.
 - **Standardisation** : Centrage et réduction systématiques (matrice de corrélation) pour neutraliser les effets d'échelle.
@@ -377,14 +323,14 @@ Dédiée aux tableaux d'individus $\times$ variables quantitatives continues.
 - **Cercle des corrélations** : Représentation des variables sur le plan factoriel avec coefficients de corrélation, cosinus carrés ($\cos^2$, qualité de représentation) et contributions relatives ($Ctr\%$).
 - **Biplot interactif 2D & 3D** : Projection simultanée des individus et des vecteurs variables via Plotly.
 
-### 7.2 Analyse Factorielle des Correspondances (AFC / CA)
+### 6.2 Analyse Factorielle des Correspondances (AFC / CA)
 
 Dédiée à l'étude des liaisons entre deux variables qualitatives à travers leur tableau de contingence croisé.
 - Calcul des masses et des profils lignes et colonnes.
 - Décomposition de l'inertie totale via la métrique du $\chi^2$.
 - Représentation conjointe des modalités lignes et colonnes sur le plan factoriel optimal.
 
-### 7.3 Analyse des Correspondances Multiples (ACM / MCA)
+### 6.3 Analyse des Correspondances Multiples (ACM / MCA)
 
 Extension de l'AFC à un ensemble de plus de deux variables catégorielles.
 - Construction automatique du tableau disjonctif complet (matrice indicatrice) et du tableau de Burt.
@@ -393,18 +339,18 @@ Extension de l'AFC à un ensemble de plus de deux variables catégorielles.
 
 ---
 
-## 8. Économétrie, Causalité & Régressions Avancées
+## 7. Économétrie, Causalité & Régressions Avancées
 
 Pour les économistes, biostatisticiens et chercheurs en sciences sociales, OpenStats implémente les méthodes économétriques les plus rigoureuses.
 
-### 8.1 Régression Linéaire OLS & Erreurs Standards Robustes
+### 7.1 Régression Linéaire OLS & Erreurs Standards Robustes
 
 En présence d'hétéroscédasticité, les erreurs-types standards de la régression OLS classique sous-estiment la variance des estimateurs, rendant les p-values trop optimistes. OpenStats intègre les matrices de covariance robustes de White :
 - **HC0** : Estimateur originel de White (1980).
 - **HC1** : Ajustement par les degrés de liberté $\frac{N}{N - k}$.
 - **HC3** (Recommandé par défaut) : Correction par le levier $(1 - h_{ii})^2$, offrant d'excellentes propriétés en petit échantillon ($N < 250$).
 
-### 8.2 Batterie Complète de Diagnostics de Régression
+### 7.2 Batterie Complète de Diagnostics de Régression
 
 1. **Test de Breusch-Pagan** : Détection formelle de l'hétéroscédasticité des résidus.
 2. **Test de Jarque-Bera** : Vérification de la normalité conjointe de l'asymétrie et de l'aplatissement des résidus.
@@ -412,7 +358,7 @@ En présence d'hétéroscédasticité, les erreurs-types standards de la régres
 4. **Test RESET de Ramsey** : Test de spécification fonctionnelle (détection de termes non linéaires omis ou de mauvaise forme mathématique).
 5. **Distance de Cook & Levier** : Détection des points influents et aberrants multivariés pouvant faire basculer la droite de régression.
 
-### 8.3 Régression Quantile
+### 7.3 Régression Quantile
 
 La régression OLS modélise uniquement l'espérance conditionnelle $E[Y|X]$. La régression quantile modélise les quantiles conditionnels de la cible :
 
@@ -420,13 +366,13 @@ $$\tau \in \{0.10, 0.25, 0.50, 0.75, 0.90\}$$
 
 Permet d'étudier l'impact des prédicteurs sur les extrêmes de la distribution (ex: impact d'une politique publique sur les 10% des revenus les plus bas vs la médiane).
 
-### 8.4 Modèles de Données de Comptage (Poisson & Négative Binomiale)
+### 7.4 Modèles de Données de Comptage (Poisson & Négative Binomiale)
 
 - **Régression de Poisson** : Pour les variables dépendantes à valeurs entières positives ($\mathbb{N}_0$, ex: nombre d'accidents, nombre de consultations).
 - **Test de Surdispersion de Cameron-Trivedi** : Vérifie l'hypothèse d'équidispersion de Poisson ($\text{Var}(Y) = E[Y]$).
 - **Régression Négative Binomiale** : Déclenchée si la surdispersion est significative, intégrant un paramètre de dispersion $\alpha$ pour corriger les erreurs standards.
 
-### 8.5 Modèles de Données de Panel
+### 7.5 Modèles de Données de Panel
 
 Pour les données répétées dans le temps sur plusieurs individus/entités :
 - **Pooled OLS** : Modèle groupé avec erreurs standards regroupées (*clustered SE*) par entité.
@@ -434,13 +380,13 @@ Pour les données répétées dans le temps sur plusieurs individus/entités :
 - **Effets Aléatoires (GLS)** : Modélise la variance inter et intra-individuelle.
 - **Test de Spécification de Hausman** : Arbitre rigoureusement entre Effets Fixes et Effets Aléatoires. Si $p < 0.05$, les effets fixes sont obligatoires (incompatibilité de l'hypothèse d'orthogonalité des effets aléatoires).
 
-### 8.6 Analyse de Survie (Biostatistique)
+### 7.6 Analyse de Survie (Biostatistique)
 
 - **Estimateur de Kaplan-Meier** : Tracé non paramétrique des courbes de survie avec bandes de confiance à 95% calculées via la formule de Greenwood.
 - **Test du Log-Rank** : Comparaison statistique non paramétrique de plusieurs courbes de survie de groupes de patients ou de composants industriels.
 - **Modèle à Risques Proportionnels de Cox** : Régression semi-paramétrique estimant les *Hazard Ratios* (HR) avec intervalles de confiance à 95% et vérification de l'hypothèse de proportionnalité des risques.
 
-### 8.7 Inférence Causale
+### 7.7 Inférence Causale
 
 1. **Appariement sur Score de Propension (PSM — Propensity Score Matching)** :
    - Estimation du score de propension par régression logistique.
@@ -451,7 +397,7 @@ Pour les données répétées dans le temps sur plusieurs individus/entités :
 3. **Moindres Carrés à Deux Étapes (2SLS — Two-Stage Least Squares)** :  
    Régression à variables instrumentales pour corriger l'endogénéité (biais de variable omise ou causalité inverse). Évalue la force de l'instrument via le test $F$ de première étape ($F > 10$).
 
-### 8.8 Classification Ascendante Hiérarchique (CAH / HAC)
+### 7.8 Classification Ascendante Hiérarchique (CAH / HAC)
 
 Regroupement non supervisé d'individus ou de variables :
 - Critères d'agrégation supportés : Ward (minimisation de la variance intra-classe), Lien Complet, Lien Moyen, Lien Simple.
@@ -460,24 +406,24 @@ Regroupement non supervisé d'individus ou de variables :
 
 ---
 
-## 9. Analyse des Séries Temporelles
+## 8. Analyse des Séries Temporelles
 
 Le module de séries temporelles (`backend/app/core/timeseries/`) offre une couverture complète de l'économétrie univariée et multivariée.
 
-### 9.1 Diagnostics de Stationnarité & Décomposition
+### 8.1 Diagnostics de Stationnarité & Décomposition
 
 - **Test ADF (Augmented Dickey-Fuller)** : Test de présence de racine unitaire avec régression incluant constante et tendance temporelle.
 - **Test KPSS** : Test complémentaire où l'hypothèse nulle est la stationnarité.
 - **Règle méthodologique de l'ordre $d$** : Le degré de différenciation $d$ d'un modèle ARIMA est strictement déterminé par ces tests de racine unitaire, et **jamais** par comparaison aveugle d'AIC. Des modèles d'ordres $d$ différents ne portent pas sur les mêmes données transformées et leurs critères d'information ne sont pas comparables.
 - **Décomposition Saisonière** : Séparation additive ($Y = T + S + R$) ou multiplicative ($Y = T \times S \times R$) avec estimation de la tendance lissée et du profil périodique.
 
-### 9.2 Modèles Prévisionnels Univariés
+### 8.2 Modèles Prévisionnels Univariés
 
 1. **ARIMA & SARIMA** : Intégration des ordres autorégressifs ($p$), de différenciation ($d$), de moyenne mobile ($q$) et de leur pendant saisonnier $(P, D, Q)_s$.
 2. **Prophet** (Meta) : Modèle additif décomposable robuste aux données manquantes, aux valeurs aberrantes et aux vacances, avec modélisation automatique des points d'inflexion (*changepoints*).
 3. **Lissage Exponentiel de Holt-Winters** : Prise en compte de la tendance locale (additive ou amortie) et de la saisonnalité.
 
-### 9.3 Modèles Multivariés & Causalité Temporelle
+### 8.3 Modèles Multivariés & Causalité Temporelle
 
 1. **Vecteurs Autorégressifs (VAR)** : Modélisation des interactions dynamiques croisées entre plusieurs séries temporelles stationnaires.
 2. **Modèle Vectoriel à Correction d'Erreur (VECM)** : Déclenché lorsque des séries non stationnaires sont liées par une relation de long terme.
@@ -487,29 +433,29 @@ Le module de séries temporelles (`backend/app/core/timeseries/`) offre une couv
 6. **Décomposition de la Variance de l'Erreur de Prévision (FEVD)** : Mesure la part d'incertitude d'une variable attribuable à ses propres chocs vs les chocs des autres variables.
 7. **BVAR & ARDL** : VAR Bayésien avec prior de Minnesota pour grands systèmes, et modèle autorégressif à retards échelonnés.
 
-### 9.4 Ruptures Structurelles
+### 8.4 Ruptures Structurelles
 
 - **Test de Chow** : Test d'égalité des paramètres avant et après une date de choc connue (ex: crise financière, confinement).
 - **Test QLR (Quandt Likelihood Ratio)** : Recherche automatique de date de rupture inconnue par calcul du sup-Wald sur l'ensemble de la chronique.
 
 ---
 
-## 10. Machine Learning, AutoML & Explicabilité SHAP
+## 9. Machine Learning, AutoML & Explicabilité SHAP
 
 OpenStats démystifie le Machine Learning en l'ancrant dans une culture de preuve et d'explicabilité.
 
-### 10.1 Catalogue des Modèles Supervisés
+### 9.1 Catalogue des Modèles Supervisés
 
 - **12 Modèles de Régression** : OLS, Ridge, Lasso, ElasticNet, Régression Polynomiale, Arbre de Décision (CART), Forêt Aléatoire, Gradient Boosting, XGBoost, LightGBM, Support Vector Regression (SVR), K-Plus Proches Voisins (KNN).
 - **11 Modèles de Classification** : Régression Logistique, Arbre de Décision, Forêt Aléatoire, Gradient Boosting, AdaBoost, XGBoost, LightGBM, SVM (noyaux linéaire et RBF), KNN, Analyse Discriminante Linéaire (LDA), Analyse Discriminante Quadratique (QDA).
 
-### 10.2 AutoML Compétitif & Garde-Fou Temporel
+### 9.2 AutoML Compétitif & Garde-Fou Temporel
 
 Le moteur d'AutoML évalue l'ensemble des algorithmes éligibles par validation croisée :
 - **Budget temps strict** : Un compteur en temps réel interrompt proprement la recherche si le budget alloué par l'utilisateur est atteint.
 - **Validation temporelle étanche** : Pour les données horodatées, la validation croisée utilise exclusivement une origine glissante (*rolling-origin*) ou `TimeSeriesSplit`. Le mélange aléatoire (*K-Fold* standard) est formellement banni pour éliminer tout risque de fuite de données vers le passé.
 
-### 10.3 Explicabilité SHAP (Shapley Additive exPlanations)
+### 9.3 Explicabilité SHAP (Shapley Additive exPlanations)
 
 Pour ouvrir les « boîtes noires » :
 - **TreeExplainer** : Calcul ultra-rapide et exact des valeurs de Shapley pour les modèles ensemblistes (Forêts, XGBoost, LightGBM).
@@ -521,18 +467,18 @@ Pour ouvrir les « boîtes noires » :
 
 ---
 
-## 11. Canvas Nodal & Simulations Stochastiques
+## 10. Canvas Nodal & Simulations Stochastiques
 
 Pour les analyses sur-mesure et l'exploration visuelle, OpenStats propose un environnement de programmation visuelle par flux de données (*dataflow canvas*).
 
-### 11.1 Manipulation du Canvas Nodal
+### 10.1 Manipulation du Canvas Nodal
 
 - **Ajout de nœuds** : Clic droit sur le canvas ou appui sur `Espace` / palette de commandes.
 - **Connexion** : Glissez-déposez une arête entre la sortie d'un nœud amont et l'entrée d'un nœud aval compatible.
 - **Exécution réactive** : Chaque nœud calcule son état dès que ses entrées sont satisfaites.
 - **Inspecteur de données** : Cliquez sur un nœud pour ouvrir son volet de configuration et visualiser son DataFrame résultant ou son graphique interactif Plotly.
 
-### 11.2 Nœud de Scripting Python Intégré
+### 10.2 Nœud de Scripting Python Intégré
 
 Le **PythonNode** intègre l'éditeur de code professionnel Monaco (le cœur de VS Code) :
 - Accès direct au DataFrame amont via la variable `df`.
@@ -542,7 +488,7 @@ Le **PythonNode** intègre l'éditeur de code professionnel Monaco (le cœur de 
 > ⚠️ **Avertissement de Sécurité** :  
 > L'exécution du code dans le nœud Python s'effectue localement via l'interpréteur Python du poste sans confinement (*sandbox*). Cet outil est réservé à votre propre usage d'analyste sur vos données personnelles. Ne collez jamais de code Python non audité provenant de sources inconnues.
 
-### 11.3 Simulations Stochastiques & Scénarios What-If
+### 10.3 Simulations Stochastiques & Scénarios What-If
 
 1. **Simulation Monte Carlo** :
    - Définition de lois de probabilité sur les paramètres d'entrée (Normale, Log-Normale, Uniforme, Triangulaire, Beta).
@@ -557,18 +503,22 @@ Le **PythonNode** intègre l'éditeur de code professionnel Monaco (le cœur de 
 
 ---
 
-## 12. Exports, Rapports Automatisés & Génération de Code
+## 11. Exports, Rapports Automatisés & Génération de Code
 
 OpenStats met un point d'honneur à ne jamais enfermer l'analyste dans un écosystème propriétaire : toutes vos analyses sont intégralement exportables sous forme de documents prêts à publier ou de code source indépendant.
 
-### 12.1 Rapports Professionnels Prêts à Publier
+### 11.1 Rapport d'analyse (module Rapport, `Alt+7`)
 
-Générez en un clic des livrables de haute tenue visuelle :
-- **PDF** : Mise en page élégante générée via ReportLab, intégrant les tableaux typographiques, les graphiques vectoriels et les synthèses narratives.
-- **Word (.docx)** : Document modifiable structuré selon les chartes de traitement de texte officielles (styles hiérarchiques, tables de contingence éditables).
-- **PowerPoint (.pptx)** : Présentation de diapositives calibrée pour les comités de direction ou les soutenances universitaires.
+Le rapport se rédige à partir des analyses réellement lancées sur le jeu actif : une partie par analyse (données, corrélations, tests, modélisation face à une référence naïve, séries temporelles, VAR, ACP…), chacune avec sa méthode, ses résultats chiffrés, ses tableaux et figures numérotés et ses limites. En tête, « L'essentiel » résume les constats les plus importants ; en annexe, le classement complet des modèles et les versions des logiciels permettent de refaire l'analyse.
 
-### 12.2 Moteur de Génération de Code Source
+- **Aperçu** : le module Rapport affiche le document tel qu'il sera exporté, avec son sommaire.
+- **Vos graphiques** : dans le constructeur de graphiques, « Ajouter au rapport » joint la figure (fond blanc, nombres au format français) à une partie « Graphiques ».
+- **PDF** : mise en page A4, tableaux à trois filets, en-têtes et pagination.
+- **Word (.docx)** : styles Word natifs, entièrement modifiable.
+- **HTML** : une seule page autonome, figures intégrées, imprimable.
+- **PowerPoint (.pptx)** : disponible depuis le bloc « Rapport » du Canvas.
+
+### 11.2 Moteur de Génération de Code Source
 
 OpenStats peut traduire l'intégralité de votre canvas visuel ou de votre analyse méthodique en un script autonome exécutable hors du logiciel :
 
@@ -585,13 +535,14 @@ OpenStats peut traduire l'intégralité de votre canvas visuel ou de votre analy
 
 ---
 
-## 13. Raccourcis Clavier & Dépannage
+## 12. Raccourcis Clavier & Dépannage
 
-### 13.1 Raccourcis Clavier Principaux
+### 12.1 Raccourcis Clavier Principaux
 
 | Raccourci | Action |
 |---|---|
 | `Ctrl + K` / `Cmd + K` | Ouvrir la Palette de Commandes Universelle. |
+| `Alt + 1` … `Alt + 8` | Changer de module : Données, Typage, Analyses, Auto, Méthode, Canvas, Rapport, Recettes. |
 | `Ctrl + O` | Importer un nouveau jeu de données. |
 | `Ctrl + S` | Sauvegarder l'état du projet ou du canvas nodal. |
 | `Ctrl + E` | Exporter le rapport ou générer le code source. |
@@ -600,7 +551,7 @@ OpenStats peut traduire l'intégralité de votre canvas visuel ou de votre analy
 | `Ctrl + Z` / `Ctrl + Y` | Annuler / Rétablir la dernière action sur le canvas. |
 | `F11` | Basculer en mode Plein Écran. |
 
-### 13.2 Questions Fréquentes & Dépannage
+### 12.2 Questions Fréquentes & Dépannage
 
 **Q : L'application affiche un message « Port déjà utilisé » au démarrage.**  
 *R : OpenStats résout automatiquement ce conflit en négociant dynamiquement un port libre avec le système d'exploitation lors du lancement.*

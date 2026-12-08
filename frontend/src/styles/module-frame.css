@@ -1,0 +1,82 @@
+/* ═══════════════════════════════════════════════════════════════════
+   CADRE DE MODULE : en-tête identique partout (titre, onglets,
+   actions), corps plein cadre ou colonne de lecture qui défile.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.os-mod { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; }
+
+.os-mod-head {
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+  height: var(--ui-module-h);
+  padding: 0 20px;
+  flex-shrink: 0;
+  background: var(--ui-bg-app);
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.os-mod-title {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ui-text);
+  white-space: nowrap;
+}
+
+.os-mod-tabs { display: flex; align-items: stretch; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+
+.os-mod-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--ui-text-muted);
+  font-size: var(--ui-fs-base);
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--ui-dur-fast) var(--ui-ease), border-color var(--ui-dur-fast) var(--ui-ease);
+}
+.os-mod-tab svg { width: 15px; height: 15px; }
+.os-mod-tab:hover { color: var(--ui-text); }
+.os-mod-tab[aria-current='page'] { color: var(--ui-text); font-weight: 600; border-bottom-color: var(--ui-accent); }
+.os-mod-tab[aria-current='page'] svg { color: var(--ui-accent); }
+.os-mod-tab:disabled { opacity: 0.45; cursor: default; }
+
+.os-mod-tab-badge {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--ui-bg-hover);
+  color: var(--ui-text-secondary);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.os-mod-center { display: flex; align-items: center; min-width: 0; }
+.os-mod-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
+
+.os-mod-fill { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+.os-mod-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.os-mod-page {
+  /* Hauteur utile d'un panneau collant dans un module qui défile. */
+  --ws-height: calc(100dvh - var(--ui-topbar-h) - var(--ui-statusbar-h) - var(--ui-module-h) - 64px);
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 24px clamp(16px, 2.6vw, 40px) 40px;
+}
+
+@media (max-width: 1100px) {
+  .os-mod-head { gap: 12px; padding: 0 12px; }
+  .os-mod-tab { padding: 0 8px; }
+}

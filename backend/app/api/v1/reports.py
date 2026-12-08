@@ -16,6 +16,22 @@ def _build_export_filename(dataset_id: str, ext: str) -> str:
     return f"export_{dataset_id}_{timestamp}.{ext}"
 
 
+def _send_report(dataset_id: str, fmt: str, title: str | None = None, figures: list | None = None):
+    """Rapport d'analyse (moteur app.core.report) envoyé en pièce jointe."""
+    from app.services.report_service import dataset_report
+    if title == "Rapport d'Analyse":  # valeur par défaut du schéma : on garde le titre du rapport
+        title = None
+    try:
+        path, filename, mime = dataset_report(dataset_id, fmt, title=title, figures=figures)
+    except LookupError as e:
+        return jsonify({"error": str(e)}), 404
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    except Exception as e:
+        return jsonify({"error": f"Erreur de génération du rapport : {e}"}), 500
+    return send_file(path, as_attachment=True, download_name=filename, mimetype=mime)
+
+
 @api_v1_bp.route("/datasets/<dataset_id>/report", methods=["POST"])
 def generate_report(dataset_id):
     """
@@ -30,23 +46,7 @@ def generate_report(dataset_id):
     if err:
         return jsonify(err), 400
 
-    try:
-        output_path = dataset_manager.generate_pdf_report(
-            dataset_id=dataset_id,
-            title=data["title"],
-            organization=data["organization"],
-        )
-
-        return send_file(
-            output_path,
-            as_attachment=True,
-            download_name=output_path.split("/")[-1].split("\\")[-1],
-            mimetype="application/pdf",
-        )
-    except ValueError as e:
-        return jsonify({"error": str(e)}), 404
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
+    return _send_report(dataset_id, "pdf", data.get("title"))
 
 
 @api_v1_bp.route("/datasets/<dataset_id>/export/<fmt>", methods=["POST"])
@@ -97,15 +97,7 @@ def export_dataset(dataset_id, fmt):
             )
 
         elif fmt == "html":
-            from app.core.export import export_html
-            filename = _build_export_filename(dataset_id, "html")
-            output_path = os.path.join(base_dir, filename)
-            export_html(output_path, bundle)
-            return send_file(
-                output_path, as_attachment=True,
-                download_name=filename,
-                mimetype="text/html",
-            )
+            return _send_report(dataset_id, "html", data.get("title"))
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
@@ -121,8 +113,11 @@ def professional_report(dataset_id, fmt):
     Formats : pdf | docx | pptx
     """
     fmt = (fmt or "").lower()
-    if fmt not in ("pdf", "docx", "pptx"):
-        return jsonify({"error": f"Format '{fmt}' non supporté. Utilisez pdf, docx ou pptx."}), 400
+    if fmt not in ("pdf", "docx", "pptx", "html"):
+        return jsonify({"error": f"Format '{fmt}' non supporté. Utilisez pdf, docx, html ou pptx."}), 400
+    if fmt != "pptx":
+        body = request.get_json(silent=True) or {}
+        return _send_report(dataset_id, fmt, body.get("title"), body.get("figures"))
 
     ds = dataset_manager.get(dataset_id)
     if ds is None:
@@ -236,3 +231,53 @@ def professional_report(dataset_id, fmt):
         output_path, as_attachment=True,
         download_name=filename, mimetype=mime,
     )
+
+
+# ── Rapport : aperçu et graphiques ajoutés par l'utilisateur ──────────────
+
+@api_v1_bp.route("/datasets/<dataset_id>/report/preview", methods=["POST"])
+def report_preview(dataset_id):
+    """Rapport rendu en HTML, sans fichier enregistré : aperçu dans l'atelier."""
+    from app.core.report.render_html import render_html
+    from app.services.report_service import build_dataset_report
+    body = request.get_json(silent=True) or {}
+    try:
+        report, _ = build_dataset_report(dataset_id, title=body.get("title") or None)
+    except LookupError as e:
+        return jsonify({"error": str(e)}), 404
+    except Exception as e:
+        return jsonify({"error": f"Erreur de génération du rapport : {e}"}), 500
+    return jsonify({
+        "html": render_html(report),
+        "title": report.title,
+        "sections": [s.title for s in report.sections],
+    })
+
+
+@api_v1_bp.route("/datasets/<dataset_id>/report/figures", methods=["GET"])
+def report_figures(dataset_id):
+    from app.services.report_service import list_figures
+    return jsonify({"figures": [{k: f.get(k) for k in ("id", "caption", "note")} for f in list_figures(dataset_id)]})
+
+
+@api_v1_bp.route("/datasets/<dataset_id>/report/figures", methods=["POST"])
+def add_report_figure(dataset_id):
+    from app.services.report_service import add_figure
+    if dataset_manager.get(dataset_id) is None:
+        return jsonify({"error": "Jeu de données introuvable"}), 404
+    body = request.get_json(silent=True) or {}
+    if not body.get("png"):
+        return jsonify({"error": "Image manquante"}), 400
+    try:
+        item = add_figure(dataset_id, body.get("caption", ""), body["png"], body.get("note", ""))
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    return jsonify({"id": item["id"], "caption": item["caption"], "note": item["note"]}), 201
+
+
+@api_v1_bp.route("/datasets/<dataset_id>/report/figures/<figure_id>", methods=["DELETE"])
+def delete_report_figure(dataset_id, figure_id):
+    from app.services.report_service import remove_figure
+    if not remove_figure(dataset_id, figure_id):
+        return jsonify({"error": "Graphique introuvable"}), 404
+    return jsonify({"deleted": figure_id})

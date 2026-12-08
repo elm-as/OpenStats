@@ -180,6 +180,9 @@ export interface TestResult {
   significant: boolean;
   effect_size: Record<string, unknown>;
   interpretation?: string;
+  normality_assumed?: boolean;
+  /** Résumé par groupe (comparaison de moyennes). */
+  groups?: { group: string; n: number; mean: number; median: number; std: number | null }[];
 }
 
 export interface ModelRanking {
@@ -191,11 +194,22 @@ export interface ModelRanking {
   metrics: Record<string, unknown>;
   cv_scores: { mean: number; std?: number };
   feature_importance: { feature: string; importance: number }[];
+  /** Erreur de test plus faible que la meilleure référence naïve. */
+  beats_baseline?: boolean;
+}
+
+/** Prévision naïve évaluée sur le même jeu de test que les modèles. */
+export interface ModelBaseline {
+  model_key: string;
+  model_name: string;
+  baseline: true;
+  metrics: Record<string, number>;
 }
 
 export interface ModelResults {
   task_type: string;
   ranking: ModelRanking[];
+  baselines?: ModelBaseline[];
   failed: { model_key: string; model_name: string; error: string }[];
   best_model_key: string | null;
   shap: {
@@ -215,6 +229,9 @@ export interface ModelResults {
     best_r2?: number;
     quality_flag?: 'ok' | 'critical';
     message?: string;
+    messages?: string[];
+    beats_baseline?: boolean | null;
+    test_size?: number;
   };
 }
 

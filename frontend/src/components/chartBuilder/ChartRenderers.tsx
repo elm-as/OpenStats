@@ -205,6 +205,8 @@ export function PlotlyChartFromBackend({ data }: { data: ChartDataResponse }) {
     }
 
     const isPolar = data.chart_type === 'radar';
+    // Une série annuelle arrive datée au 1er janvier : on l'affiche « 2004 », pas « Jan 2004 ».
+    const yearly = points.length > 0 && points.every(p => /^\d{4}-01-01/.test(String(p.x)));
 
     const lay: Partial<Layout> = {
       title: (data as any).chart_title
@@ -224,6 +226,7 @@ export function PlotlyChartFromBackend({ data }: { data: ChartDataResponse }) {
           ? undefined
           : {
               title: { text: (data as any).x_col || '' },
+              ...(yearly ? { tickformat: '%Y', hoverformat: '%Y' } : {}),
               tickangle: -25,
               automargin: true,
             },

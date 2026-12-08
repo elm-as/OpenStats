@@ -93,7 +93,7 @@ describe('AppShell & SettingsPage preference synchronization', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Confortable · 38 px' }));
     await waitFor(() => {
       expect(document.documentElement.dataset.density).toBe('comfortable');
-      expect(screen.getByRole('button', { name: 'Densité des lignes : 38 px' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Densité confortable' })).toBeInTheDocument();
     });
   });
 });

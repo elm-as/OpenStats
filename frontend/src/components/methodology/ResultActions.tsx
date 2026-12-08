@@ -53,7 +53,7 @@ export default function ResultActions({ datasetId, datasetName, result }: Props)
       sessionStorage.setItem('openstats_canvas_import', JSON.stringify({
         nodes: graph.nodes, edges: graph.edges, origin: 'methodology',
       }));
-      navigate(`/canvas?dataset=${encodeURIComponent(datasetId)}&from=methodology`);
+      navigate(`/flow?dataset=${encodeURIComponent(datasetId)}&from=methodology`);
     } catch (error) {
       setWarning(error instanceof Error ? error.message : 'Conversion impossible');
     } finally {

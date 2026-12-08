@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { ChevronRight } from 'lucide-react';
 import {
   Grid3x3, Hash, SlidersHorizontal, Stethoscope, Gauge, Equal,
   Database, LineChart, Brain, FileOutput, Eraser, BarChart2,
   Type, Activity, Layers, Wand2, PlayCircle, PieChart, TrendingUp,
   Link2, AlertTriangle, GitCompare, Grid3X3, Sparkles, Target,
-  Shuffle, FlaskConical, Zap, Code2, FileBarChart, Radar,
+  Shuffle, FlaskConical, Zap, Code2, FileBarChart, Radar, Search,
 } from 'lucide-react';
 import { CANVAS_CATEGORIES, type CanvasCategoryKey } from './canvasCategories';
 
@@ -96,74 +97,98 @@ const SIDEBAR_GROUPS: readonly SidebarGroup[] = [
   },
 ];
 
+const normalize = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+const OPEN_KEY = 'openstats_canvas_open_families';
+const DEFAULT_OPEN: CanvasCategoryKey[] = ['source', 'preparation', 'stats'];
+
+function readOpen(): Set<CanvasCategoryKey> {
+  try {
+    const saved = JSON.parse(localStorage.getItem(OPEN_KEY) ?? 'null');
+    if (Array.isArray(saved)) return new Set(saved);
+  } catch { /* préférence illisible : valeurs par défaut */ }
+  return new Set(DEFAULT_OPEN);
+}
+
+function BlockItem({ item, color }: { item: SidebarItem; color: string }) {
+  const Icon = item.icon;
+  return (
+    <li
+      draggable
+      onDragStart={event => {
+        event.dataTransfer.setData('application/reactflow', item.type);
+        event.dataTransfer.effectAllowed = 'move';
+      }}
+      className="os-blocks-item"
+      title={`Glisser « ${item.label} » sur le canvas`}
+    >
+      <Icon aria-hidden="true" style={{ color }} />
+      <span>{item.label}</span>
+    </li>
+  );
+}
+
 /**
- * Palette latérale du Canvas Nodal regroupée en 5 catégories canoniques
- * (Source, Préparation, Stats, Tests, ML) avec pastilles d'icônes sobres.
+ * Palette latérale du Canvas : recherche, puis familles repliables.
+ * Toutes les familles restent visibles ; on ouvre celles dont on a besoin
+ * (choix mémorisé), la recherche parcourt tous les blocs.
  */
 export default function Sidebar() {
-  const onDragStart = (event: React.DragEvent, nodeType: string) => {
-    event.dataTransfer.setData('application/reactflow', nodeType);
-    event.dataTransfer.effectAllowed = 'move';
-  };
+  const [open, setOpen] = useState<Set<CanvasCategoryKey>>(readOpen);
+  const [query, setQuery] = useState('');
+  const needle = normalize(query.trim());
+
+  const toggle = (category: CanvasCategoryKey) => setOpen(prev => {
+    const next = new Set(prev);
+    if (next.has(category)) next.delete(category); else next.add(category);
+    localStorage.setItem(OPEN_KEY, JSON.stringify([...next]));
+    return next;
+  });
+
+  const groups = SIDEBAR_GROUPS.map(group => ({
+    ...group,
+    items: needle ? group.items.filter(item => normalize(item.label).includes(needle)) : group.items,
+  })).filter(group => !needle || group.items.length > 0);
 
   return (
-    <aside
-      className="w-56 shrink-0 flex flex-col z-10 overflow-hidden"
-      style={{
-        background: 'var(--ui-bg-sunken)',
-        borderRight: '1px solid var(--ui-border)',
-        color: 'var(--ui-text)',
-      }}
-      aria-label="Palette des blocs du pipeline"
-    >
-      <div
-        className="px-3 flex items-center justify-between shrink-0"
-        style={{ height: 36, borderBottom: '1px solid var(--ui-border)' }}
-      >
-        <span className="font-semibold ui-t" style={{ fontSize: 'var(--ui-fs-xs)' }}>
-          Blocs du pipeline
-        </span>
-        <span className="ui-mono ui-num ui-t-faint">5</span>
-      </div>
+    <aside className="os-blocks" aria-label="Palette des blocs du pipeline">
+      <label className="os-blocks-search">
+        <Search aria-hidden="true" />
+        <input
+          type="search"
+          value={query}
+          onChange={event => setQuery(event.target.value)}
+          placeholder="Chercher un bloc…"
+          aria-label="Chercher un bloc"
+        />
+      </label>
 
-      <div className="flex-1 overflow-y-auto ui-scroll px-2 py-2.5 space-y-3.5">
-        {SIDEBAR_GROUPS.map(group => {
+      <div className="os-blocks-list ui-scroll">
+        {groups.map(group => {
           const meta = CANVAS_CATEGORIES[group.category];
+          const expanded = needle !== '' || open.has(group.category);
           return (
-            <section key={group.category} className="space-y-1">
-              <div className="flex items-center gap-1.5 px-1.5">
-                <span
-                  aria-hidden="true"
-                  className="w-1.5 h-1.5 rounded-full shrink-0"
-                  style={{ background: meta.color }}
-                />
-                <h3 className="ui-label">{meta.label}</h3>
-              </div>
-
-              <div className="space-y-0.5">
-                {group.items.map(item => {
-                  const Icon = item.icon;
-                  return (
-                    <div
-                      key={item.type}
-                      draggable
-                      onDragStart={e => onDragStart(e, item.type)}
-                      className="flex items-center gap-2 px-2 py-1.5 rounded-[var(--ui-radius-sm)] cursor-grab transition-colors hover:bg-[var(--ui-bg-hover)]"
-                      style={{
-                        fontSize: 'var(--ui-fs-xs)',
-                        color: 'var(--ui-text-secondary)',
-                      }}
-                      title={`Glisser ${item.label} sur le canvas`}
-                    >
-                      <Icon size={13} className="shrink-0" style={{ color: meta.color }} />
-                      <span className="truncate">{item.label}</span>
-                    </div>
-                  );
-                })}
-              </div>
+            <section key={group.category} className="os-blocks-group" style={{ '--family': meta.color } as React.CSSProperties}>
+              <button
+                type="button"
+                className="os-blocks-family ui-focusable"
+                aria-expanded={expanded}
+                onClick={() => toggle(group.category)}
+                disabled={needle !== ''}
+              >
+                <ChevronRight aria-hidden="true" />
+                {meta.label}
+                <span>{group.items.length}</span>
+              </button>
+              {expanded && (
+                <ul>
+                  {group.items.map(item => <BlockItem key={item.type} item={item} color={meta.color} />)}
+                </ul>
+              )}
             </section>
           );
         })}
+        {groups.length === 0 && <p className="os-blocks-empty">Aucun bloc ne correspond.</p>}
       </div>
     </aside>
   );

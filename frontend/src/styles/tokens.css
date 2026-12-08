@@ -1,134 +1,154 @@
 /* ═══════════════════════════════════════════════════════════════════
-   TOKENS — source unique de vérité (Instrument de laboratoire)
-   Thèmes Sombre (graphite chaud) & Clair (papier chaud) unifiés.
+   TOKENS v3 : « Instrument de mesure » (refonte des écrans, déc. 2026)
+   Deux niveaux : sémantique (--ui-*) → composants. Les composants ne
+   consomment que le niveau sémantique ou composant.
+   Sombre graphite (bleu nuit) et Clair papier (blanc cassé chaud).
+   Accent unique : l'encre bleue, réservée à la commande (bouton principal,
+   onglet actif, sélection, focus). Une p-valeur significative se marque
+   en encre pleine, jamais en vert ; le vert dit qu'un état système va bien.
+   Graphiques : palette Okabe-Ito, lisible par les daltoniens.
    ═══════════════════════════════════════════════════════════════════ */
 
 :root {
-  /* Paliers de luminosité — Graphite chaud (zéro olive, zéro bleu nuit) */
-  --ui-bg-sunken: #141312;
-  --ui-bg-app: #191816;
-  --ui-bg-panel: #21201d;
-  --ui-bg-raised: #2a2825;
-  --ui-bg-hover: #302e2a;
-  --ui-bg-overlay: #33312d;
-  --ui-bg-input: #161513;
-  --ui-backdrop: rgba(12, 11, 10, 0.58);
-  --ui-bg-na: rgba(217, 155, 60, 0.075);
-  --ui-bg-col-selected: rgba(243, 241, 236, 0.03);
+  /* ═════ Sémantique : Sombre graphite (défaut) ═════ */
+  --ui-bg-frame: #0d1014;
+  --ui-bg-sunken: #14181e;
+  --ui-bg-app: #1a1f27;
+  --ui-bg-panel: #1e242d;
+  --ui-bg-raised: #232a34;
+  --ui-bg-hover: #262e39;
+  --ui-bg-overlay: #1e242d;
+  --ui-bg-input: #14181e;
+  --ui-backdrop: rgba(5, 7, 10, 0.6);
+  --ui-bg-na: #33281a;
+  --ui-bg-col-selected: rgba(142, 163, 255, 0.07);
 
-  /* Filets discrets */
-  --ui-border: rgba(243, 241, 236, 0.085);
-  --ui-border-strong: rgba(243, 241, 236, 0.17);
-  --ui-border-focus: rgba(78, 150, 227, 0.62);
+  --ui-border: #2a323d;
+  --ui-border-strong: #5a6676;
+  --ui-border-focus: #8ea3ff;
 
-  /* Encre & niveaux de lecture */
-  --ui-text: #f3f1ec;
+  --ui-text: #e7eaef;
   --ui-text-primary: var(--ui-text);
-  --ui-text-secondary: #cbc7be;
-  --ui-text-muted: #969188;
-  --ui-text-faint: #6b6760;
-  --ui-text-inverse: #141312;
+  --ui-text-secondary: #aeb7c2;
+  --ui-text-muted: #8b96a4;
+  --ui-text-faint: #7a8594;
+  --ui-text-inverse: #1a1f27;
 
-  /* Accent unique d'interface — Bleu de Prusse / Cobalt calibré */
-  --ui-accent: #4e96e3;
-  --ui-accent-hover: #6aa9eb;
-  --ui-accent-soft: rgba(78, 150, 227, 0.12);
-  --ui-accent-text: #78b3f0;
-  --ui-on-accent: #0d1620;
+  --ui-accent: #8ea3ff;
+  --ui-accent-hover: #a9b9ff;
+  --ui-accent-soft: #1e2752;
+  --ui-accent-text: #a9b9ff;
+  --ui-on-accent: #0b1030;
 
-  /* Statuts discrets */
-  --ui-success: #4ea87c;
-  --ui-success-soft: rgba(78, 168, 124, 0.13);
-  --ui-warning: #d99b3c;
-  --ui-warning-soft: rgba(217, 155, 60, 0.13);
-  --ui-danger: #e47b7b;
-  --ui-danger-soft: rgba(228, 123, 123, 0.13);
-  --ui-info: #5b9ee3;
-  --ui-info-soft: rgba(91, 158, 227, 0.12);
+  --ui-verdict: #e7eaef;
+  --ui-success: #5fcf94;
+  --ui-success-soft: #14301f;
+  --ui-warning: #e7b250;
+  --ui-warning-soft: #33270d;
+  --ui-danger: #f2858c;
+  --ui-danger-soft: #3b191c;
+  --ui-info: #7cc3ea;
+  --ui-info-soft: #13293a;
+  --ui-methodo: #bea2f2;
+  --ui-methodo-soft: #2a1f45;
   --ui-status-ok: var(--ui-success);
   --ui-status-warn: var(--ui-warning);
   --ui-status-err: var(--ui-danger);
 
   /* Types de variables statistiques (glyphe / point uniquement) */
-  --ui-type-continuous: #4e96e3;
-  --ui-type-discrete: #68b0d8;
-  --ui-type-categorical: #d49b4b;
-  --ui-type-binary: #5cb589;
+  --ui-type-continuous: #4ea6dd;
+  --ui-type-discrete: #8fd0f5;
+  --ui-type-categorical: #e3a2c8;
+  --ui-type-binary: #f0b23e;
   --ui-type-boolean: var(--ui-type-binary);
-  --ui-type-temporal: #c98266;
-  --ui-type-identifier: #969188;
+  --ui-type-temporal: #33c49c;
+  --ui-type-identifier: #8b96a4;
 
-  /* Ombres sobres */
+  /* Familles de méthodes (mêmes teintes que les séries) */
+  --ui-fam-decrire: #a3b0bd;
+  --ui-fam-relier: #8fd0f5;
+  --ui-fam-comparer: #f0b23e;
+  --ui-fam-modeliser: #4ea6dd;
+  --ui-fam-reduire: #e3a2c8;
+  --ui-fam-temps: #33c49c;
+  --ui-fam-simuler: #f08a45;
+  --ui-fam-code: #c4ccd6;
+
+  /* Graphiques : catégorielle Okabe-Ito (8), séquentielle (5), divergente (3) */
+  --ui-chart-1: #4ea6dd;
+  --ui-chart-2: #f0b23e;
+  --ui-chart-3: #33c49c;
+  --ui-chart-4: #f08a45;
+  --ui-chart-5: #8fd0f5;
+  --ui-chart-6: #e3a2c8;
+  --ui-chart-7: #a3b0bd;
+  --ui-chart-8: #5a6676;
+  --ui-seq-1: #132433;
+  --ui-seq-2: #1d4566;
+  --ui-seq-3: #2f6f9e;
+  --ui-seq-4: #4ea6dd;
+  --ui-seq-5: #a8d3ef;
+  --ui-div-neg: #4ea6dd;
+  --ui-div-mid: #1a1f27;
+  --ui-div-pos: #f08a45;
+  --ui-chart-band: rgba(78, 166, 221, 0.2);
+  --ui-chart-grid: rgba(231, 234, 239, 0.07);
+  --ui-chart-axis: rgba(231, 234, 239, 0.22);
+
   --ui-shadow-sm: none;
-  --ui-shadow-md: 0 2px 8px rgba(0, 0, 0, 0.34);
-  --ui-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --ui-shadow-md: 0 10px 28px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --ui-shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4);
 
-  /* Densité tableur (~32 px par défaut) */
-  --ui-row-h: 32px;
-  --ui-control-h: 28px;
-  --ui-rail-w: 52px;
+  /* ═════ Métrique (indépendante du thème) ═════ */
+  --ui-row-h: 38px;
+  --ui-control-h: 32px;
+  --ui-rail-w: 64px;
   --ui-rail-w-open: 208px;
-  --ui-topbar-h: 34px;
-  --ui-statusbar-h: 24px;
+  --ui-topbar-h: 40px;
+  --ui-statusbar-h: 26px;
+  --ui-module-h: 48px;
+  --ui-panel-w: 280px;
+  --ui-drawer-w: 360px;
 
-  /* Espacements */
   --ui-gap-1: 4px;
   --ui-gap-2: 8px;
-  --ui-gap-3: 12px;
-  --ui-gap-4: 16px;
-  --ui-gap-5: 24px;
+  --ui-gap-3: 16px;
+  --ui-gap-4: 20px;
+  --ui-gap-5: 32px;
+  --ui-pad-x: 16px;
+  --ui-pad-y: 12px;
 
-  --ui-pad-x: 12px;
-  --ui-pad-y: 8px;
-
-  /* Rayons sobres */
-  --ui-radius-sm: 4px;
-  --ui-radius: 6px;
+  --ui-radius-sm: 3px;
+  --ui-radius: 5px;
   --ui-radius-lg: 8px;
 
-  /* Typographie & échelle 12 / 13 / 14 / 16 / 20 / 28 */
-  --ui-font: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --ui-font-mono: 'JetBrains Mono', 'Cascadia Mono', ui-monospace, Consolas, monospace;
+  --ui-font: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --ui-font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --ui-font-mono: 'IBM Plex Mono', 'Cascadia Mono', ui-monospace, Consolas, monospace;
   --ui-fs-xs: 12px;
   --ui-fs-sm: 13px;
   --ui-fs-base: 14px;
   --ui-fs-md: 16px;
   --ui-fs-lg: 20px;
   --ui-fs-xl: 28px;
+  --ui-fs-kpi: 24px;
+  --ui-fs-verdict: 18px;
 
-  /* Transitions calibrées 120–180 ms */
   --ui-ease: cubic-bezier(0.2, 0, 0, 1);
-  --ui-dur-fast: 130ms;
+  --ui-dur-fast: 120ms;
   --ui-dur-base: 160ms;
 
-  /* Alias compatibilité couches héritées (basculent avec le thème) */
-  --color-accent: 78 150 227;
-  --color-secondary: 29 95 167;
-  --surface-0: var(--ui-bg-sunken);
-  --surface-1: var(--ui-bg-panel);
-  --surface-2: var(--ui-bg-raised);
-  --surface-3: var(--ui-bg-overlay);
-  --glass-bg: var(--ui-bg-panel);
-  --glass-border: var(--ui-border);
-  --glass-border-hover: var(--ui-border-strong);
-  --glass-highlight: transparent;
-  --text-primary: var(--ui-text);
-  --text-secondary: var(--ui-text-secondary);
-  --text-muted: var(--ui-text-muted);
-  --text-faint: var(--ui-text-faint);
-  --text-inverse: var(--ui-text-inverse);
-  --color-success: var(--ui-success);
-  --color-warning: var(--ui-warning);
-  --color-danger: var(--ui-danger);
-  --color-info: var(--ui-info);
-  --radius-sm: var(--ui-radius-sm);
-  --radius-md: var(--ui-radius);
-  --radius-lg: var(--ui-radius-lg);
-  --radius-xl: var(--ui-radius-lg);
-  --pad-tight: 0.5rem;
-  --pad-cozy: 0.625rem;
-  --pad-comfy: 0.875rem;
-  --pad-spacious: 1.25rem;
+  /* ═════ Composants ═════ */
+  --ui-pane-header-h: 36px;
+  --ui-splitter-w: 5px;
+  --ui-table-rule: var(--ui-text);
+  --ui-table-zebra: transparent;
+  --ui-console-bg: var(--ui-bg-sunken);
+  --ui-console-prompt: var(--ui-accent);
+  --ui-menu-item-h: 32px;
+  --ui-dialog-w: 560px;
+
+  --pad-comfy: 1rem;
   --content-max-w: min(1600px, 96vw);
 
   color-scheme: dark;
@@ -136,75 +156,108 @@
 }
 
 :root[data-theme='light'] {
-  /* Paliers de luminosité — Blanc papier chaud (hiérarchie sunken < app < panel < raised) */
-  --ui-bg-sunken: #eae7e0;
-  --ui-bg-app: #f3f1ec;
-  --ui-bg-panel: #fcfbf8;
+  --ui-bg-frame: #e9e6df;
+  --ui-bg-sunken: #f4f2ed;
+  --ui-bg-app: #fcfbf8;
+  --ui-bg-panel: #ffffff;
   --ui-bg-raised: #ffffff;
   --ui-bg-hover: #efece5;
   --ui-bg-overlay: #ffffff;
   --ui-bg-input: #ffffff;
-  --ui-backdrop: rgba(28, 27, 24, 0.34);
-  --ui-bg-na: rgba(166, 99, 20, 0.065);
-  --ui-bg-col-selected: rgba(29, 95, 167, 0.035);
+  --ui-backdrop: rgba(27, 31, 36, 0.3);
+  --ui-bg-na: #f6e7d3;
+  --ui-bg-col-selected: rgba(44, 73, 184, 0.05);
 
-  --ui-border: rgba(28, 27, 24, 0.09);
-  --ui-border-strong: rgba(28, 27, 24, 0.18);
-  --ui-border-focus: rgba(29, 95, 167, 0.52);
+  --ui-border: #dcd7cc;
+  --ui-border-strong: #8f887a;
+  --ui-border-focus: #2c49b8;
 
-  --ui-text: #1c1b18;
-  --ui-text-primary: var(--ui-text);
-  --ui-text-secondary: #434039;
-  --ui-text-muted: #6b675e;
-  --ui-text-faint: #928d82;
+  --ui-text: #1b1f24;
+  --ui-text-secondary: #4a525d;
+  --ui-text-muted: #5f6772;
+  --ui-text-faint: #6b737d;
   --ui-text-inverse: #fcfbf8;
 
-  /* Accent unique — Bleu de Prusse instrument (WCAG AA >= 6.1:1 sur papier chaud) */
-  --ui-accent: #1d5fa7;
-  --ui-accent-hover: #164d8a;
-  --ui-accent-soft: rgba(29, 95, 167, 0.08);
-  --ui-accent-text: #164d8a;
-  --ui-on-accent: #fcfbf8;
+  /* Encre bleue : 7,6:1 sur papier (WCAG AAA) */
+  --ui-accent: #2c49b8;
+  --ui-accent-hover: #22399a;
+  --ui-accent-soft: #e3e8fa;
+  --ui-accent-text: #2c49b8;
+  --ui-on-accent: #ffffff;
 
-  --ui-success: #1f7349;
-  --ui-success-soft: rgba(31, 115, 73, 0.095);
-  --ui-warning: #8f510a;
-  --ui-warning-soft: rgba(143, 81, 10, 0.095);
-  --ui-danger: #b83b3b;
-  --ui-danger-soft: rgba(184, 59, 59, 0.095);
-  --ui-info: #2364a8;
-  --ui-info-soft: rgba(35, 100, 168, 0.09);
+  --ui-verdict: #1b1f24;
+  --ui-success: #1d7447;
+  --ui-success-soft: #e1f1e7;
+  --ui-warning: #8d5a00;
+  --ui-warning-soft: #f8ecd2;
+  --ui-danger: #b0303a;
+  --ui-danger-soft: #f7e0e1;
+  --ui-info: #22678c;
+  --ui-info-soft: #dfeef6;
+  --ui-methodo: #6a45ad;
+  --ui-methodo-soft: #ece5f8;
 
-  --ui-type-continuous: #1d5fa7;
-  --ui-type-discrete: #286c96;
-  --ui-type-categorical: #8f510a;
-  --ui-type-binary: #1f7349;
-  --ui-type-boolean: var(--ui-type-binary);
-  --ui-type-temporal: #9b5539;
-  --ui-type-identifier: #6b675e;
+  --ui-type-continuous: #0072b2;
+  --ui-type-discrete: #3d95c9;
+  --ui-type-categorical: #b0578b;
+  --ui-type-binary: #c97f00;
+  --ui-type-temporal: #00876a;
+  --ui-type-identifier: #5f6772;
 
-  --color-accent: 29 95 167;
-  --color-secondary: 22 77 138;
+  --ui-fam-decrire: #5c6672;
+  --ui-fam-relier: #3d95c9;
+  --ui-fam-comparer: #c97f00;
+  --ui-fam-modeliser: #0072b2;
+  --ui-fam-reduire: #b0578b;
+  --ui-fam-temps: #00876a;
+  --ui-fam-simuler: #c45200;
+  --ui-fam-code: #3a4350;
 
-  --ui-shadow-sm: none;
-  --ui-shadow-md: 0 2px 8px rgba(28, 27, 24, 0.07);
-  --ui-shadow-lg: 0 8px 24px rgba(28, 27, 24, 0.11);
+  --ui-chart-1: #0072b2;
+  --ui-chart-2: #c97f00;
+  --ui-chart-3: #00876a;
+  --ui-chart-4: #c45200;
+  --ui-chart-5: #3d95c9;
+  --ui-chart-6: #b0578b;
+  --ui-chart-7: #5c6672;
+  --ui-chart-8: #8f887a;
+  --ui-seq-1: #e3eef7;
+  --ui-seq-2: #a9cbe6;
+  --ui-seq-3: #5d9fd0;
+  --ui-seq-4: #0072b2;
+  --ui-seq-5: #004a75;
+  --ui-div-neg: #0072b2;
+  --ui-div-mid: #fcfbf8;
+  --ui-div-pos: #c45200;
+  --ui-chart-band: rgba(0, 114, 178, 0.14);
+  --ui-chart-grid: rgba(27, 31, 36, 0.07);
+  --ui-chart-axis: rgba(27, 31, 36, 0.28);
+
+  --ui-shadow-md: 0 8px 24px rgba(27, 31, 36, 0.16), 0 1px 2px rgba(27, 31, 36, 0.12);
+  --ui-shadow-lg: 0 8px 24px rgba(27, 31, 36, 0.16), 0 1px 2px rgba(27, 31, 36, 0.12);
 
   color-scheme: light;
   accent-color: var(--ui-accent);
 }
 
+/* Densité confortable (défaut) : l'écran respire, une information à la fois. */
 :root[data-density='comfortable'] {
   --ui-row-h: 38px;
-  --ui-control-h: 34px;
+  --ui-control-h: 32px;
   --ui-pad-x: 16px;
-  --ui-pad-y: 10px;
+  --ui-pad-y: 12px;
+  --ui-menu-item-h: 32px;
 }
 
+/* Densité compacte : pour les grands tableaux et les écrans de portable. */
 :root[data-density='compact'] {
   --ui-row-h: 32px;
   --ui-control-h: 28px;
-  --pad-cozy: 0.5rem;
+  --ui-pad-x: 12px;
+  --ui-pad-y: 8px;
+  --ui-menu-item-h: 28px;
+  --ui-gap-3: 12px;
+  --ui-gap-4: 16px;
+  --ui-gap-5: 24px;
   --pad-comfy: 0.75rem;
-  --pad-spacious: 1rem;
 }

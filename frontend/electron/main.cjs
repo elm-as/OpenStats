@@ -46,6 +46,10 @@ function createSplashScreen() {
   });
 
   splashWindow.loadFile(path.join(__dirname, 'splash.html'));
+  splashWindow.webContents.once('did-finish-load', () => {
+    const script = `document.getElementById('version').textContent=${JSON.stringify(`v${app.getVersion()}`)};`;
+    splashWindow?.webContents.executeJavaScript(script).catch(() => {});
+  });
 }
 
 async function startBackend() {
@@ -138,7 +142,7 @@ function abortOnBackendFailure(reason) {
     splashWindow = null;
   }
   const detail = backendErrorTail ? `\n\nDétail :\n${backendErrorTail.slice(-500)}` : '';
-  dialog.showErrorBox('OpenStats Desktop — Démarrage impossible', `${reason}${detail}`);
+  dialog.showErrorBox('OpenStats : démarrage impossible', `${reason}${detail}`);
   stopBackend();
   app.quit();
 }
@@ -160,7 +164,7 @@ function pollBackendHealth(port) {
     }
 
     if (attempts % 4 === 0) {
-      updateSplashStatus(`Initialisation du moteur DuckDB & Python… (${Math.floor(attempts / 2)} s)`);
+      updateSplashStatus(`Démarrage du moteur d’analyse… ${Math.floor(attempts / 2)} s`);
     }
 
     const req = http.get(`http://127.0.0.1:${port}/health`, (res) => {
@@ -321,7 +325,7 @@ ipcMain.on('openstats:window-action', (_event, action) => {
       type: 'info',
       title: 'À propos d’OpenStats Desktop',
       message: `OpenStats Desktop v${app.getVersion()}`,
-      detail: 'Plateforme d’analyse statistique et de Data Science locale.\nElmasCore — Licence AGPLv3.',
+      detail: 'Plateforme d’analyse statistique et de Data Science locale.\nElmasCore · Licence AGPLv3.',
     });
   }
 });

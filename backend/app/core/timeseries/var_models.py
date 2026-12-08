@@ -227,8 +227,8 @@ def fit_pairwise_var(
                             if d.get("significant")
                         ]
                         pair_summary["granger_significant"] = sig_pairs
-                    except Exception:
-                        pass
+                    except Exception as exc:
+                        pair_summary["granger_error"] = str(exc)
 
                 pairs.append(pair_summary)
 

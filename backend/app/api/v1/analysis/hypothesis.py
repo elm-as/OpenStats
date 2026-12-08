@@ -58,7 +58,8 @@ def run_test(dataset_id):
     try:
         result = dataset_manager.run_test(dataset_id, data)
         cache = dataset_manager._get_cache(dataset_id)
-        cache.setdefault("test_results", []).append(result)
+        # Le rapport a besoin des variables testées pour écrire la phrase de résultat.
+        cache.setdefault("test_results", []).append({**result, "parameters": dict(data)})
         return jsonify(result)
     except ValueError as e:
         return jsonify({"error": str(e)}), 404

@@ -117,7 +117,6 @@ export function NodeShell(props: NodeShellProps) {
       <div
         className="ui-panel overflow-hidden flex flex-col transition-colors"
         style={{
-          maxHeight: 204,
           background: 'var(--ui-bg-panel)',
           borderColor: getStatusBorder(runStatus),
           color: 'var(--ui-text)',
@@ -157,8 +156,8 @@ export function NodeShell(props: NodeShellProps) {
         </div>
 
         <div
-          className="px-2.5 py-2 space-y-2 overflow-y-auto ui-scroll"
-          style={{ maxHeight: 122, fontSize: 'var(--ui-fs-xs)', color: 'var(--ui-text)' }}
+          className="nowheel px-2.5 py-2 space-y-2 overflow-y-auto ui-scroll"
+          style={{ maxHeight: 340, fontSize: 'var(--ui-fs-xs)', color: 'var(--ui-text)' }}
         >
           {props.children}
         </div>

@@ -15,7 +15,7 @@
 
 <br/>
 
-<img src="docs/images/methodology-dark.png" alt="Méthodologie itérative OpenStats en 11 étapes et benchmark de modèles" width="96%" />
+<img src="docs/images/donnees.png" alt="Module Données d'OpenStats : tableur, liste des variables et choix du jeu de données" width="96%" />
 
 </div>
 
@@ -23,37 +23,39 @@
 
 ## Pourquoi choisir OpenStats ?
 
-Là où la plupart des outils imposent de choisir entre simplicité visuelle (SPSS, Jamovi) et profondeur analytique (Python, R), **OpenStats réunit les deux en local sur votre machine — sans compte ni télémétrie.**
+Là où la plupart des outils imposent de choisir entre simplicité visuelle (SPSS, Jamovi) et profondeur analytique (Python, R), **OpenStats réunit les deux en local sur votre machine, sans compte ni télémétrie.**
 
-- **Méthodologie itérative autocorrectrice (11 étapes)** — Diagnostique asymétrie, valeurs extrêmes et manquantes, teste les remèdes, **annule automatiquement toute correction sans gain réel**, et compare 15 modèles ML + 6 prévisionnistes à une **référence naïve**.
-- **Statistiques honnêtes (contrôle FDR)** — L'Explorateur Adaptatif applique la correction de **Benjamini-Hochberg à 5 %** sur l'ensemble de la session et affiche le nombre exact d'hypothèses testées.
-- **Graphiques de niveau publication (Clair & Sombre)** — Palette accessible Okabe-Ito, Forest Plots (`coefplot` β ± IC 95 %), courbes de survie Kaplan-Meier, Love Plots, grilles IRF/FEVD et exports HD PNG (`3×`) / SVG / CSV.
-- **Du Visuel au Code Reproductible** — Assemblez vos flux SQL DuckDB, nettoyages et modèles sur le Canvas Nodal, puis exportez en un clic vers **Python (`.py`)**, **R (`.R`)**, **Jupyter (`.ipynb`)**, **PDF**, **DOCX** ou **PPTX**.
-- **Application Desktop Windows Autonome** — Un seul installeur (`OpenStats_Setup_v1.0.0-rc.2.exe`) embarquant Python, DuckDB, Scikit-Learn, XGBoost, LightGBM, Statsmodels et SHAP sans prérequis système.
+- **Méthodologie itérative autocorrectrice (11 étapes)** : Diagnostique asymétrie, valeurs extrêmes et manquantes, teste les remèdes, **annule automatiquement toute correction sans gain réel**, et compare 15 modèles ML + 6 prévisionnistes à une **référence naïve**.
+- **Rapports d'analyse rédigés** : Le rapport suit les analyses réellement lancées : méthode, résultats chiffrés, tableaux et figures numérotés, limites et annexe de reproductibilité, avec vos propres graphiques. Export **PDF**, **Word** ou **HTML**.
+- **Graphiques de niveau publication (Clair & Sombre)** : Palette accessible Okabe-Ito, Forest Plots (`coefplot` β ± IC 95 %), courbes de survie Kaplan-Meier, Love Plots, grilles IRF/FEVD et exports HD PNG (`3×`) / SVG / CSV.
+- **Du Visuel au Code Reproductible** : Assemblez vos flux SQL DuckDB, nettoyages et modèles sur le Canvas Nodal, puis exportez en un clic vers **Python (`.py`)**, **R (`.R`)**, **Jupyter (`.ipynb`)**, **PDF**, **DOCX** ou **PPTX**.
+- **Application Desktop Windows Autonome** : Un seul installeur (`OpenStats_Setup_v1.0.0-rc.2.exe`) embarquant Python, DuckDB, Scikit-Learn, XGBoost, LightGBM, Statsmodels et SHAP sans prérequis système.
 
 ---
 
 ## Aperçu de l'interface
 
+OpenStats tient en cinq modules, toujours accessibles depuis la barre de gauche (Alt+1 à Alt+5) : **Données**, **Analyser**, **Auto**, **Flux** et **Rapport**. Chaque écran montre une tâche à la fois, le détail s'ouvre à la demande.
+
 <table>
   <tr>
     <td width="50%">
-      <img src="docs/images/workbench-dark.png" alt="Établi tableur Jamovi et liste des variables" />
-      <p align="center"><b>Établi Données</b> — Grille DuckDB/Parquet, dock des variables, typage sémantique et historique de versions.</p>
+      <img src="docs/images/analyser.png" alt="Module Analyser : catalogue des méthodes en huit familles" />
+      <p align="center"><b>Analyser</b> : les méthodes rangées en huit familles (décrire, relier, comparer, modéliser, réduire, temps, simuler, scripts), avec recherche et choix des colonnes prises en compte.</p>
     </td>
     <td width="50%">
-      <img src="docs/images/explorer-dark.png" alt="Explorateur adaptatif avec contrôle Benjamini-Hochberg FDR" />
-      <p align="center"><b>Explorateur Adaptatif</b> — Sondes guidées par l'information mutuelle avec décompte transparent du FDR 5 %.</p>
+      <img src="docs/images/auto.png" alt="Module Auto : choisir une cible, OpenStats construit le pipeline" />
+      <p align="center"><b>Auto</b> : on choisit ce qu'on cherche à expliquer et la profondeur (Express, Standard, Rigoureux), OpenStats enchaîne profilage, tests et modèles comparés.</p>
     </td>
   </tr>
   <tr>
     <td width="50%">
-      <img src="docs/images/studio-dark.png" alt="Atelier statistique libre et économétrique" />
-      <p align="center"><b>Atelier Statistique & Économétrie</b> — Tests d'hypothèses, TOST, puissance, OLS/Panel/Quantile, ACP/AFC/ACM, ARIMA/VAR.</p>
+      <img src="docs/images/flux.png" alt="Module Flux : éditeur visuel de pipeline" />
+      <p align="center"><b>Flux</b> : éditeur de pipeline par glisser-déposer, avec gabarits, puis export en Python, R ou Notebook.</p>
     </td>
     <td width="50%">
-      <img src="docs/images/canvas-light.png" alt="Canvas Nodal en thème Clair Papier" />
-      <p align="center"><b>Canvas Nodal (Clair & Sombre)</b> — Pipelines analytiques visuels avec export direct en script Python, R ou Notebook.</p>
+      <img src="docs/images/rapport.png" alt="Module Rapport : aperçu du document et export" />
+      <p align="center"><b>Rapport</b> : rapport rédigé qui suit les analyses lancées, avec aperçu en direct et export PDF, Word ou HTML.</p>
     </td>
   </tr>
 </table>
@@ -75,20 +77,20 @@ Là où la plupart des outils imposent de choisir entre simplicité visuelle (SP
 
 ## Démarrage rapide
 
-### Option 1 — Installeur Windows autonome (Recommandé)
+### Option 1 : Installeur Windows autonome (Recommandé)
 
 Téléchargez et lancez **`OpenStats_Setup_v1.0.0-rc.2.exe`** depuis [**GitHub Releases**](https://github.com/elm-as/OpenStats/releases/latest). Aucun prérequis Python ou Node.js requis.
 
-### Option 2 — Lancer depuis les sources
+### Option 2 : Lancer depuis les sources
 
 ```bash
 git clone https://github.com/elm-as/OpenStats.git && cd OpenStats
 
-# Terminal 1 — Backend analytique Python (Python 3.10+)
+# Terminal 1 : Backend analytique Python (Python 3.10+)
 cd backend && python -m venv venv && venv\Scripts\activate
 pip install -r requirements.txt && python run.py
 
-# Terminal 2 — Frontend React + Vite (Node 18+)
+# Terminal 2 : Frontend React + Vite (Node 18+)
 cd frontend && npm install && npm run dev
 ```
 
@@ -127,17 +129,17 @@ OpenStats documente explicitement ce qui est vérifié par tests automatisés et
 <details>
 <summary><b>Documentation & Charte d'ingénierie ElmasCore</b></summary>
 
-- [**Guide Utilisateur (`docs/USER_GUIDE.md`)**](docs/USER_GUIDE.md) — Manuel complet des workspaces et méthodes statistiques
-- [**Architecture Technique (`docs/TECHNICAL_ARCHITECTURE.md`)**](docs/TECHNICAL_ARCHITECTURE.md) — IPC, jetons de session, DuckDB zero-copy, chaîne PyInstaller/Inno Setup
-- [**Guide Desktop (`DESKTOP_GUIDE.md`)**](DESKTOP_GUIDE.md) — Compilation de l'installeur Windows
-- [**Moteurs d'analyse (`ARCHITECTURE.md`)**](ARCHITECTURE.md) & [**Charte (`ELMAS.md`)**](ELMAS.md) — Découpage par domaine et plafond strict à 350 lignes
+- [**Guide Utilisateur (`docs/USER_GUIDE.md`)**](docs/USER_GUIDE.md) : Manuel complet des workspaces et méthodes statistiques
+- [**Architecture Technique (`docs/TECHNICAL_ARCHITECTURE.md`)**](docs/TECHNICAL_ARCHITECTURE.md) : IPC, jetons de session, DuckDB zero-copy, chaîne PyInstaller/Inno Setup
+- [**Guide Desktop (`DESKTOP_GUIDE.md`)**](DESKTOP_GUIDE.md) : Compilation de l'installeur Windows
+- [**Moteurs d'analyse (`ARCHITECTURE.md`)**](ARCHITECTURE.md) & [**Charte (`ELMAS.md`)**](ELMAS.md) : Découpage par domaine et plafond strict à 350 lignes
 
 </details>
 
 ## Licence
 
-Distribué sous licence **AGPLv3** — *local-first*, open-source, sans compte obligatoire ni envoi de vos données vers le cloud.
+Distribué sous licence **AGPLv3** : *local-first*, open-source, sans compte obligatoire ni envoi de vos données vers le cloud.
 
 <div align="center">
-  <sub><b>ELMAS CORE LABORATORY</b> — <i>« From Data to Systems »</i></sub>
+  <sub><b>ELMAS CORE LABORATORY</b> : <i>« From Data to Systems »</i></sub>
 </div>
