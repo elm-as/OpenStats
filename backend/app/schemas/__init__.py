@@ -7,7 +7,7 @@ from marshmallow import Schema, fields, validate, validates_schema, ValidationEr
 
 class CleaningStepSchema(Schema):
     step = fields.String(required=True, validate=validate.OneOf([
-        "deduplication", "missing_values", "outliers", "normalization", "encoding",
+        "row_checks", "deduplication", "missing_values", "outliers", "normalization", "encoding",
     ]))
     config = fields.Dict(load_default={})
 

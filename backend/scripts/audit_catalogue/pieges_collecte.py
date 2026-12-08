@@ -76,6 +76,7 @@ def collecter_pieges(contexte, fichier_pieges: Path, dossier: Path) -> dict:
         jeu_id = contexte.jeu(jeu)
         observations[f"profil:{jeu}"] = contexte.memoire.get(f"profil:{jeu}:commun")
         observations[f"diagnostics:{jeu}"] = appeler_route(client, "GET", f"/datasets/{jeu_id}/diagnostics").corps
+        observations[f"controles_lignes:{jeu}"] = appeler_route(client, "GET", f"/datasets/{jeu_id}/row-checks").corps
         observations[f"correlations:{jeu}"] = appeler_route(
             client, "GET", f"/datasets/{jeu_id}/analysis/correlations?method=pearson").corps
         methodo = appeler_route(client, "POST", f"/datasets/{contexte.jeu(jeu, 'methodo')}/methodology",

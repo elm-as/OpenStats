@@ -201,3 +201,12 @@
 .os-clean-manual > summary::-webkit-details-marker { display: none; }
 .os-clean-manual > summary::before { content: '▸ '; color: var(--ui-text-muted); }
 .os-clean-manual[open] > summary::before { content: '▾ '; }
+
+/* ── Contrôles par ligne (Données › Nettoyer) ─────────────────────── */
+.os-rowchecks { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.os-rowcheck { padding-left: 10px; border-left: 3px solid; font-size: 12.5px; }
+.os-rowcheck strong { color: var(--ui-text); font-weight: 600; }
+.os-rowcheck p { margin: 2px 0 0; color: var(--ui-text-muted); font-size: 12px; }
+.os-rowcheck-question { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; cursor: pointer; }
+.os-rowcheck-question input { margin-top: 2px; }
+.os-rowcheck-question strong { color: var(--ui-text); font-weight: 600; }

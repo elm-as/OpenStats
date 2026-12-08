@@ -26,7 +26,10 @@ from app.core.statistical_attempt import DEGENERATE_DATA_ERRORS, describe
 
 MAX_ITERATIONS = 5
 MIN_IMPROVEMENT = 0.02          # gain de gravite minimal pour juger une iteration utile
-STRUCTURAL_ACTIONS = {"drop_columns", "drop_duplicates", "impute", "robust_se"}
+# Corrections par ligne : appliquées seules, avant toute transformation, car
+# elles font disparaître les symptômes que les transformations masqueraient.
+ROW_ACTIONS = {"drop_rows", "recode_missing"}
+STRUCTURAL_ACTIONS = {"drop_columns", "drop_duplicates", "impute", "robust_se"} | ROW_ACTIONS
 
 # Transformations qui redefinissent l'echelle ou la forme d'une variable.
 # Une seule s'applique par colonne sur toute la session : enchainer un log
@@ -126,6 +129,20 @@ def apply_remedy(df: pd.DataFrame, remedy: Remedy,
                                       f"{n_before - len(out)} lignes retirees",
                                       {"rows": n_before}, {"rows": len(out)})
 
+        if action == "drop_rows":
+            out = df.drop(index=remedy.params.get("rows", []), errors="ignore").reset_index(drop=True)
+            return out, AppliedRemedy(remedy, len(out) < len(df),
+                                      f"{len(df) - len(out)} ligne(s) retirée(s)",
+                                      {"rows": len(df)}, {"rows": len(out)})
+
+        if action == "recode_missing":
+            out = df.copy()
+            values = remedy.params.get("values", [])
+            for col in columns:
+                out[col] = out[col].mask(out[col].astype(str).isin([str(v) for v in values]))
+            after = {c: _column_stats(out[c]) for c in columns}
+            return out, AppliedRemedy(remedy, True, "modalité(s) déclarée(s) manquante(s)", before, after)
+
         if action == "drop_columns":
             if not columns:
                 return df, AppliedRemedy(remedy, False, "colonnes deja absentes")
@@ -209,7 +226,13 @@ def select_remedies(issues: list[Issue], already_tried: set[str],
             touched.update(remedy.columns)
             break
 
-    return chosen
+    row_level = [r for r in chosen if r.action in ROW_ACTIONS]
+    if not row_level:
+        return chosen
+    for remedy in chosen:
+        if remedy.action not in ROW_ACTIONS:
+            already_tried.discard(f"{remedy.action}::{','.join(sorted(remedy.columns))}")
+    return row_level
 
 
 def run_correction_loop(

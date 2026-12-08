@@ -49,6 +49,23 @@ export interface CleaningStepConfig {
   config: Record<string, unknown>;
 }
 
+/** Constat des contrôles par ligne et par modalité (lignes sentinelles, modalités isolées…). */
+export interface RowFinding {
+  code: 'sentinel_row' | 'rare_modality' | 'zero_outside_scale' | 'duplicate_rows';
+  level: 'critique' | 'attention' | 'methodo' | 'info';
+  title: string;
+  detail: string;
+  columns: string[];
+  rows: { index: number | string; line: number }[];
+  action: string;
+}
+
+export interface RowChecksReport {
+  findings: RowFinding[];
+  counts: Record<RowFinding['level'], number>;
+  influence: { rows: number; max_shift: number; pair: [string, string]; with_rows: number; without_rows: number } | null;
+}
+
 export interface CleaningResult {
   shape_before: { rows: number; columns: number };
   shape_after: { rows: number; columns: number };
