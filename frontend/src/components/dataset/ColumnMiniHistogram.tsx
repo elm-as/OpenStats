@@ -101,12 +101,24 @@ function buildFallbackBars(profile?: ColumnProfile): number[] {
   return [];
 }
 
+/** Variable 0/1 : deux barres (part de 0, part de 1) tirées de la moyenne, pas une courbe en cloche. */
+function buildBinaryBars(profile?: ColumnProfile): number[] | null {
+  const mean = Number(profile?.stats?.mean);
+  if (!Number.isFinite(mean) || mean < 0 || mean > 1) return null;
+  return normalizeCounts([1 - mean, mean]);
+}
+
 function computeHistogramBars(profile: ColumnProfile | undefined, values: unknown[]): number[] {
   const statType = profile?.type_statistique;
 
   if (statType === 'catégoriel_nominal' || statType === 'binaire') {
     const fromProfile = buildCategoricalBars(profile?.stats?.top_values);
     if (fromProfile) return fromProfile;
+  }
+
+  if (statType === 'binaire') {
+    const binary = buildBinaryBars(profile);
+    if (binary) return binary;
   }
 
   if (statType === 'temporel') {

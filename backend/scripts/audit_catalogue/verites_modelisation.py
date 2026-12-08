@@ -128,9 +128,11 @@ def controler_cox(corps: dict) -> tuple[str, str]:
 
 
 def controler_explicabilite(corps: dict) -> tuple[str, str]:
-    """Le nœud SHAP ajuste toujours un régresseur, même sur une cible binaire."""
-    return "Écart", (f"{corps.get('n_samples_used')} lignes, RandomForestRegressor sur une cible 0/1 ; "
-                     f"1re variable {(corps.get('global_importance') or [{}])[0].get('feature')}")
+    """Sur une cible 0/1, SHAP doit expliquer un classifieur : le modèle entraîné ou une forêt de classification."""
+    explique = str(corps.get("explained_model") or "")
+    premiere = (corps.get("global_importance") or [{}])[0].get("feature")
+    constat = f"{corps.get('n_samples_used')} lignes, modèle expliqué : {explique or 'non précisé'} ; 1re variable {premiere}"
+    return ("Écart" if not explique or "régression" in explique else "OK"), constat
 
 
 CONTROLES_MODELISATION = {

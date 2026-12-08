@@ -25,6 +25,12 @@ function getNullityColor(rate: number): string {
   return 'var(--ui-success)';
 }
 
+/** « Canal Prefere » n'apporte rien à côté de canal_prefere : on n'affiche que les vrais libellés. */
+function sameName(label: string, raw: string): boolean {
+  const norm = (text: string) => text.toLowerCase().replace(/[_\s-]+/g, ' ').trim();
+  return norm(label) === norm(raw);
+}
+
 function NullityBar({ rate }: { rate: number }) {
   const clamped = Math.max(0, Math.min(1, rate || 0));
   const pct = (clamped * 100).toFixed(1);
@@ -159,7 +165,7 @@ export default function DataProfile({ profile, datasetId }: Props) {
                 <th>Variable</th>
                 <th>Type statistique</th>
                 <th>Unité</th>
-                <th className="ui-th-num">Nullité</th>
+                <th className="ui-th-num">Manquants</th>
                 <th className="ui-th-num">Cardinalité</th>
                 <th className="ui-th-num">Distribution</th>
               </tr>
@@ -175,7 +181,7 @@ export default function DataProfile({ profile, datasetId }: Props) {
                       <div className="ui-mono font-medium" style={{ color: 'var(--ui-text)' }}>
                         {col.nom_brut}
                       </div>
-                      {col.nom_lisible && col.nom_lisible.toLowerCase() !== col.nom_brut.toLowerCase() && (
+                      {col.nom_lisible && !sameName(col.nom_lisible, col.nom_brut) && (
                         <div style={{ fontSize: 'var(--ui-fs-xs)', color: 'var(--ui-text-faint)' }}>
                           {col.nom_lisible}
                         </div>
@@ -254,7 +260,9 @@ export default function DataProfile({ profile, datasetId }: Props) {
                     </td>
 
                     <td className="py-2 ui-td-num">
-                      <NullityBar rate={col.taux_nullite} />
+                      {col.taux_nullite > 0
+                        ? <NullityBar rate={col.taux_nullite} />
+                        : <span style={{ color: 'var(--ui-text-faint)' }}>—</span>}
                     </td>
 
                     <td className="py-2 ui-td-num">

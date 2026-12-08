@@ -14,7 +14,7 @@ from app.extensions import db
 from app.models.dataset import Dataset, DatasetVersion
 from app.services.storage_service import storage
 from app.core.ingestion import ingest_file, list_excel_sheets, read_excel_sheets, read_excel_sheet
-from app.core.profiling import profile_dataframe
+from app.core.profiling import profile_dataframe, with_current_units
 from app.services.dataset_computation import DatasetComputationMixin
 from app.services.dataset_timeseries import DatasetTimeseriesMixin
 from app.services.dataset_versions import DatasetVersionsMixin
@@ -179,7 +179,7 @@ class DatasetManager(
         if ds is None:
             return None
         data = ds.to_dict()
-        data["profile"] = ds.profile
+        data["profile"] = with_current_units(ds.profile)
         data["excluded_columns"] = ds.excluded_columns or []
         data["type_overrides"] = ds.type_overrides or {}
         prof = ds.profile or {}

@@ -21,6 +21,10 @@
 /* ── Deux colonnes ──────────────────────────────────────────────── */
 .os-ws-body { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 20px; align-items: start; }
 .os-ws-body.is-full { grid-template-columns: minmax(0, 1fr); }
+.os-ws-body.is-rail { grid-template-columns: 36px minmax(0, 1fr); }
+.os-ws-rail { position: sticky; top: 0; display: flex; flex-direction: column; gap: 8px; }
+.os-ws-rail-btn { width: 36px; height: 36px; padding: 0; justify-content: center; }
+.os-ws-fold { align-self: flex-start; height: 26px; font-size: 12px; }
 
 .os-ws-settings {
   position: sticky;
@@ -45,6 +49,10 @@
 .os-role-slot.is-filled { border-style: solid; border-color: var(--ui-accent); background: var(--ui-accent-soft); }
 .os-role-placeholder { padding-left: 6px; font-size: 12.5px; color: var(--ui-text-faint); }
 .os-role-options { display: flex; flex-wrap: wrap; gap: 4px; }
+.os-role-fold > summary { list-style: none; cursor: pointer; }
+.os-role-fold > summary::-webkit-details-marker { display: none; }
+.os-role-fold > summary h3::before { content: '▸'; margin-right: 2px; }
+.os-role-fold[open] > summary h3::before { content: '▾'; }
 .os-role-edit { display: inline-flex; align-items: center; gap: 4px; height: 24px; margin-left: auto; padding: 0 8px; border: 0; border-radius: var(--ui-radius-sm); background: transparent; color: var(--ui-accent-text); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
 .os-role-edit:hover { background: color-mix(in srgb, var(--ui-accent) 12%, transparent); }
 .os-role-edit svg { width: 12px; height: 12px; }
@@ -178,7 +186,7 @@
 .os-model-reasons { margin: 0; padding: 10px 16px 12px 34px; display: grid; gap: 4px; font-size: 13px; color: var(--ui-text-secondary); }
 .os-model-reasons li { list-style: disc; }
 .os-row-baseline td { font-style: italic; color: var(--ui-text-muted); background: var(--ui-bg-sunken); }
-.os-row-beats { color: var(--ui-success); font-weight: 700; }
+.os-row-weak td { color: var(--ui-text-muted); }
 
 /* ── Détail du résultat : une preuve à la fois sous le verdict ───── */
 .os-rsec { border: 1px solid var(--ui-border); border-radius: var(--ui-radius); background: var(--ui-bg-panel); overflow: hidden; }
@@ -189,3 +197,7 @@
 .os-rsec-body { padding: 16px; }
 .os-rsec-body > .overflow-x-auto { margin: -16px; }
 .os-rsec-caption { margin: 0 0 12px; font-size: var(--ui-fs-sm); color: var(--ui-text-muted); }
+.os-clean-manual > summary { cursor: pointer; color: var(--ui-text-secondary); list-style: none; }
+.os-clean-manual > summary::-webkit-details-marker { display: none; }
+.os-clean-manual > summary::before { content: '▸ '; color: var(--ui-text-muted); }
+.os-clean-manual[open] > summary::before { content: '▾ '; }

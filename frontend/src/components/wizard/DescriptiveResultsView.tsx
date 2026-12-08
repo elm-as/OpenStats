@@ -4,6 +4,8 @@ import type { DescriptiveStats, CorrelationResult } from '../../types';
 import { PlotlyChart, DEFAULT_CONFIG } from '../viz/PlotlyBase';
 import { fmt } from './WizardTypes';
 
+const fmtPercent = (rate: number) => `${(rate * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`;
+
 export function CorrelationBar({ value }: { value: number }) {
   const width = Math.abs(value) * 100;
   const color = value >= 0 ? '#3b82f6' : '#ef4444';
@@ -25,6 +27,8 @@ export function DescriptiveResults({ stats, type }: { stats: DescriptiveStats; t
   const idEntries = Object.entries(stats).filter(([, s]) => s.type === 'id');
 
   const entries = isNumeric ? numericEntries : categoricalEntries;
+  // Une colonne de zéros n'apprend rien : on la remplace par une phrase.
+  const hasMissing = entries.some(([, s]) => (s.null_rate ?? 0) > 0);
 
   if (entries.length === 0 && temporalEntries.length === 0 && idEntries.length === 0) {
     return <div className="card p-6 text-center text-surface-400">Aucune variable trouvée</div>;
@@ -39,6 +43,7 @@ export function DescriptiveResults({ stats, type }: { stats: DescriptiveStats; t
             {isNumeric ? 'Variables numériques' : 'Variables catégorielles'}
           </h3>
           <span className="ui-tag ui-tag-accent ui-num">{entries.length} variable(s)</span>
+          {!hasMissing && <span className="text-xs" style={{ color: 'var(--ui-text-muted)' }}>aucune valeur manquante</span>}
         </div>
         <div className="overflow-x-auto">
           <table className="ui-table w-full text-sm">
@@ -52,13 +57,13 @@ export function DescriptiveResults({ stats, type }: { stats: DescriptiveStats; t
                     <th className="text-right py-2 px-3 font-medium">Écart-type</th>
                     <th className="text-right py-2 px-3 font-medium">Asymétrie</th>
                     <th className="text-right py-2 px-3 font-medium">Kurtosis</th>
-                    <th className="text-right py-2 px-3 font-medium">Nullité</th>
+                    {hasMissing && <th className="text-right py-2 px-3 font-medium">Manquants</th>}
                   </>
                 ) : (
                   <>
                     <th className="text-right py-2 px-3 font-medium">Cardinalité</th>
                     <th className="text-left py-2 px-3 font-medium">Mode</th>
-                    <th className="text-right py-2 px-3 font-medium">Nullité</th>
+                    {hasMissing && <th className="text-right py-2 px-3 font-medium">Manquants</th>}
                     <th className="text-left py-2 px-3 font-medium">Top valeurs</th>
                   </>
                 )}
@@ -75,13 +80,13 @@ export function DescriptiveResults({ stats, type }: { stats: DescriptiveStats; t
                       <td className="py-2 px-3 ui-td-num text-xs">{fmt(s.std)}</td>
                       <td className="py-2 px-3 ui-td-num text-xs">{fmt(s.skewness)}</td>
                       <td className="py-2 px-3 ui-td-num text-xs">{fmt(s.kurtosis)}</td>
-                      <td className="py-2 px-3 ui-td-num text-xs">{(s.null_rate * 100).toFixed(1)}%</td>
+                      {hasMissing && <td className="py-2 px-3 ui-td-num text-xs">{fmtPercent(s.null_rate)}</td>}
                     </>
                   ) : (
                     <>
                       <td className="py-2 px-3 ui-td-num text-xs">{s.cardinality ?? '—'}</td>
                       <td className="py-2 px-3 text-xs">{s.top_values ? Object.keys(s.top_values)[0] : '—'}</td>
-                      <td className="py-2 px-3 ui-td-num text-xs">{(s.null_rate * 100).toFixed(1)}%</td>
+                      {hasMissing && <td className="py-2 px-3 ui-td-num text-xs">{fmtPercent(s.null_rate)}</td>}
                       <td className="py-2 px-3 text-xs">
                         {s.top_values && (
                           <div className="flex flex-wrap gap-1">
