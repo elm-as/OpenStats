@@ -100,6 +100,31 @@ def prepare_prediction_frame(df: pd.DataFrame, feature_names: list[str]) -> pd.D
     return frame
 
 
+def predict_outcome(model: Any, X: pd.DataFrame) -> np.ndarray:
+    """Valeur à agréger pour une simulation.
+
+    Pour un classifieur binaire, la probabilité de la classe positive : la
+    moyenne des classes prédites (0 ou 1) donnait un « scénario optimiste » à
+    0 % de départ pour tout le monde, au lieu d'un taux de départ attendu.
+    """
+    predict_proba = getattr(model, "predict_proba", None)
+    if predict_proba is not None:
+        probabilities = predict_proba(X)
+        if probabilities.shape[1] == 2:
+            return probabilities[:, 1]
+    return model.predict(X)
+
+
+def numeric_feature_names(X: pd.DataFrame, feature_names: list[str]) -> list[str]:
+    """Variables que l'on peut faire varier : les numériques. Les qualitatives restent fixes."""
+    return [f for f in feature_names if pd.api.types.is_numeric_dtype(X[f])]
+
+
+def bounded(value: float, series: pd.Series) -> float:
+    """Ramène une valeur simulée dans le domaine observé (un revenu ne devient pas négatif)."""
+    return float(np.clip(value, series.min(), series.max()))
+
+
 def run_scenario(
     scenario_df: pd.DataFrame,
     model: Any,
@@ -109,7 +134,7 @@ def run_scenario(
     """Exécute un modèle sur un scénario et retourne les résultats."""
     X = prepare_prediction_frame(scenario_df, feature_names)
 
-    predictions = model.predict(X)
+    predictions = predict_outcome(model, X)
     result = {
         "n_predictions": len(predictions),
         "predictions_mean": float(np.nanmean(predictions)),
@@ -123,7 +148,7 @@ def run_scenario(
         result["predictions_q25"] = float(np.nanpercentile(predictions, 25))
         result["predictions_q75"] = float(np.nanpercentile(predictions, 75))
     else:
-        unique, counts = np.unique(predictions, return_counts=True)
+        unique, counts = np.unique(model.predict(X), return_counts=True)
         result["class_distribution"] = {
             str(cls): int(cnt) for cls, cnt in zip(unique, counts)
         }

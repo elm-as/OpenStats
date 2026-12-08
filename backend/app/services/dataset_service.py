@@ -19,7 +19,7 @@ from app.services.dataset_computation import DatasetComputationMixin
 from app.services.dataset_timeseries import DatasetTimeseriesMixin
 from app.services.dataset_versions import DatasetVersionsMixin
 from app.services.dataset_typing import DatasetTypingMixin
-from app.services.dataset_cache import cached_read_parquet, invalidate_df_cache
+from app.services.dataset_cache import attach_session_results, cached_read_parquet, invalidate_df_cache
 
 logger = logging.getLogger(__name__)
 
@@ -44,6 +44,15 @@ class DatasetManager(
         if dataset_id not in self._session_cache:
             self._session_cache[dataset_id] = {}
         return self._session_cache[dataset_id]
+
+    def session_results(self, dataset_id: str) -> dict:
+        """Résultats d'analyse de la session : le seul endroit où ils vivent.
+
+        La fiche rendue par get() est relue en base à chaque appel : une route
+        qui y écrivait un résultat le perdait, une route qui l'y cherchait ne le
+        trouvait jamais (plages du modèle, enseignements).
+        """
+        return self._get_cache(dataset_id)
 
     def _invalidate_session_cache(self, dataset_id: str) -> None:
         self._session_cache.pop(dataset_id, None)
@@ -177,10 +186,11 @@ class DatasetManager(
         data["excel_sheets"] = prof.get("excel_sheets") if isinstance(prof, dict) else None
         data["active_sheet"] = prof.get("selected_sheet") if isinstance(prof, dict) else None
 
-        active_columns = data.get("columns", 0)
+        active_columns = (data.get("shape") or {}).get("columns", 0)
         if ds.excluded_columns:
             active_columns = max(0, active_columns - len(ds.excluded_columns))
         data["active_columns"] = active_columns
+        attach_session_results(data, self._get_cache(dataset_id))
         return data
 
     def get_dataset_model(self, dataset_id: str) -> Dataset | None:

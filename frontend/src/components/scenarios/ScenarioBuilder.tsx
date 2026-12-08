@@ -46,6 +46,9 @@ export default function ScenarioBuilder({ datasetId, onBack }: Props) {
   const [getSensitivity, { isLoading: loadingSensitivity, data: sensitivityData }] =
     useGetSensitivityMutation();
   const [error, setError] = useState<string | null>(null);
+  const simulated = [scenarioResults, tornadoData, mcData, stressData, sensitivityData]
+    .map((r: any) => r?.simulated_model)
+    .find(Boolean) as { model?: string; target?: string; output?: string } | undefined;
   const [mcConfig, setMcConfig] = useState({ n_simulations: 1000, noise_scale: 1.0 });
 
   const handleRunPresets = async () => {
@@ -146,6 +149,12 @@ export default function ScenarioBuilder({ datasetId, onBack }: Props) {
         <Card variant="flat" className="!bg-red-500/5 !border-red-500/30">
           <p className="text-red-300 text-sm">{error}</p>
         </Card>
+      )}
+
+      {simulated && (
+        <p className="text-xs text-slate-400">
+          Modèle simulé : {simulated.model ?? 'inconnu'} sur « {simulated.target ?? '?'} » ({simulated.output})
+        </p>
       )}
 
       {/* Onglets */}

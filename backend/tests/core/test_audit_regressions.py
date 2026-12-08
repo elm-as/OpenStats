@@ -185,3 +185,96 @@ def test_suspicious_score_is_not_called_healthy():
     assert result.data["healthy"] is False
     assert "Score anormalement élevé" in labels
     assert "Fuite d'information" in labels
+
+
+# ── Lot 3 : caches, exports et simulations cohérents ─────────────────────
+
+def test_correlations_use_every_row():
+    from app.core.analysis import compute_correlation_matrix
+
+    rng = np.random.default_rng(3)
+    n = 40_000
+    frame = pd.DataFrame({"a": rng.normal(size=n), "b": rng.normal(size=n)})
+    frame.loc[0, ["a", "b"]] = 1e8  # une seule ligne aberrante domine Pearson
+    result = compute_correlation_matrix(frame, "pearson")
+
+    assert result["matrix"]["a"]["b"] > 0.99
+    assert result["sampled_rows"] is None
+
+
+def test_correlation_cache_has_one_shape():
+    from app.services.dataset_cache import merge_correlations
+
+    flat_legacy = {"matrix": {}, "columns": ["a"], "method": "pearson"}
+    merged = merge_correlations(flat_legacy, {"method": "spearman", "matrix": {}})
+    assert set(merged) == {"spearman"}
+    assert set(merge_correlations(merged, {"method": "pearson"})) == {"spearman", "pearson"}
+
+
+def test_json_export_survives_estimators():
+    import json
+    from sklearn.linear_model import LinearRegression
+    from app.core.export_formatters import _sanitize_for_json
+
+    payload = _sanitize_for_json({"modeling": {"best_model": LinearRegression(), "score": np.float64(0.8)}})
+    assert json.loads(json.dumps(payload))["modeling"]["best_model"] == "<LinearRegression>"
+
+
+def test_session_results_are_attached_by_reference():
+    from app.services.dataset_cache import attach_session_results
+
+    cache = {"model_results": {"target": "y"}}
+    data = {}
+    attach_session_results(data, cache)
+    assert data["model_results"] is cache["model_results"]
+
+
+def _fitted_churn_model(churn):
+    from sklearn.linear_model import LogisticRegression
+
+    X = churn[["satisfaction", "revenu"]]
+    return LogisticRegression(max_iter=500).fit(X, churn["churn"]), X
+
+
+def test_classifier_simulations_use_probabilities(churn):
+    from app.core.scenarios_base import predict_outcome
+
+    model, X = _fitted_churn_model(churn)
+    outcome = predict_outcome(model, X)
+    assert 0 < outcome.min() < outcome.max() < 1
+    assert not set(np.unique(outcome)) <= {0, 1}
+
+
+def test_stress_shocks_stay_in_observed_domain(churn):
+    from app.core.scenarios_simulation import stress_test
+
+    model, X = _fitted_churn_model(churn)
+    result = stress_test(model, X, list(X.columns), "classification", sigmas=[5.0])
+    for variable in result["variables"]:
+        column = X[variable["variable"]]
+        assert all(column.min() <= s["value"] <= column.max() for s in variable["shocks"])
+
+
+def test_sensitivity_refuses_qualitative_variable(churn):
+    from sklearn.compose import make_column_transformer
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import OneHotEncoder
+    from sklearn.linear_model import LogisticRegression
+    from app.core.scenarios_simulation import sensitivity_analysis
+
+    features = ["satisfaction", "segment"]
+    model = make_pipeline(
+        make_column_transformer((OneHotEncoder(), ["segment"]), remainder="passthrough"),
+        LogisticRegression(max_iter=500),
+    ).fit(churn[features], churn["churn"])
+
+    with pytest.raises(ValueError, match="qualitative"):
+        sensitivity_analysis(model, churn, features, "segment")
+    assert sensitivity_analysis(model, churn, features, "satisfaction")["points"]
+
+
+def test_reference_explanation_uses_a_classifier_for_binary_target(churn):
+    from app.api.v1.canvas.nodes.modeling_supervised import _explain_reference
+
+    _, explained = _explain_reference(churn.drop(columns=["segment"]), "churn")
+    assert "classification" in explained

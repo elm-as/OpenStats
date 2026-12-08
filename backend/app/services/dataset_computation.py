@@ -197,8 +197,10 @@ class DatasetComputationMixin:
         }
         duration = int((time.time() - t0) * 1000)
 
+        results["target"] = target_col
         cache = self._get_cache(dataset_id)
         cache["model_results"] = results
+        cache.setdefault("models_by_target", {})[target_col] = results
 
         params = {
             "target": target_col,
@@ -208,10 +210,22 @@ class DatasetComputationMixin:
             "cv_folds": cv_folds,
             "hyperparams": hyperparams,
         }
-        summary = {k: v for k, v in results.items() if k not in ("best_model", "trained_models")}
+        summary = {k: v for k, v in results.items() if k not in ("best_model", "trained_models", "label_encoder")}
         self._save_analysis(dataset_id, "modeling", params, summary, duration)
 
         return results
+
+    def model_for_simulation(self, dataset_id: str, target: str | None = None) -> dict:
+        """Modèle que simulent scénarios, Monte Carlo, tornado et stress test.
+
+        Celui de la cible demandée s'il en existe un, sinon le dernier entraîné.
+        Avant, toute voie d'entraînement écrasait le même emplacement : une
+        régression pouvait être simulée avec le classifieur entraîné après elle.
+        """
+        cache = self._get_cache(dataset_id)
+        if target:
+            return cache.get("models_by_target", {}).get(target, {})
+        return cache.get("model_results", {})
 
     def get_model_results(self, dataset_id: str) -> dict:
         """Retourne les résultats du dernier entraînement depuis le cache session ou le stockage."""

@@ -36,3 +36,39 @@ def invalidate_df_cache(dataset_id: str, version: int | None = None) -> None:
         keys = [k for k in _DF_CACHE if k.startswith(prefix)]
         for k in keys:
             del _DF_CACHE[k]
+
+
+RESULT_KEYS = ("analysis_results", "model_results", "timeseries_results",
+               "multivariate_ts_results", "factor_results", "cleaning_log", "transform_logs")
+
+
+def attach_session_results(data: dict, cache: dict) -> None:
+    """Expose dans la fiche d'un jeu, par référence, les résultats du cache de session."""
+    for key in RESULT_KEYS:
+        if key in cache:
+            data[key] = cache[key]
+
+
+_CORRELATION_METHODS = ("pearson", "spearman", "kendall")
+
+
+def merge_correlations(previous: dict | None, result: dict) -> dict:
+    """Range une matrice de corrélation dans le format unique `{méthode: résultat}`.
+
+    Le canvas et l'auto-pipeline la rangeaient à plat : l'export Excel
+    parcourait alors `columns` ou `matrix` comme s'il s'agissait de méthodes.
+    """
+    kept = {m: v for m, v in (previous or {}).items() if m in _CORRELATION_METHODS}
+    return {**kept, result.get("method", "pearson"): result}
+
+
+def describe_simulated_model(model_results: dict) -> dict:
+    """Ce qu'une simulation a réellement simulé, à afficher avec son résultat."""
+    ranking = model_results.get("ranking") or [{}]
+    return {
+        "target": model_results.get("target"),
+        "model": ranking[0].get("model_name"),
+        "task_type": model_results.get("task_type"),
+        "output": "probabilité de la classe positive" if model_results.get("task_type") == "classification"
+        else "valeur prédite",
+    }
