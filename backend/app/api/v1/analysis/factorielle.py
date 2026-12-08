@@ -25,7 +25,8 @@ def run_pca_route(dataset_id):
     df = dataset_manager.get_df(dataset_id)
 
     try:
-        result = run_pca(df, columns=data.get("columns"), n_components=data.get("n_components"))
+        result = run_pca(df, columns=data.get("columns"), n_components=data.get("n_components"),
+                         exclude=data.get("exclude"))
         dataset_manager.store_ad_hoc_analysis(
             dataset_id=dataset_id,
             analysis_type="pca",

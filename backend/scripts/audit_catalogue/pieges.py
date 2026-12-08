@@ -71,10 +71,14 @@ def juger_identifiants(obs: dict) -> tuple[str, str]:
     code = obs["export"]["python"].get("code") or ""
     dans_export = "select_dtypes(include='number')" in code
     profil = {d["nom_brut"]: d["type_statistique"] for d in (obs["profil:piege"] or {}).get("dictionary", [])}
-    return "Raté", (f"profil : Numero = {profil.get('Numero')}, id = {profil.get('id')} ; identifiants exclus par la "
+    utilises = [c for c in IDENTIFIANTS if c in variables_train]
+    reconnus = all(profil.get(c) == "identifiant" for c in IDENTIFIANTS)
+    exclus = set(IDENTIFIANTS) <= set(cadrage.get("identifiers") or [])
+    application = reconnus and exclus and not utilises
+    verdict = ("Partiel" if dans_export else "OK") if application else "Raté"
+    return verdict, (f"profil : Numero = {profil.get('Numero')}, id = {profil.get('id')} ; identifiants exclus par la "
                     f"méthodologie : {cadrage.get('identifiers')} ; utilisés par model/train : "
-                    f"{[c for c in IDENTIFIANTS if c in variables_train]} ; script exporté : toutes les colonnes "
-                    f"numériques ({dans_export}). Seule la route des corrélations les retire, par une autre règle.")
+                    f"{utilises} ; script exporté : toutes les colonnes numériques ({dans_export}).")
 
 
 def juger_cible_manquante(obs: dict) -> tuple[str, str]:
@@ -85,10 +89,13 @@ def juger_cible_manquante(obs: dict) -> tuple[str, str]:
     matrice = metriques.get("confusion_matrix") or []
     classes = [c for c in (metriques.get("classification_report") or {}) if "avg" not in c and c != "accuracy"]
     predits_absents = sum(ligne[0] for ligne in matrice[1:]) if len(matrice) > 2 else 0
-    return "Raté", (f"{avant.get('nan', 0)} cibles manquantes. model/train en fait une classe : {classes}, "
+    entrainement_sain = len(matrice) == 2 and len(classes) == 2
+    cible_imputee = avant.get("nan", 0) > apres.get("nan", 0)
+    verdict = ("Partiel" if cible_imputee else "OK") if entrainement_sain else "Raté"
+    return verdict, (f"{avant.get('nan', 0)} cibles manquantes. Classes apprises par model/train : {classes}, "
                     f"matrice de confusion {len(matrice)}×{len(matrice)} ; {predits_absents} passagers du test "
-                    f"sont prédits dans la classe « None ». Le nettoyage automatique impute la cible par le mode "
-                    f"({avant} → {apres}).")
+                    f"sont prédits dans la classe « None ». Cible avant/après nettoyage automatique : "
+                    f"{avant} → {apres}.")
 
 
 def juger_retards(obs: dict) -> tuple[str, str]:
@@ -120,9 +127,12 @@ def juger_categorielles(obs: dict) -> tuple[str, str]:
 
 def juger_baseline(obs: dict) -> tuple[str, str]:
     modelisation = (_etapes(obs, "piege").get("modeling") or {}).get("data") or {}
-    return "Raté", (f"référence {modelisation.get('baseline')} = exactitude simple de la classe majoritaire, comparée "
-                    f"à une exactitude équilibrée (référence correcte 0,5). Gain affiché "
-                    f"{modelisation.get('gain_vs_baseline')} au lieu de {round((modelisation.get('comparison') or {}).get('best', {}).get('score', 0) - 0.5, 4)}.")
+    reference = modelisation.get("baseline")
+    attendu = round((modelisation.get("comparison") or {}).get("best", {}).get("score", 0) - 0.5, 4)
+    gain = modelisation.get("gain_vs_baseline")
+    juste = reference is not None and abs(reference - 0.5) < 0.01 and gain is not None and abs(gain - attendu) < 0.005
+    return ("OK" if juste else "Raté"), (
+        f"référence {reference} en exactitude équilibrée (correcte : 0,5) ; gain affiché {gain}, attendu {attendu}.")
 
 
 def juger_alerte_score(obs: dict) -> tuple[str, str]:
@@ -130,9 +140,12 @@ def juger_alerte_score(obs: dict) -> tuple[str, str]:
     validation = str((etapes.get("validation") or {}).get("tables"))
     points = ((etapes.get("interpretation") or {}).get("data") or {}).get("points", [])
     gonfle = "pas gonflé" in validation
-    return "Raté", (f"score 0,958 qualifié d'« élevé » sans contrôle de fuite ni d'étiquette dérivée ; la validation "
-                    f"affirme « le score n'est pas gonflé » ({gonfle}) alors que les transformations sont calculées "
-                    f"sur toutes les lignes avant la validation croisée. Synthèse : {points[-1] if points else ''}")
+    alerte = "anormalement élevé" in validation or any("trop élevé" in str(p) for p in points)
+    # Les transformations restent apprises sur toutes les lignes avant la validation croisée (lot B3).
+    verdict = "Partiel" if alerte and not gonfle else "Raté"
+    return verdict, (f"alerte sur le score : {alerte} ; la validation affirme « le score n'est pas gonflé » : {gonfle} ; "
+                     "transformations encore calculées sur toutes les lignes avant la validation croisée. "
+                     f"Synthèse : {points[-1] if points else ''}")
 
 
 def juger_protocole(obs: dict) -> tuple[str, str]:

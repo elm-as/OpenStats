@@ -85,7 +85,13 @@ def _difference_until_stationary(
     data: pd.DataFrame,
     max_diff: int = 2,
 ) -> tuple[pd.DataFrame, dict[str, int]]:
-    """Différencie chaque série jusqu'à stationnarité (ou max_diff)."""
+    """Différencie chaque série jusqu'au rejet de la racine unitaire (ou max_diff).
+
+    L'ordre d'intégration est celui du test de racine unitaire (ADF). Exiger en
+    plus le KPSS classait I(2) des marches aléatoires dont la différence, sur
+    de longues séries, faisait rejeter le KPSS au moindre changement de
+    variance : le VECM était alors refusé à tort.
+    """
     diff_orders: dict[str, int] = {}
     transformed = pd.DataFrame(index=data.index)
 
@@ -94,7 +100,7 @@ def _difference_until_stationary(
         order = 0
         while order < max_diff:
             stationarity = test_stationarity(s)
-            if stationarity.get("is_stationary", False):
+            if stationarity.get("adf", {}).get("is_stationary", False):
                 break
             s = s.diff().dropna()
             order += 1

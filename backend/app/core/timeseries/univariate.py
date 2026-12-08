@@ -154,6 +154,10 @@ def _valider_previsions(series, models, period, ordre_impose,
     if "exponential_smoothing" in models:
         ajusteurs["exponential_smoothing"] = lambda h, n: _valeurs(
             fit_exponential_smoothing(h, forecast_steps=n))
+    if "prophet" in models:
+        # Prophet est rejoué comme les autres : ajusté mais absent du
+        # classement, il ne pouvait être ni choisi ni écarté sur pièces.
+        ajusteurs["prophet"] = lambda h, n: _valeurs(fit_prophet(h, forecast_steps=n))
 
     if not ajusteurs:
         return {"status": "insuffisant", "raison": "Aucun modèle validable."}

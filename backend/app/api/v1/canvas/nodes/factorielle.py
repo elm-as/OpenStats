@@ -17,14 +17,15 @@ def execute_pca(data, dataset_id):
         return {"status": "error", "error": f"Au moins 2 variables numériques requises pour l'ACP (trouvé: {numeric_df.shape[1]})"}
     n_comp_str = data.get("nComponents", "auto")
     n_comp = None if n_comp_str == "auto" else int(n_comp_str)
-    result = run_pca(df, n_components=n_comp)
+    target = data.get("targetCol")
+    result = run_pca(df, n_components=n_comp, exclude=[target] if target else None)
     ds = dataset_manager.get(dataset_id)
     if ds:
         factor = ds.setdefault("factor_results", {})
         factor["pca"] = result
     return {
         "status": "success",
-        "message": f"ACP calculée ({numeric_df.shape[1]} variables)",
+        "message": f"ACP calculée ({result['n_variables']} variables)",
         "result": _sanitize(result),
     }
 

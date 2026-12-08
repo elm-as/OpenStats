@@ -167,8 +167,14 @@ def run_survival_analysis(
     duration_col: str | None = None,
     event_col: str | None = None,
     group_col: str | None = None,
+    covariates: list[str] | str | None = None,
 ) -> dict[str, Any]:
-    """Point d'entrée principal pour l'analyse de survie."""
+    """Point d'entrée principal pour l'analyse de survie.
+
+    `covariates` : variables du modèle de Cox choisies par l'utilisateur. Sans
+    choix, toutes les variables numériques analysables entrent dans le modèle
+    (avant, les cinq premières colonnes numériques étaient imposées).
+    """
     if df is None or df.empty:
         return {"status": "error", "message": "Dataset introuvable ou vide"}
 
@@ -215,8 +221,10 @@ def run_survival_analysis(
         log_rank = compute_log_rank_test(clean_df, duration_col, event_col, group_col)
 
     # Cox
-    feature_cols = [c for c in num_cols if c != duration_col and c != event_col][:5]
+    feature_cols = _cox_covariates(df, covariates, (duration_col, event_col, group_col))
     cox_results = fit_cox_model(df, duration_col, event_col, feature_cols)
+    if cox_results is not None:
+        cox_results["covariate_selection"] = "utilisateur" if covariates else "toutes les variables numériques analysables"
 
     return {
         "status": "success",
@@ -232,3 +240,14 @@ def run_survival_analysis(
         "log_rank_test": log_rank,
         "cox_regression": cox_results,
     }
+
+
+def _cox_covariates(df: pd.DataFrame, requested: list[str] | str | None, roles: tuple) -> list[str]:
+    """Covariables du Cox : celles demandées, sinon les numériques hors durée, événement, groupe et repères."""
+    if isinstance(requested, str):
+        requested = [c.strip() for c in requested.split(",") if c.strip()]
+    if requested:
+        return [c for c in requested if c in df.columns and c not in roles]
+    from app.core.analysis_scope import variables_analysables
+
+    return [c for c in variables_analysables(df).columns if c not in roles]

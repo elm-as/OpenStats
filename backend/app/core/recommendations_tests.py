@@ -53,7 +53,7 @@ def check_assumptions_for_test(df: pd.DataFrame, test_type: str, params: dict) -
     """Vérifie automatiquement les hypothèses d'un test avant son exécution."""
     checks = []
 
-    if test_type in ("means_comparison", "t_test"):
+    if test_type in ("means_comparison", "compare_means", "t_test"):
         value_col = params.get("value_col")
         group_col = params.get("group_col")
         if value_col and group_col:

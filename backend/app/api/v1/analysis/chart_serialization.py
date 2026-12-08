@@ -21,6 +21,8 @@ def sanitize_for_json(obj: Any, _depth: int = 0) -> Any:
         return obj
     if isinstance(obj, float):
         return None if (np.isnan(obj) or np.isinf(obj)) else obj
+    if isinstance(obj, np.bool_):
+        return bool(obj)
     if isinstance(obj, (np.integer,)):
         return int(obj)
     if isinstance(obj, (np.floating,)):

@@ -34,6 +34,7 @@ def execute_survival(node_data: dict[str, Any], dataset_id: int) -> dict[str, An
         duration_col=node_data.get("durationCol"),
         event_col=node_data.get("eventCol"),
         group_col=node_data.get("groupCol"),
+        covariates=node_data.get("covariates"),
     )
 
 

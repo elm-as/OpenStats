@@ -249,6 +249,7 @@ def _dispatch(step: PipelineStep, df: pd.DataFrame, ctx: dict[str, Any]) -> Any:
             duration_col=params.get("durationCol"),
             event_col=params.get("eventCol"),
             group_col=params.get("groupCol"),
+            covariates=params.get("covariates"),
         )
 
     if op == "causal":

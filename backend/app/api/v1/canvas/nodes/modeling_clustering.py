@@ -100,11 +100,10 @@ def execute_clustering(data: dict[str, Any], dataset_id: str) -> dict[str, Any]:
                                       for p in meilleur_modele.predict_proba(X).max(axis=1)[:50]],
         }
     elif method == "dbscan":
-        from sklearn.cluster import DBSCAN
-        db = DBSCAN(eps=0.5, min_samples=5)
-        labels = db.fit_predict(X)
-        n_clusters = len(set(labels)) - (1 if -1 in labels else 0)
-        result = {"method": "dbscan", "n_clusters": n_clusters, "noise_points": int(np.sum(labels == -1))}
+        from app.core.density_clustering import run_dbscan
+        density = run_dbscan(np.asarray(X))
+        labels = density.pop("labels")
+        result = {"method": "dbscan", **density}
     else:  # hierarchical
         from sklearn.cluster import AgglomerativeClustering
         from sklearn.metrics import silhouette_score

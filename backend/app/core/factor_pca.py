@@ -16,6 +16,7 @@ def run_pca(
     df: pd.DataFrame,
     columns: list[str] | None = None,
     n_components: int | None = None,
+    exclude: list[str] | None = None,
 ) -> dict:
     """
     Exécute une ACP sur les colonnes numériques sélectionnées.
@@ -24,11 +25,12 @@ def run_pca(
     # Une selection explicite de l'utilisateur fait autorite ; sinon on retire
     # les reperes (index temporel, identifiants) qui fabriqueraient un axe vide
     # de sens. Cf. app.core.analysis_scope.
+    excluded: dict[str, str] = {}
     if columns:
         valid_cols = [c for c in columns if c in df.columns]
         data = df[valid_cols].select_dtypes(include=[np.number]).dropna() if valid_cols else variables_analysables(df).dropna()
     else:
-        data = variables_analysables(df).dropna()
+        data, excluded = _default_variables(df, exclude or [])
 
     if data.shape[1] < 2:
         raise ValueError("L'ACP nécessite au moins 2 variables numériques")
@@ -92,6 +94,7 @@ def run_pca(
         "n_variables": n_vars,
         "n_components": int(n_components),
         "variables": variables,
+        "excluded_variables": excluded,
         "component_labels": component_labels,
         "eigenvalues": [_safe_float_val(e) for e in eigenvalues],
         "explained_variance_ratio": [_safe_float_val(v) for v in explained_variance_ratio],
@@ -130,3 +133,20 @@ def run_pca(
         },
         "auto_selection": auto_selection,
     }
+
+
+def _default_variables(df: pd.DataFrame, exclude: list[str]) -> tuple[pd.DataFrame, dict[str, str]]:
+    """Variables quantitatives d'une ACP sans sélection explicite, et ce qui en a été écarté.
+
+    Une cible à expliquer et les indicatrices 0/1 n'ont pas leur place parmi
+    les variables actives : elles tirent un axe vers elles sans décrire la
+    structure des mesures.
+    """
+    candidates = variables_analysables(df)
+    excluded = {c: "cible ou variable exclue" for c in candidates.columns if c in exclude}
+    excluded |= {c: "indicatrice 0/1" for c in candidates.columns
+                 if c not in excluded and candidates[c].dropna().nunique() <= 2}
+    kept = candidates.drop(columns=list(excluded))
+    if kept.shape[1] < 2:
+        return candidates.dropna(), {}
+    return kept.dropna(), excluded

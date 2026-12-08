@@ -199,7 +199,10 @@ def execute_outliers(data, dataset_id):
 
     from sklearn.ensemble import IsolationForest
     try:
-        iso = IsolationForest(contamination=0.05, random_state=42)
+        # « auto » : seuil de score de l'article d'origine. Une contamination fixe
+        # à 5 % annonçait toujours 5 % d'atypiques, quelles que soient les données.
+        share = lire_decimal(data, "contamination", 0.0)
+        iso = IsolationForest(contamination=share / 100 if 0 < share < 50 else "auto", random_state=42)
         clean_df = df[num_cols].fillna(df[num_cols].median())
         preds = iso.fit_predict(clean_df)
         n_outliers = int((preds == -1).sum())
@@ -210,5 +213,6 @@ def execute_outliers(data, dataset_id):
     return {
         "status": "success",
         "message": f"Isolation Forest : {n_outliers} individus atypiques détectés ({pct:.1f}%) sur {len(num_cols)} variables",
-        "result": _sanitize({"n_outliers": n_outliers, "outlier_percentage": pct, "n_features": len(num_cols)}),
+        "result": _sanitize({"n_outliers": n_outliers, "outlier_percentage": pct, "n_features": len(num_cols),
+                              "contamination": iso.contamination}),
     }

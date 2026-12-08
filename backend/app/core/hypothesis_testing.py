@@ -86,7 +86,7 @@ def run_normality_test(series: pd.Series) -> dict:
         "test": "Shapiro-Wilk",
         "statistic": _sf(stat),
         "p_value": _sf(p_value),
-        "is_normal": p_value > 0.05,
+        "is_normal": bool(p_value > 0.05),
         "interpretation": "Distribution normale" if p_value > 0.05 else "Distribution non-normale",
     }
 
@@ -110,11 +110,10 @@ def _compare_means(df: pd.DataFrame, group_col: str, value_col: str) -> dict:
         return stats.shapiro(g[:5000])[1] > 0.05
 
     all_normal = all(_check_group_normality(g) for g in group_list)
+    _, levene_p = stats.levene(*group_list)
+    equal_var = bool(levene_p > 0.05)
 
     if n_groups == 2:
-        _, levene_p = stats.levene(*group_list)
-        equal_var = levene_p > 0.05
-
         if all_normal:
             stat, p_value = stats.ttest_ind(*group_list, equal_var=equal_var)
             test_name = "T-test de Student" if equal_var else "T-test de Welch (variances inégales)"
@@ -128,8 +127,8 @@ def _compare_means(df: pd.DataFrame, group_col: str, value_col: str) -> dict:
             effect_size = {"r": _sf(r), "interpretation": _correlation_strength(r)}
     else:
         if all_normal:
-            stat, p_value = stats.f_oneway(*group_list)
-            test_name = "ANOVA à un facteur"
+            stat, p_value = stats.f_oneway(*group_list) if equal_var else _welch_anova(group_list)
+            test_name = "ANOVA à un facteur" if equal_var else "ANOVA de Welch (variances inégales)"
             all_values = np.concatenate(group_list)
             grand_mean = all_values.mean()
             ss_between = sum(len(g) * (g.mean() - grand_mean) ** 2 for g in group_list)
@@ -149,10 +148,25 @@ def _compare_means(df: pd.DataFrame, group_col: str, value_col: str) -> dict:
         "p_value": _sf(p_value),
         "significant": bool(p_value < 0.05),
         "normality_assumed": all_normal,
+        "equal_variances": equal_var,
         "effect_size": effect_size,
         "interpretation": _interpret_p_value(p_value, test_name),
         "groups": _group_summaries(groups),
     }
+
+
+def _welch_anova(groups: list[np.ndarray]) -> tuple[float, float]:
+    """ANOVA de Welch : ne suppose pas des variances égales entre groupes."""
+    n = np.array([len(g) for g in groups], dtype=float)
+    means = np.array([g.mean() for g in groups])
+    weights = n / np.array([g.var(ddof=1) for g in groups])
+    k = len(groups)
+    pooled_mean = (weights * means).sum() / weights.sum()
+    between = (weights * (means - pooled_mean) ** 2).sum() / (k - 1)
+    lam = ((1 - weights / weights.sum()) ** 2 / (n - 1)).sum()
+    statistic = between / (1 + 2 * (k - 2) * lam / (k ** 2 - 1))
+    df_within = (k ** 2 - 1) / (3 * lam)
+    return float(statistic), float(stats.f.sf(statistic, k - 1, df_within))
 
 
 def _group_summaries(groups: pd.Series) -> list[dict]:
