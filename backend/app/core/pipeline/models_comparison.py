@@ -15,21 +15,21 @@ from app.core.pipeline.models_spec import CATALOG, CATALOG_BY_KEY
 from app.core.statistical_attempt import attempt
 
 
-def _baseline_scores(y: np.ndarray, problem: str, splits) -> float:
-    """Score de la reference naive, avec le meme decoupage que les candidats."""
-    scores = []
-    for train_idx, test_idx in splits:
-        y_train, y_test = y[train_idx], y[test_idx]
-        if problem == "regression":
-            prediction = np.full(len(y_test), y_train.mean())
-            ss_res = float(((y_test - prediction) ** 2).sum())
-            ss_tot = float(((y_test - y_test.mean()) ** 2).sum())
-            scores.append(1 - ss_res / ss_tot if ss_tot > 0 else 0.0)
-        else:
-            values, counts = np.unique(y_train, return_counts=True)
-            prediction = values[counts.argmax()]
-            scores.append(float((y_test == prediction).mean()))
-    return float(np.mean(scores)) if scores else 0.0
+def _baseline_score(X: pd.DataFrame, y: pd.Series, ctx: dict[str, Any]) -> float:
+    """Score de la référence naïve : même découpage et même métrique que les candidats.
+
+    Calculée avec une autre métrique (l'exactitude simple de la classe
+    majoritaire face à une exactitude équilibrée), elle sous-estimait le gain
+    des modèles, d'autant plus que la classe positive est rare.
+    """
+    from sklearn.dummy import DummyClassifier, DummyRegressor
+    from sklearn.model_selection import cross_val_score
+
+    dummy = DummyRegressor(strategy="mean") if ctx["problem"] == "regression"         else DummyClassifier(strategy="most_frequent")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        scores = cross_val_score(dummy, X, y.to_numpy(), cv=ctx["splits"], scoring=ctx["scoring"])
+    return float(np.mean(scores))
 
 
 MAX_BENCHMARK_ROWS = 25000
@@ -135,14 +135,14 @@ def compare_models(X: pd.DataFrame, y: pd.Series, problem: str,
         validation = f"{validation} (échantillon {len(X_eval):,}/{n_rows:,})".replace(",", " ")
 
     splits = list(splitter.split(X_eval, y_values if not is_regression else None))
-    baseline = _baseline_scores(y_values, "regression" if is_regression else "classification", splits)
     metric = "R²" if is_regression else "exactitude équilibrée"
     scoring = "r2" if is_regression else "balanced_accuracy"
     eval_ctx = {
         "X": X_eval, "y": y_eval, "problem": problem,
-        "is_timeseries": is_timeseries, "splits": splits,
-        "scoring": scoring, "baseline": baseline,
+        "is_timeseries": is_timeseries, "splits": splits, "scoring": scoring,
     }
+    baseline = _baseline_score(X_eval, y_eval, eval_ctx)
+    eval_ctx["baseline"] = baseline
 
     selected = [s for s in CATALOG
                 if (keys is None or s.key in keys)

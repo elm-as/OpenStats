@@ -192,7 +192,7 @@ export interface ModelRanking {
   task_type: string;
   best_params: Record<string, unknown>;
   metrics: Record<string, unknown>;
-  cv_scores: { mean: number; std?: number };
+  cv_scores: { mean: number | null; std?: number | null; error?: string | null };
   feature_importance: { feature: string; importance: number }[];
   /** Erreur de test plus faible que la meilleure référence naïve. */
   beats_baseline?: boolean;

@@ -119,3 +119,69 @@ def test_auto_pipeline_reports_partial_failure(survey):
     assert result["steps"]["survie"]["status"] == "error"
     assert result["status"] == "partial"
     assert result["failed_steps"] == ["survie"]
+
+
+# ── Lot 2 : un score honnête ──────────────────────────────────────────────
+
+@pytest.fixture
+def churn() -> pd.DataFrame:
+    """Départ rare (environ 20 %) expliqué par la satisfaction, avec un segment qualitatif."""
+    rng = np.random.default_rng(2)
+    n = 600
+    satisfaction = rng.normal(0, 1, n)
+    segment = rng.choice(["jeune", "standard", "senior"], n)
+    logit = -1.6 - 1.2 * satisfaction + np.where(segment == "senior", 0.6, 0.0)
+    return pd.DataFrame({
+        "satisfaction": satisfaction,
+        "revenu": rng.lognormal(10, 0.4, n),
+        "segment": segment,
+        "churn": (rng.random(n) < 1 / (1 + np.exp(-logit))).astype(int),
+    })
+
+
+def test_methodology_baseline_uses_candidate_metric(churn):
+    from app.core.pipeline.models_comparison import compare_models
+
+    X = churn[["satisfaction", "revenu"]]
+    result = compare_models(X, churn["churn"], "classification", keys=["logistic"])
+    # Classe majoritaire en exactitude équilibrée : 0,5, et non la part de la classe majoritaire.
+    assert result["baseline"] == pytest.approx(0.5, abs=1e-9)
+
+
+def test_competitive_ranking_follows_cross_validation(churn):
+    from app.core.modeling import prepare_data as prepare, train_competitive
+
+    data = prepare(churn, "churn", task_type="classification")
+    result = train_competitive(data, model_keys=["logistic_regression", "adaboost", "qda", "random_forest"],
+                               task_type="classification")
+    means = [r["cv_scores"]["mean"] for r in result["ranking"]]
+
+    assert means == sorted(means, reverse=True)
+    assert {f["model_key"] for f in result["failed"]}.isdisjoint({"adaboost", "qda"})
+
+
+def test_logistic_summary_has_readable_standard_errors(churn):
+    from app.core.modeling import prepare_data as prepare, train_competitive
+
+    data = prepare(churn, "churn", task_type="classification")
+    result = train_competitive(data, model_keys=["logistic_regression"], task_type="classification")
+    rows = next(v for v in result["ranking"][0]["model_summary"].values()
+                if isinstance(v, list) and v and isinstance(v[0], dict) and "std_error" in v[0])
+
+    assert all(r["std_error"] < 10 for r in rows)
+    assert not any(r["variable"] == "segment_jeune" for r in rows)
+
+
+def test_suspicious_score_is_not_called_healthy():
+    from app.core.pipeline.stages.stage_base import StageResult
+    from app.core.pipeline.stages.stage_evaluation import stage_validation
+
+    modeling = StageResult(key="modeling", index=9, title="", headline="", data={"score": 0.97})
+    correction = StageResult(key="correction", index=8, title="", headline="",
+                             data={"final": {"count": 0, "blocking": 0}})
+    result = stage_validation(modeling, correction)
+    labels = [row[0] for row in result.tables[0]["rows"]]
+
+    assert result.data["healthy"] is False
+    assert "Score anormalement élevé" in labels
+    assert "Fuite d'information" in labels

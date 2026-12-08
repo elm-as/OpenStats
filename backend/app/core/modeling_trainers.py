@@ -152,10 +152,12 @@ def train_single_model(
     else:
         metrics = _classification_metrics(y_test, y_pred, model, X_test)
 
+    cv_error = None
     try:
         cv_scores = cross_val_score(model, X_train_fit, y_train_fit, cv=cv_scheme, scoring=scoring, n_jobs=1)
-    except Exception:
-        cv_scores = np.array([0.0])
+    except Exception as exc:
+        # Pas de score inventé : un 0 serait classé comme un vrai résultat.
+        cv_scores, cv_error = np.array([]), str(exc)
 
     cv_rmse_val = None
     if task_type == "regression":
@@ -221,11 +223,12 @@ def train_single_model(
         "best_params": best_params,
         "metrics": metrics,
         "cv_scores": {
-            "mean": round(float(cv_scores.mean()), 4),
-            "std": round(float(cv_scores.std()), 4),
+            "mean": round(float(cv_scores.mean()), 4) if len(cv_scores) else None,
+            "std": round(float(cv_scores.std()), 4) if len(cv_scores) else None,
             "scores": [round(float(s), 4) for s in cv_scores],
             "rmse_mean": cv_rmse_val,
             "metric": "R²" if task_type == "regression" else "F1",
+            "error": cv_error,
         },
         "feature_importance": importance,
         "model": model,
