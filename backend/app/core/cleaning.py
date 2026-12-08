@@ -12,7 +12,7 @@ from typing import Any
 from copy import deepcopy
 
 
-from app.core.cleaning_base import CleaningStep
+from app.core.cleaning_base import CleaningStep, protected_columns
 from app.core.cleaning_outliers import OutlierStep
 
 
@@ -23,11 +23,16 @@ class DeduplicationStep(CleaningStep):
     name = "deduplication"
 
     def apply(self, df: pd.DataFrame, config: dict) -> tuple[pd.DataFrame, dict]:
-        subset = config.get("columns")  # None = toutes les colonnes
+        identifiers = set(config.get("identifier_columns") or ())
+        subset = config.get("columns") or [c for c in df.columns if c not in identifiers] or None
         before = len(df)
         df = df.drop_duplicates(subset=subset, keep="first").reset_index(drop=True)
         removed = before - len(df)
-        return df, self._log(f"{removed} doublons supprimés", {"removed": removed})
+        ignored = sorted(identifiers & set(df.columns))
+        message = f"{removed} doublons supprimés"
+        if ignored:
+            message += f" (identifiants ignorés pour la comparaison : {', '.join(ignored)})"
+        return df, self._log(message, {"removed": removed, "ignored_identifiers": ignored})
 
 
 class MissingValuesStep(CleaningStep):
@@ -50,23 +55,35 @@ class MissingValuesStep(CleaningStep):
         logs = []
         columns_config = config.get("columns", {})
         default_strategy = config.get("default_strategy", "median")
+        protected = protected_columns(config)
 
         for col in df.columns:
-            null_count = df[col].isna().sum()
+            null_count = int(df[col].isna().sum())
             if null_count == 0:
+                continue
+            if col in protected:
+                logs.append(f"{col}: protégée, {null_count} valeur(s) manquante(s) laissée(s) telles quelles")
                 continue
 
             col_config = columns_config.get(col, {"strategy": default_strategy})
             strategy = col_config.get("strategy", default_strategy)
+            if strategy not in self.STRATEGIES:
+                continue
 
-            if strategy in self.STRATEGIES:
-                method = getattr(self, self.STRATEGIES[strategy])
-                df = method(df, col, col_config)
-                remaining_nulls = df[col].isna().sum()
-                imputed_count = null_count - remaining_nulls
-                logs.append(f"{col}: {strategy} ({imputed_count} imputées, {remaining_nulls} restantes)")
+            effective = self._effective_strategy(df[col], strategy)
+            df = getattr(self, self.STRATEGIES[strategy])(df, col, col_config)
+            remaining_nulls = int(df[col].isna().sum())
+            logs.append(f"{col}: {effective} ({null_count - remaining_nulls} imputées, {remaining_nulls} restantes)")
 
-        return df, self._log(f"Imputation appliquée sur {len(logs)} colonnes", {"details": logs})
+        imputed = [line for line in logs if "protégée" not in line]
+        return df, self._log(f"Imputation appliquée sur {len(imputed)} colonnes", {"details": logs})
+
+    @staticmethod
+    def _effective_strategy(series: pd.Series, strategy: str) -> str:
+        """Moyenne et médiane n'existent pas pour un texte : c'est le mode qui s'applique."""
+        if strategy in ("mean", "median") and not pd.api.types.is_numeric_dtype(series):
+            return "mode"
+        return strategy
 
     def _drop(self, df: pd.DataFrame, col: str, config: dict) -> pd.DataFrame:
         return df.dropna(subset=[col]).reset_index(drop=True)
@@ -155,8 +172,9 @@ class NormalizationStep(CleaningStep):
         from sklearn.preprocessing import StandardScaler, MinMaxScaler, RobustScaler, MaxAbsScaler
 
         method = config.get("method", "standard")
+        protected = protected_columns(config)
         columns = config.get("columns") or df.select_dtypes(include=[np.number]).columns.tolist()
-        columns = [c for c in columns if c in df.columns]
+        columns = [c for c in columns if c in df.columns and c not in protected]
 
         if not columns:
             return df, self._log("Aucune colonne numérique à normaliser")
@@ -202,9 +220,8 @@ class EncodingStep(CleaningStep):
         target_col = config.get("target_column")
         encoded_cols = []
 
-        cat_cols = df.select_dtypes(include=["object", "category"]).columns.tolist()
-        if target_col and target_col in cat_cols:
-            cat_cols.remove(target_col)
+        excluded = protected_columns(config) | {target_col}
+        cat_cols = [c for c in df.select_dtypes(include=["object", "category"]).columns if c not in excluded]
 
         for col in cat_cols:
             col_config = columns_config.get(col, {"method": default_method})
@@ -241,7 +258,11 @@ STEP_REGISTRY = {
 }
 
 
-def run_cleaning_pipeline(df: pd.DataFrame, pipeline_config: list[dict]) -> tuple[pd.DataFrame, list[dict]]:
+def run_cleaning_pipeline(
+    df: pd.DataFrame,
+    pipeline_config: list[dict],
+    protected: list[str] | None = None,
+) -> tuple[pd.DataFrame, list[dict]]:
     """
     Exécute le pipeline de nettoyage complet.
 
@@ -251,14 +272,24 @@ def run_cleaning_pipeline(df: pd.DataFrame, pipeline_config: list[dict]) -> tupl
         ...
     ]
 
+    `protected` : colonnes qu'aucune étape ne modifie (la cible). Les
+    identifiants s'y ajoutent toujours, et sont ignorés pour les doublons.
+
     Retourne: (DataFrame nettoyé, journal des opérations)
     """
+    from app.core.identifier_typing import identifier_columns
+
     logs = []
     df = df.copy()
+    identifiers = identifier_columns(df)
+    shared = {
+        "protected_columns": sorted(set(protected or ()) | set(identifiers)),
+        "identifier_columns": identifiers,
+    }
 
     for step_conf in pipeline_config:
         step_name = step_conf.get("step")
-        config = step_conf.get("config", {})
+        config = {**step_conf.get("config", {}), **shared}
 
         step_cls = STEP_REGISTRY.get(step_name)
         if step_cls is None:

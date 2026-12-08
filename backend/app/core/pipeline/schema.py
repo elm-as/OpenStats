@@ -204,8 +204,12 @@ def apply_schema(df: pd.DataFrame, declared: dict[str, str] | None) -> tuple[pd.
 
 def _infer(series: pd.Series) -> str:
     """Famille deduite du contenu, quand aucun type n'a ete declare."""
+    from app.core.identifier_typing import is_identifier_series
+
     if pd.api.types.is_datetime64_any_dtype(series):
         return "temporal"
+    if is_identifier_series(series, col_name=str(series.name)):
+        return "identifier"
     if pd.api.types.is_numeric_dtype(series):
         return "numeric" if series.nunique(dropna=True) > 2 else "categorical"
     return "categorical"

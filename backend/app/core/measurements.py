@@ -128,21 +128,11 @@ def near_constant_columns(df: pd.DataFrame, dominance: float = 0.98) -> list[str
     return suspects
 
 
-def identifier_like_columns(df: pd.DataFrame, uniqueness: float = 0.95,
-                            min_rows: int = 20) -> list[str]:
-    """Colonnes textuelles quasi uniques : des identifiants deguises en variables.
+def identifier_like_columns(df: pd.DataFrame) -> list[str]:
+    """Identifiants déguisés en variables (cf. core.identifier_typing)."""
+    from app.core.identifier_typing import identifier_columns
 
-    Les dates sont exclues : elles sont uniques par construction sans etre des
-    identifiants.
-    """
-    suspects: list[str] = []
-    for col in df.columns:
-        if pd.api.types.is_numeric_dtype(df[col]) or pd.api.types.is_datetime64_any_dtype(df[col]):
-            continue
-        valid = df[col].dropna()
-        if len(valid) >= min_rows and valid.nunique() / len(valid) >= uniqueness:
-            suspects.append(col)
-    return suspects
+    return identifier_columns(df)
 
 
 def correlation(x: pd.Series, y: pd.Series) -> tuple[float, float, int]:
