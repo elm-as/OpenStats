@@ -78,6 +78,8 @@ def execute_recipe(
                 if step.operation == "transform":
                     logger.info("Pipeline: %d colonnes prêtes après transformation", work_df.shape[1])
 
+            if _reports_error(output):
+                raise StepFailed(output.get("error") or output.get("message") or "Échec sans message")
             step_result["status"] = "success"
             step_result["result"] = output
         except Exception as e:
@@ -88,7 +90,29 @@ def execute_recipe(
         step_result["duration_ms"] = int((time.time() - t0) * 1000)
         results["steps"][step.key] = step_result
 
+    results.update(_overall_status(results["steps"]))
     return results
+
+
+class StepFailed(Exception):
+    """Une étape a renvoyé un résultat d'erreur au lieu de lever une exception."""
+
+
+def _reports_error(output: Any) -> bool:
+    return isinstance(output, dict) and output.get("status") == "error"
+
+
+def _overall_status(steps: dict[str, Any]) -> dict[str, Any]:
+    """`success` si tout a abouti, `partial` si certaines étapes ont échoué, `error` si toutes."""
+    ran = {k: v for k, v in steps.items() if v.get("status") != "skipped"}
+    failed = [k for k, v in ran.items() if v.get("status") == "error"]
+    if not failed:
+        status = "success"
+    elif len(failed) == len(ran):
+        status = "error"
+    else:
+        status = "partial"
+    return {"status": status, "failed_steps": failed}
 
 
 # ── Dispatcher ───────────────────────────────────────────────────────────
@@ -218,16 +242,27 @@ def _dispatch(step: PipelineStep, df: pd.DataFrame, ctx: dict[str, Any]) -> Any:
         )
 
     if op == "survival":
-        from app.core.survival import run_survival_analysis
-        return run_survival_analysis(df, duration_col=params.get("durationCol"), event_col=params.get("eventCol"))
+        from app.core.survival_analysis import run_survival_analysis
+        return run_survival_analysis(
+            df,
+            duration_col=params.get("durationCol"),
+            event_col=params.get("eventCol"),
+            group_col=params.get("groupCol"),
+        )
 
     if op == "causal":
-        from app.core.causal import run_difference_in_differences
-        return run_difference_in_differences(df, treatment_col=params.get("treatmentCol"), outcome_col=params.get("outcomeCol"))
+        from app.core.causal_regression import CausalColumns, run_causal_estimate
+        columns = CausalColumns(
+            outcome=params.get("outcomeCol"),
+            treatment=params.get("treatmentCol"),
+            time=params.get("timeCol"),
+            instrument=params.get("instrumentCol"),
+        )
+        return run_causal_estimate(df, params.get("method", "did"), columns, params)
 
     if op == "manifold":
-        from app.core.factor_analysis import run_tsne
-        return run_tsne(df, columns=params.get("columns"))
+        from app.core.manifold_projection import run_manifold_projection
+        return run_manifold_projection(df)
 
     if op == "explainability":
         return _build_explainability_payload(ctx)

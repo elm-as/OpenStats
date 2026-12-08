@@ -173,11 +173,14 @@ def auto_pipeline_execute(dataset_id):
     except Exception:
         pass
 
+    http_status = 500 if execution.get("status") == "error" else 200
     return jsonify({
+        "status": execution.get("status"),
+        "failed_steps": execution.get("failed_steps", []),
         "profile": profile.to_dict(),
         "recipe": recipe.to_dict(),
         "execution": _sanitize_for_json(execution),
-    })
+    }), http_status
 
 
 @api_v1_bp.route("/datasets/<dataset_id>/insights", methods=["GET"])
