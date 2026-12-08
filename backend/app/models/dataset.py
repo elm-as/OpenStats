@@ -32,6 +32,8 @@ class Dataset(db.Model, TimestampMixin):
     # Colonnes exclues et overrides de types (JSON)
     excluded_columns = db.Column(db.JSON, default=list)
     type_overrides = db.Column(db.JSON, default=dict)
+    # Contrat d'information : {colonne: "avant" | "apres"} par rapport à l'événement prédit.
+    information_contract = db.Column(db.JSON, default=dict)
 
     # Profil courant (JSON sérialisé)
     profile = db.Column(db.JSON)

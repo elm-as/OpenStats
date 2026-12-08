@@ -66,6 +66,12 @@ export interface RowChecksReport {
   influence: { rows: number; max_shift: number; pair: [string, string]; with_rows: number; without_rows: number } | null;
 }
 
+/** Contrat d'information : variable connue avant ou après l'événement prédit. */
+export interface InformationContract {
+  declared: Record<string, 'avant' | 'apres'>;
+  excluded: { column: string; source: 'declaree' | 'suggeree'; reason: string }[];
+}
+
 export interface CleaningResult {
   shape_before: { rows: number; columns: number };
   shape_after: { rows: number; columns: number };
@@ -250,6 +256,8 @@ export interface ModelResults {
     beats_baseline?: boolean | null;
     test_size?: number;
   };
+  /** Variables écartées parce que connues après l'événement prédit. */
+  information_contract?: { excluded: InformationContract['excluded'] } | null;
 }
 
 export interface PreviewData {

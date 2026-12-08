@@ -31,6 +31,7 @@ export function ModelingTab(props: {
         task_type={result.task_type || (problemType?.includes('class') ? 'classification' : 'regression')}
         ranking={ranking}
         baselines={result.baselines}
+        information_contract={result.information_contract}
         diagnostics={result.diagnostics}
         data_split={result.data_split}
       />

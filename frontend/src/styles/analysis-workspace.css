@@ -210,3 +210,8 @@
 .os-rowcheck-question { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; cursor: pointer; }
 .os-rowcheck-question input { margin-top: 2px; }
 .os-rowcheck-question strong { color: var(--ui-text); font-weight: 600; }
+
+/* ── Contrat d'information (Dictionnaire) ─────────────────────────── */
+.os-timing-select { appearance: none; -webkit-appearance: none; width: 64px; height: 24px; padding: 0 6px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--ui-text-secondary); font-size: 12px; cursor: pointer; }
+.os-timing-select:hover, .os-timing-select:focus { border-color: var(--ui-border); }
+.os-timing-select option { color: var(--ui-text); }
