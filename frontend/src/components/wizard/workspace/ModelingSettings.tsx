@@ -67,8 +67,11 @@ export function ModelingSettings(props: Props) {
         </div>
       </div>
 
-      <div className="os-role">
-        <h3>Algorithmes<span>{props.selectedModels.length ? `${props.selectedModels.length} choisis` : 'tous par défaut'}</span></h3>
+      {/* Replié par défaut : comparer tous les algorithmes est le bon choix de départ. */}
+      <details className="os-role os-role-fold" open={props.selectedModels.length > 0}>
+        <summary>
+          <h3>Algorithmes<span>{props.selectedModels.length ? `${props.selectedModels.length} sur ${models.length}` : `les ${models.length}, comparés`}</span></h3>
+        </summary>
         <div className="os-role-options">
           {models.map(model => (
             <button
@@ -82,7 +85,7 @@ export function ModelingSettings(props: Props) {
             </button>
           ))}
         </div>
-      </div>
+      </details>
     </>
   );
 }

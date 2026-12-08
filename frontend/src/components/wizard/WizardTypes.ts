@@ -74,9 +74,9 @@ export const ICON_MAP: Record<string, typeof BarChart3> = {
   layers: Layers,
 };
 
+/** Nombre au format français (virgule décimale, milliers séparés). */
 export function fmt(val: number | undefined): string {
-  if (val == null) return '—';
-  return val.toFixed(3);
+  return fmtMetric(val);
 }
 
 /** Métrique lisible : milliers groupés sans décimales, petites valeurs à 3 décimales. */

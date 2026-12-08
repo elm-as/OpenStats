@@ -21,16 +21,20 @@ __all__ = ["DATE_FORMATS", "has_temporal_name", "is_temporal_series",
 
 # ── Expressions régulières pour la détection d'unités ──────────────────────
 
+# L'unité doit suivre un séparateur (« _km », « (kg) », « taux pct ») : sans lui,
+# « revenu_annuel » devenait des litres et « nb_produits_detenus » des secondes.
+_UNIT_SUFFIX = r"(?:^|[_\s(])\s*{}\s*\)?$"
+
 UNIT_PATTERNS = [
-    (r"[_(]?\s*°[CF]\s*[)]?$", "temperature"),
-    (r"[_(]?\s*(USD|EUR|GBP|CHF|CAD|JPY)\s*[)]?$", "currency"),
-    (r"[_(]?\s*(kg|g|mg|lb|oz)\s*[)]?$", "mass"),
-    (r"[_(]?\s*(km|m|cm|mm|mi|ft|in)\s*[)]?$", "length"),
-    (r"[_(]?\s*(ms|s|min|h|hr)\s*[)]?$", "duration"),
-    (r"[_(]?\s*(pct|%)\s*[)]?$", "percentage"),
-    (r"[_(]?\s*(L|mL|gal)\s*[)]?$", "volume"),
-    (r"[_(]?\s*(W|kW|MW|HP)\s*[)]?$", "power"),
-    (r"[_(]?\s*(Pa|hPa|bar|psi|atm)\s*[)]?$", "pressure"),
+    (_UNIT_SUFFIX.format(r"°[CF]"), "temperature"),
+    (_UNIT_SUFFIX.format(r"(USD|EUR|GBP|CHF|CAD|JPY|FCFA|XOF)"), "currency"),
+    (_UNIT_SUFFIX.format(r"(kg|g|mg|lb|oz)"), "mass"),
+    (_UNIT_SUFFIX.format(r"(km|m|cm|mm|mi|ft|in)"), "length"),
+    (_UNIT_SUFFIX.format(r"(ms|s|min|h|hr)"), "duration"),
+    (_UNIT_SUFFIX.format(r"(pct|%)"), "percentage"),
+    (_UNIT_SUFFIX.format(r"(L|mL|gal)"), "volume"),
+    (_UNIT_SUFFIX.format(r"(W|kW|MW|HP)"), "power"),
+    (_UNIT_SUFFIX.format(r"(Pa|hPa|bar|psi|atm)"), "pressure"),
 ]
 
 REGEX_TYPE_PATTERNS = {
@@ -53,6 +57,17 @@ def detect_unit_from_column_name(col_name: str) -> dict | None:
             unit_str = match.group(0).strip("_() ")
             return {"unit": unit_str, "domain": domain}
     return None
+
+
+def with_current_units(profile: dict | None) -> dict | None:
+    """Profil stocké dont les unités sont relues avec la règle actuelle (déduites du seul nom)."""
+    if not isinstance(profile, dict) or not profile.get("dictionary"):
+        return profile
+    dictionary = []
+    for entry in profile["dictionary"]:
+        unit = detect_unit_from_column_name(str(entry.get("nom_brut", "")))
+        dictionary.append({**entry, "unite_mesure": unit["unit"] if unit else None})
+    return {**profile, "dictionary": dictionary}
 
 
 def infer_statistical_type(series: pd.Series, col_name: str = "") -> str:

@@ -15,9 +15,25 @@ Point de départ : l'audit du catalogue (`docs/audits/audit-catalogue-2026-12.md
 
 En continu : un test pytest par défaut corrigé, et l'audit complet chaque nuit en intégration continue.
 
+Bilan au 2026-12-08 (`docs/audits/audit-catalogue-2026-12-apres-phase-a.json`) : 140 cas OK sur 142, contre 106 dans l'audit de départ. Restent deux écarts qui relèvent de la phase B : la durée de relation observée, connue après le départ du client, entre dans le modèle de churn (contrat d'information, B2), et l'apprentissage des corrections dans chaque pli (B3). Pièges : 1 OK, 7 partiels, 4 ratés (modalités invalides, zéros « non concerné », protocole de validation, fidélité du code exporté), tous traités par B1 à B5.
+
 ## Phase C : alléger les écrans
 
 Revue de chaque module sur captures : ce qu'on retire, ce qu'on replie, ce qu'on fusionne. Elle se fait avant d'ajouter les modules de la phase B.
+
+Constat de la revue (captures 1440 × 860, jeu `openstats_clients`) : les écrans d'entrée sont sobres ; la charge vient des résultats et de quelques réglages dépliés d'office.
+
+| Écran | Ce qui chargeait | Fait |
+|---|---|---|
+| Analyser › Régression et Classification | 12 algorithmes affichés d'office, classement de 13 lignes, une coche verte par ligne, aucun mot sur les ex aequo | Algorithmes repliés sur une ligne (« les 12, comparés ») ; 5 premiers modèles et la référence, le reste sur demande ; modèle sous la référence en gris ; le verdict dit quand les deux premiers ne se distinguent pas en validation croisée |
+| Analyser › Descriptives | Nombres au format anglais, colonne « Nullité » à 0,0 % partout | Format français ; colonne des manquants seulement s'il y en a, sinon « aucune valeur manquante » |
+| Données › Nettoyer | Deux boutons principaux côte à côte | Une action principale ; « Régler soi-même » replié avec un bouton secondaire |
+| Données › Dictionnaire | Fausses unités (« l » pour `revenu_annuel`), libellé répété sous chaque nom, colonne de zéros | Unités seulement après un séparateur, y compris pour les jeux déjà importés ; libellé affiché seulement s'il apporte quelque chose ; « — » au lieu de 0,0 % |
+| Flux › Gabarits | Blocs qui se chevauchent et cachent des liens | Gabarits replacés au chargement |
+| Analyser (toutes méthodes) | Colonne de réglages de 340 px gardée après le calcul | Réglages repliés en rail dès qu'un résultat s'affiche (Ctrl+B pour les rouvrir), relance depuis le rail |
+| Dictionnaire et Tableur | Courbe en cloche dessinée pour les variables 0/1 | Deux barres : part de 0, part de 1 |
+
+À faire ensuite : verdict en tête des descriptives (variables très asymétriques, manquants, constantes).
 
 ## Phase B : modules professionnels
 

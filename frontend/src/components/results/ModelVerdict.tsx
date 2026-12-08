@@ -15,6 +15,20 @@ export function bestBaseline(baselines?: ModelBaseline[]): ModelBaseline | null 
 }
 
 /**
+ * Deux modèles dont les scores de validation croisée diffèrent de moins d'un
+ * écart-type ne se départagent pas : le dire évite de surinterpréter le rang.
+ */
+function indiscernible(ranking: ModelResults['ranking']): string | null {
+  const [first, second] = ranking;
+  const a = first?.cv_scores;
+  const b = second?.cv_scores;
+  if (a?.mean == null || b?.mean == null || a.std == null) return null;
+  if (Math.abs(a.mean - b.mean) >= a.std) return null;
+  return `${first.model_name} et ${second.model_name} ne se distinguent pas en validation croisée `
+    + `(${fmtMetric(a.mean)} contre ${fmtMetric(b.mean)}, écart-type ${fmtMetric(a.std)}) : préférer le plus simple à interpréter.`;
+}
+
+/**
  * Verdict d'un classement de modèles : le meilleur bat-il la prévision naïve ?
  * Puis, en clair, pourquoi le classement peut être trompeur (petit test, extrapolation).
  */
@@ -32,6 +46,7 @@ export function ModelVerdict({ task_type, ranking, baselines, diagnostics, data_
     : reference
       ? `Exactitude ${fmtMetric(best.metrics.accuracy as number)} contre ${fmtMetric(reference.metrics.accuracy)} pour la classe majoritaire`
       : null;
+  const tie = indiscernible(ranking);
   const split = data_split?.test_size
     ? `Test sur ${data_split.test_size} obs. · découpage ${SPLIT_LABEL[data_split.strategy ?? 'random'] ?? data_split.strategy}`
       + (data_split.temporal_column ? ` (${data_split.temporal_column})` : '')
@@ -44,6 +59,7 @@ export function ModelVerdict({ task_type, ranking, baselines, diagnostics, data_
         <div>
           <h3>{title}</h3>
           <p>{[versus, split].filter(Boolean).join(' · ')}</p>
+          {ok && tie && <p>{tie}</p>}
         </div>
       </header>
       {messages.length > 0 && (

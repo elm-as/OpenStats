@@ -45,94 +45,90 @@ export default function CleaningPanel({ datasetId, onCleaned }: Props) {
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <section className="ui-panel overflow-hidden flex flex-col">
-          <header className="ui-panel-header">
-            <span className="flex items-center gap-1.5" style={{ color: 'var(--ui-text)' }}>
-              <Play className="w-3.5 h-3.5" style={{ color: 'var(--ui-accent)' }} />
-              Nettoyage automatique
-            </span>
-          </header>
-          <div className="p-3 flex-1 flex flex-col justify-between gap-3">
-            <p className="text-xs ui-t-muted">
-              Déduplication, imputation par la médiane et plafonnement des valeurs extrêmes (IQR).
-            </p>
-            <button
-              onClick={handleAutoClean}
-              disabled={isLoading}
-              className="ui-btn ui-btn-primary ui-focusable w-full justify-center"
-            >
-              {autoLoading ? 'Nettoyage en cours…' : 'Lancer le nettoyage automatique'}
-            </button>
-          </div>
-        </section>
+      {/* Une seule action principale ; les réglages fins restent repliés. */}
+      <section className="ui-panel overflow-hidden">
+        <header className="ui-panel-header">
+          <span className="flex items-center gap-1.5" style={{ color: 'var(--ui-text)' }}>
+            <Play className="w-3.5 h-3.5" style={{ color: 'var(--ui-accent)' }} />
+            Nettoyage automatique
+          </span>
+        </header>
+        <div className="p-3 space-y-3">
+          <p className="text-xs ui-t-muted">
+            Supprime les doublons, complète les valeurs manquantes (médiane ou mode) et plafonne les valeurs
+            très extrêmes (au-delà de 3 × l'écart interquartile). Les identifiants ne sont jamais modifiés.
+          </p>
+          <button
+            onClick={handleAutoClean}
+            disabled={isLoading}
+            className="ui-btn ui-btn-primary ui-focusable justify-center"
+          >
+            {autoLoading ? 'Nettoyage en cours…' : 'Nettoyer automatiquement'}
+          </button>
+          <details className="os-clean-manual">
+            <summary className="text-xs">
+              <Settings className="w-3.5 h-3.5 ui-t-muted inline-block mr-1" />
+              Régler soi-même
+            </summary>
+            <div className="pt-2.5 space-y-2.5" style={{ maxWidth: 520 }}>
+              <div>
+                <label className="ui-label block mb-1">Valeurs manquantes</label>
+                <select
+                  value={missingStrategy}
+                  onChange={e => setMissingStrategy(e.target.value)}
+                  className="ui-select w-full"
+                  title="Valeurs manquantes"
+                >
+                  <option value="mean">Moyenne</option>
+                  <option value="median">Médiane</option>
+                  <option value="mode">Mode</option>
+                  <option value="knn">KNN (K=5)</option>
+                  <option value="drop">Suppression</option>
+                  <option value="forward_fill">Forward Fill</option>
+                  <option value="interpolate">Interpolation linéaire</option>
+                </select>
+              </div>
 
-        <section className="ui-panel overflow-hidden">
-          <header className="ui-panel-header">
-            <span className="flex items-center gap-1.5" style={{ color: 'var(--ui-text)' }}>
-              <Settings className="w-3.5 h-3.5 ui-t-muted" />
-              Configuration manuelle
-            </span>
-          </header>
-          <div className="p-3 space-y-2.5">
-            <div>
-              <label className="ui-label block mb-1">Valeurs manquantes</label>
-              <select
-                value={missingStrategy}
-                onChange={e => setMissingStrategy(e.target.value)}
-                className="ui-select w-full"
-                title="Valeurs manquantes"
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="ui-label block mb-1">Détection extrêmes</label>
+                  <select
+                    value={outlierMethod}
+                    onChange={e => setOutlierMethod(e.target.value)}
+                    className="ui-select w-full"
+                    title="Détection outliers"
+                  >
+                    <option value="iqr">IQR (Interquartile)</option>
+                    <option value="zscore">Z-Score</option>
+                    <option value="isolation_forest">Isolation Forest</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="ui-label block mb-1">Traitement extrêmes</label>
+                  <select
+                    value={outlierTreatment}
+                    onChange={e => setOutlierTreatment(e.target.value)}
+                    className="ui-select w-full"
+                    title="Traitement outliers"
+                  >
+                    <option value="cap">Plafonnement (winsorisation)</option>
+                    <option value="remove">Suppression</option>
+                    <option value="log">Transformation log</option>
+                    <option value="flag">Marquage (indicatrice)</option>
+                  </select>
+                </div>
+              </div>
+              <button
+                onClick={handleCustomClean}
+                disabled={isLoading}
+                className="ui-btn ui-focusable justify-center"
               >
-                <option value="mean">Moyenne</option>
-                <option value="median">Médiane</option>
-                <option value="mode">Mode</option>
-                <option value="knn">KNN (K=5)</option>
-                <option value="drop">Suppression</option>
-                <option value="forward_fill">Forward Fill</option>
-                <option value="interpolate">Interpolation linéaire</option>
-              </select>
+                {cleanLoading ? 'Nettoyage en cours…' : 'Appliquer ces réglages'}
+              </button>
             </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="ui-label block mb-1">Détection extrêmes</label>
-                <select
-                  value={outlierMethod}
-                  onChange={e => setOutlierMethod(e.target.value)}
-                  className="ui-select w-full"
-                  title="Détection outliers"
-                >
-                  <option value="iqr">IQR (Interquartile)</option>
-                  <option value="zscore">Z-Score</option>
-                  <option value="isolation_forest">Isolation Forest</option>
-                </select>
-              </div>
-              <div>
-                <label className="ui-label block mb-1">Traitement extrêmes</label>
-                <select
-                  value={outlierTreatment}
-                  onChange={e => setOutlierTreatment(e.target.value)}
-                  className="ui-select w-full"
-                  title="Traitement outliers"
-                >
-                  <option value="cap">Plafonnement (winsorisation)</option>
-                  <option value="remove">Suppression</option>
-                  <option value="log">Transformation log</option>
-                  <option value="flag">Marquage (indicatrice)</option>
-                </select>
-              </div>
-            </div>
-
-            <button
-              onClick={handleCustomClean}
-              disabled={isLoading}
-              className="ui-btn ui-btn-primary ui-focusable w-full justify-center"
-            >
-              {cleanLoading ? 'Nettoyage en cours…' : 'Appliquer la configuration'}
-            </button>
-          </div>
-        </section>
-      </div>
+          </details>
+        </div>
+      </section>
 
       {result && (
         <section className="ui-panel overflow-hidden" style={{ borderColor: 'var(--ui-success)' }}>

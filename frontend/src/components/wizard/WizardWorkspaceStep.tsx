@@ -81,6 +81,7 @@ export function WizardWorkspaceStep(props: Props) {
       analysis={analysis}
       onBack={props.onReset}
       settings={settings}
+      hasResult={props.hasResult}
       run={hasSettings ? {
         label: props.hasResult ? 'Relancer' : 'Exécuter',
         disabled: missing !== null,

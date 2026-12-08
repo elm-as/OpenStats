@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Trophy } from 'lucide-react';
 import type { ModelResults } from '../../types';
 import { FeatureImportance } from '../viz';
@@ -5,9 +6,15 @@ import { fmtMetric } from './WizardTypes';
 import { ModelVerdict } from '../results/ModelVerdict';
 import { ResultSections } from './ResultSections';
 
+/** Modèles visibles d'emblée : au-delà, le classement se déplie à la demande. */
+const VISIBLE_MODELS = 5;
+
 export function ModelingResults({ results }: { results: ModelResults }) {
+  const [showAll, setShowAll] = useState(false);
   const isRegression = results.task_type === 'regression';
-  const rows = [...results.ranking, ...(results.baselines ?? []).map(b => ({ ...b, rank: 0, cv_scores: undefined }))];
+  const hidden = Math.max(0, results.ranking.length - VISIBLE_MODELS);
+  const shown = showAll ? results.ranking : results.ranking.slice(0, VISIBLE_MODELS);
+  const rows = [...shown, ...(results.baselines ?? []).map(b => ({ ...b, rank: 0, cv_scores: undefined }))];
 
   const ranking = (
     <div className="overflow-x-auto">
@@ -24,19 +31,20 @@ export function ModelingResults({ results }: { results: ModelResults }) {
               </>
             ) : (
               <>
-                <th className="ui-th-num text-right py-2 px-3">Accuracy</th>
-                <th className="ui-th-num text-right py-2 px-3">F1-Score</th>
-                <th className="ui-th-num text-right py-2 px-3">AUC-ROC</th>
+                <th className="ui-th-num text-right py-2 px-3">Exactitude</th>
+                <th className="ui-th-num text-right py-2 px-3">F1</th>
+                <th className="ui-th-num text-right py-2 px-3">AUC</th>
               </>
             )}
-            <th className="ui-th-num text-right py-2 px-3">CV Score</th>
+            <th className="ui-th-num text-right py-2 px-3">Score CV</th>
           </tr>
         </thead>
         <tbody>
           {rows.map(r => (
             <tr
               key={r.model_key}
-              className={'baseline' in r ? 'os-row-baseline' : undefined}
+              className={'baseline' in r ? 'os-row-baseline' : 'beats_baseline' in r && !r.beats_baseline ? 'os-row-weak' : undefined}
+              title={'beats_baseline' in r && !r.beats_baseline ? 'Ne fait pas mieux que la prévision naïve' : undefined}
               style={r.rank === 1 ? { background: 'var(--ui-accent-soft)' } : undefined}
             >
               <td className="py-2 px-3 ui-td-num">
@@ -48,9 +56,6 @@ export function ModelingResults({ results }: { results: ModelResults }) {
               </td>
               <td className="py-2 px-3 font-medium">
                 {r.model_name}
-                {'beats_baseline' in r && r.beats_baseline && (
-                  <span className="os-row-beats" title="Fait mieux que la prévision naïve"> ✓</span>
-                )}
               </td>
               {isRegression ? (
                 <>
@@ -90,6 +95,11 @@ export function ModelingResults({ results }: { results: ModelResults }) {
           ))}
         </tbody>
       </table>
+      {hidden > 0 && (
+        <button type="button" className="ui-btn ui-btn-ghost text-xs mt-2" onClick={() => setShowAll(v => !v)}>
+          {showAll ? 'Ne montrer que les premiers' : `Afficher les ${hidden} autres modèles`}
+        </button>
+      )}
     </div>
   );
 
@@ -137,7 +147,7 @@ export function ModelingResults({ results }: { results: ModelResults }) {
       <ModelVerdict {...results} />
       <ResultSections
         sections={[
-          { key: 'ranking', label: `Classement (${rows.length})`, content: ranking },
+          { key: 'ranking', label: `Classement (${results.ranking.length})`, content: ranking },
           { key: 'importance', label: 'Variables importantes', content: importance || null },
           { key: 'shap', label: 'Explicabilité SHAP', content: shap || null },
           { key: 'failed', label: `Échecs (${results.failed.length})`, content: failed || null },
