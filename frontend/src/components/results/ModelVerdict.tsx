@@ -2,7 +2,7 @@ import { AlertTriangle, Check } from 'lucide-react';
 import type { ModelBaseline, ModelResults } from '../../types';
 import { fmtMetric } from '../wizard/WizardTypes';
 
-type Props = Pick<ModelResults, 'task_type' | 'ranking' | 'baselines' | 'diagnostics'> & {
+type Props = Pick<ModelResults, 'task_type' | 'ranking' | 'baselines' | 'diagnostics' | 'information_contract'> & {
   data_split?: Partial<ModelResults['data_split']> | null;
 };
 
@@ -32,13 +32,27 @@ function indiscernible(ranking: ModelResults['ranking']): string | null {
  * Verdict d'un classement de modèles : le meilleur bat-il la prévision naïve ?
  * Puis, en clair, pourquoi le classement peut être trompeur (petit test, extrapolation).
  */
-export function ModelVerdict({ task_type, ranking, baselines, diagnostics, data_split }: Props) {
+/** Variables tenues hors du modèle parce que connues après l'événement : le dire, et comment revenir dessus. */
+function afterEventNote(contract: Props['information_contract']): string | null {
+  const excluded = contract?.excluded ?? [];
+  if (excluded.length === 0) return null;
+  const listed = excluded.map(e => `${e.column} (${e.reason})`).join(', ');
+  const suggested = excluded.some(e => e.source === 'suggeree');
+  return `Écartée${excluded.length > 1 ? 's' : ''} du modèle, connue${excluded.length > 1 ? 's' : ''} après l'événement : ${listed}.`
+    + (suggested ? ' Si c’est faux, la déclarer « Avant » dans le Dictionnaire.' : '');
+}
+
+export function ModelVerdict({ task_type, ranking, baselines, diagnostics, data_split, information_contract }: Props) {
   const best = ranking[0];
   if (!best) return null;
   const isRegression = task_type === 'regression';
   const reference = isRegression ? bestBaseline(baselines) : baselines?.[0] ?? null;
   const ok = diagnostics?.quality_flag !== 'critical';
-  const messages = diagnostics?.messages ?? (diagnostics?.message ? [diagnostics.message] : []);
+  const contractNote = afterEventNote(information_contract);
+  const messages = [
+    ...(diagnostics?.messages ?? (diagnostics?.message ? [diagnostics.message] : [])),
+    ...(contractNote ? [contractNote] : []),
+  ];
 
   const title = ok ? `${best.model_name} retenu` : 'Aucun modèle fiable';
   const versus = reference && isRegression

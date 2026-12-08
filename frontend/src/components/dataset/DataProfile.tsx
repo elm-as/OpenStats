@@ -4,6 +4,7 @@ import type { DatasetProfile, ColumnProfile } from '../../types';
 import { useUpdateColumnTypeMutation, useSwitchDatasetSheetMutation } from '../../store/api';
 import VariableTypeGlyph, { getVariableTypeMeta } from './VariableTypeGlyph';
 import ColumnMiniHistogram from './ColumnMiniHistogram';
+import TimingSelect from './TimingSelect';
 
 interface Props {
   profile: DatasetProfile;
@@ -165,6 +166,7 @@ export default function DataProfile({ profile, datasetId }: Props) {
                 <th>Variable</th>
                 <th>Type statistique</th>
                 <th>Unité</th>
+                {datasetId && <th title="Connue avant l'événement à prédire, ou seulement après">Connue</th>}
                 <th className="ui-th-num">Manquants</th>
                 <th className="ui-th-num">Cardinalité</th>
                 <th className="ui-th-num">Distribution</th>
@@ -258,6 +260,11 @@ export default function DataProfile({ profile, datasetId }: Props) {
                         <span style={{ color: 'var(--ui-text-faint)' }}>—</span>
                       )}
                     </td>
+                    {datasetId && (
+                      <td className="py-2">
+                        <TimingSelect datasetId={datasetId} column={col.nom_brut} />
+                      </td>
+                    )}
 
                     <td className="py-2 ui-td-num">
                       {col.taux_nullite > 0

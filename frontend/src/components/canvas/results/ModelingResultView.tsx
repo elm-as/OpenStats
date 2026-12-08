@@ -155,6 +155,7 @@ export const RegressionClassificationResultView = ({
         task_type={taskType}
         ranking={ranking}
         baselines={resultData.baselines}
+        information_contract={resultData.information_contract}
         diagnostics={diagnostics}
         data_split={dataSplit}
       />

@@ -47,6 +47,7 @@ def train_models(dataset_id):
             "shap": results.get("shap"),
             "data_split": results.get("data_split"),
             "diagnostics": results.get("diagnostics", {}),
+            "information_contract": results.get("information_contract"),
         }
 
         return jsonify(response)
@@ -76,6 +77,7 @@ def get_model_results(dataset_id):
         "shap": results.get("shap"),
         "data_split": results.get("data_split"),
         "diagnostics": results.get("diagnostics", {}),
+        "information_contract": results.get("information_contract"),
     }
     return jsonify(response)
 

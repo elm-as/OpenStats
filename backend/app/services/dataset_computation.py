@@ -147,11 +147,13 @@ class DatasetComputationMixin:
         log_callback: Any = None,
     ) -> dict:
         """Lance l'entraînement compétitif multi-algorithmes avec streaming."""
+        from app.core.information_contract import apply_contract
         from app.core.modeling import prepare_data, train_competitive
 
         df = self.get_df(dataset_id)
         if df is None:
             raise ValueError(f"Dataset {dataset_id} introuvable")
+        df, after_event = apply_contract(df, target_col, self.get_information_contract(dataset_id))
 
         ds_meta = self.get(dataset_id)
         type_overrides = (ds_meta.get("type_overrides") or {}) if ds_meta else {}
@@ -185,6 +187,7 @@ class DatasetComputationMixin:
                 shap_data = {"error": str(e)}
 
         results["shap"] = shap_data
+        results["information_contract"] = {"excluded": after_event}
         results["data_split"] = {
             "train_size": len(data["X_train"]),
             "test_size": len(data["X_test"]),

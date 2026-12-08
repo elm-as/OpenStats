@@ -45,6 +45,14 @@ Constat de la revue (captures 1440 × 860, jeu `openstats_clients`) : les écran
 | B4 | Export fidèle | Export de Flux | Le script reprend variables, encodage, protocole et modèle, puis est rejoué pour comparer le score |
 | B5 | Décision chiffrée | Onglet du résultat de classification ou de régression | Calibration (Platt, isotonique), seuil (Youden, coûts), profit par politique, top-k, intervalles conformes |
 
+### B2 fait (2026-12-08)
+
+Colonne « Connue » du Dictionnaire (Avant, Après, ou rien) enregistrée dans `datasets.information_contract` ; routes `GET` et `PUT /datasets/<id>/information-contract`. Toute modélisation (route `model/train`, Analyser, Flux) retire d'abord les variables connues après l'événement et le dit sous le verdict.
+
+Sans déclaration, OpenStats suggère : nom évoquant une mesure prise à l'issue (observée, résiliation, clôture, final) ou variable qui prédit à elle seule une cible binaire (AUC ≥ 0,97). Une déclaration « Avant » l'emporte toujours. Sur le jeu de démo, `duree_relation_observee` sort du modèle de churn ; aucune suggestion sur les jeux panel et série, ni sur le fichier piège.
+
+Reste pour B2 : rôles groupe et date d'observation (jointures), utilisés par B3 ; constaté au passage, la classification d'Analyser prend par défaut la dernière colonne numérique (`valeur_client`) comme cible et entraîne alors des régressions.
+
 ### B1 fait (2026-12-08)
 
 Domaine `app/core/row_checks`, route `GET /datasets/<id>/row-checks`, encadré « À vérifier avant d'analyser » dans Données › Nettoyer.

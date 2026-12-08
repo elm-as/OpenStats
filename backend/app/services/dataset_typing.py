@@ -131,3 +131,23 @@ class DatasetTypingMixin:
         ds = db.session.get(Dataset, dataset_id)
         return (ds.excluded_columns or []) if ds else []
 
+
+    def get_information_contract(self, dataset_id: str) -> dict[str, str]:
+        """Déclarations « avant » / « après » l'événement, par colonne."""
+        ds = db.session.get(Dataset, dataset_id)
+        return dict(ds.information_contract or {}) if ds else {}
+
+    def set_information_contract(self, dataset_id: str, declared: dict) -> dict[str, str]:
+        """Enregistre les déclarations valides et les trace dans l'audit."""
+        from app.core.information_contract import clean_declarations
+
+        ds = db.session.get(Dataset, dataset_id)
+        if ds is None:
+            raise ValueError(f"Dataset {dataset_id} introuvable")
+        df = self.get_df(dataset_id, respect_exclusions=False)
+        contract = clean_declarations(list(df.columns) if df is not None else [], declared)
+        ds.information_contract = contract
+        flag_modified(ds, "information_contract")
+        self._audit(dataset_id, "information_contract", {"declared": contract})
+        db.session.commit()
+        return contract

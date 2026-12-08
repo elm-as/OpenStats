@@ -4,6 +4,7 @@ import type {
   PreviewData,
   CleaningResult,
   RowChecksReport,
+  InformationContract,
   DatasetVersion,
   AnalysisHistoryEntry,
   AuditLogEntry,
@@ -99,6 +100,16 @@ export const datasetEndpoints = baseApi.injectEndpoints({
         method: 'POST',
         body: { zeros_missing: zerosMissing },
       }),
+      invalidatesTags: (_r, _e, { id }) => [{ type: 'Dataset', id }],
+    }),
+
+    getInformationContract: builder.query<InformationContract, { id: string; target?: string }>({
+      query: ({ id, target }) => `/datasets/${id}/information-contract${target ? `?target=${encodeURIComponent(target)}` : ''}`,
+      providesTags: (_r, _e, { id }) => [{ type: 'Dataset', id }],
+    }),
+
+    setInformationContract: builder.mutation<{ declared: InformationContract['declared'] }, { id: string; declared: InformationContract['declared'] }>({
+      query: ({ id, declared }) => ({ url: `/datasets/${id}/information-contract`, method: 'PUT', body: { declared } }),
       invalidatesTags: (_r, _e, { id }) => [{ type: 'Dataset', id }],
     }),
 
@@ -217,6 +228,8 @@ export const {
   useCleanDatasetMutation,
   useAutoCleanMutation,
   useGetRowChecksQuery,
+  useGetInformationContractQuery,
+  useSetInformationContractMutation,
   useUpdateColumnTypeMutation,
   useGetDatasetVersionsQuery,
   useRestoreVersionMutation,
