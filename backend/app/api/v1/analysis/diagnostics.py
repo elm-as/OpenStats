@@ -5,6 +5,7 @@ Routes — Diagnostics, auto-pipeline, insights et recommandations.
 from flask import request, jsonify
 from app.api.v1 import api_v1_bp
 from app.services.dataset_service import dataset_manager
+from app.services.dataset_cache import merge_correlations
 from app.api.v1.analysis.chart_data_builder import _sanitize_for_json
 
 
@@ -141,35 +142,37 @@ def auto_pipeline_execute(dataset_id):
     execution = execution_result
 
     try:
-        analysis_results = ds.get("analysis_results", {}) or {}
+        store = dataset_manager.session_results(dataset_id)
+        analysis_results = store.get("analysis_results", {}) or {}
         steps = execution.get("steps", {})
         if "descriptive" in steps and steps["descriptive"].get("status") == "success":
             analysis_results["descriptive_stats"] = steps["descriptive"]["result"]
         if "correlations" in steps and steps["correlations"].get("status") == "success":
-            analysis_results["correlations"] = steps["correlations"]["result"]
+            analysis_results["correlations"] = merge_correlations(
+                analysis_results.get("correlations"), steps["correlations"]["result"])
         if "vif" in steps and steps["vif"].get("status") == "success":
             analysis_results["vif"] = steps["vif"]["result"]
-        ds["analysis_results"] = analysis_results
+        store["analysis_results"] = analysis_results
 
         if "clean" in steps and steps["clean"].get("status") == "success":
-            ds["cleaning_log"] = steps["clean"]["result"].get("actions", [])
+            store["cleaning_log"] = steps["clean"]["result"].get("actions", [])
         if "transform" in steps and steps["transform"].get("status") == "success":
-            ds["transform_logs"] = steps["transform"]["result"]
+            store["transform_logs"] = steps["transform"]["result"]
         elif "stationarization_transform" in steps and steps["stationarization_transform"].get("status") == "success":
-            ds["transform_logs"] = steps["stationarization_transform"]["result"]
+            store["transform_logs"] = steps["stationarization_transform"]["result"]
         if "model" in steps and steps["model"].get("status") == "success":
             model_res = steps["model"]["result"]
             if "explainability" in steps and steps["explainability"].get("status") == "success":
                 model_res["shap"] = steps["explainability"]["result"]
-            ds["model_results"] = model_res
+            store["model_results"] = model_res
         if "timeseries" in steps and steps["timeseries"].get("status") == "success":
-            ds["timeseries_results"] = steps["timeseries"]["result"]
+            store["timeseries_results"] = steps["timeseries"]["result"]
         if "timeseries_multivariate" in steps and steps["timeseries_multivariate"].get("status") == "success":
-            ds["multivariate_ts_results"] = steps["timeseries_multivariate"]["result"]
+            store["multivariate_ts_results"] = steps["timeseries_multivariate"]["result"]
         if "pca" in steps and steps["pca"].get("status") == "success":
-            factor = ds.get("factor_results", {}) or {}
+            factor = store.get("factor_results", {}) or {}
             factor["pca"] = steps["pca"]["result"]
-            ds["factor_results"] = factor
+            store["factor_results"] = factor
     except Exception:
         pass
 

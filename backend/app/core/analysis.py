@@ -5,6 +5,8 @@ Phase 3 de la spécification.
 
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
 import pandas as pd
 from scipy import stats
@@ -114,6 +116,8 @@ def compute_descriptive_stats(df: pd.DataFrame, bootstrap_ci: bool = False, n_bo
 
 # ── Corrélations ───────────────────────────────────────────────────────
 
+KENDALL_MAX_ROWS = 20000
+
 def compute_correlation_matrix(df: pd.DataFrame, method: str = "pearson", bootstrap_ci: bool = False, n_bootstrap: int = 500) -> dict:
     """
     Calcule la matrice de corrélation.
@@ -150,18 +154,18 @@ def compute_correlation_matrix(df: pd.DataFrame, method: str = "pearson", bootst
     if corr_target_df.empty:
         corr_target_df = feature_df
 
-    if method == "spearman" and len(corr_target_df) > 15000:
-        sample_df = corr_target_df.sample(15000, random_state=42)
-        corr = sample_df.corr(method=method)
-    elif len(corr_target_df) > 30000:
-        sample_df = corr_target_df.sample(30000, random_state=42)
-        corr = sample_df.corr(method=method)
-    else:
-        corr = corr_target_df.corr(method=method)
+    # Pearson et Spearman sont calculés sur toutes les lignes : un tirage
+    # caché pouvait écarter une ligne aberrante et afficher r = 0,13 là où la
+    # méthodologie trouvait 1,00 sur les mêmes données. Seul Kendall, de coût
+    # quadratique, est échantillonné, et le résultat le dit.
+    computed_on = corr_target_df
+    if method == "kendall" and len(corr_target_df) > KENDALL_MAX_ROWS:
+        computed_on = corr_target_df.sample(KENDALL_MAX_ROWS, random_state=42)
+    corr = computed_on.corr(method=method)
 
     significant = []
     cols = corr.columns.tolist()
-    n_sample = len(corr_target_df.dropna())
+    n_sample = len(computed_on.dropna())
     for i in range(len(cols)):
         for j in range(i + 1, len(cols)):
             r = corr.iloc[i, j]
@@ -189,6 +193,8 @@ def compute_correlation_matrix(df: pd.DataFrame, method: str = "pearson", bootst
         "method": method,
         "significant_pairs": sorted(significant, key=lambda x: abs(x["coefficient"]), reverse=True),
         "temporal_trends": temporal_trends,
+        "n_rows": int(len(corr_target_df)),
+        "sampled_rows": int(len(computed_on)) if len(computed_on) < len(corr_target_df) else None,
     }
 
     if bootstrap_ci and len(corr_target_df) >= 20:

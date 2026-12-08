@@ -62,11 +62,8 @@ def compute_shap_values(model, X: pd.DataFrame, max_samples: int = 100) -> dict:
         explainer = shap.KernelExplainer(getattr(estimator, "predict_proba", estimator.predict), background)
         shap_values = explainer.shap_values(X_transformed)
 
-    # Si multiclasse, prendre la moyenne des valeurs absolues
-    if isinstance(shap_values, list):
-        shap_abs = np.abs(np.array(shap_values)).mean(axis=0)
-    else:
-        shap_abs = np.abs(shap_values)
+    shap_values = _per_feature_values(shap_values)
+    shap_abs = np.abs(shap_values)
 
     # Importance globale SHAP
     global_importance = shap_abs.mean(axis=0)
@@ -79,10 +76,7 @@ def compute_shap_values(model, X: pd.DataFrame, max_samples: int = 100) -> dict:
     importance_ranking.sort(key=lambda x: x["mean_shap"], reverse=True)
 
     # Données pour un waterfall plot (première observation)
-    if isinstance(shap_values, list):
-        single_shap = shap_values[0][0] if len(shap_values) > 0 else shap_values[0]
-    else:
-        single_shap = shap_values[0]
+    single_shap = shap_values[0]
 
     waterfall_data = [
         {"feature": name, "shap_value": round(float(val), 6)}
@@ -95,6 +89,22 @@ def compute_shap_values(model, X: pd.DataFrame, max_samples: int = 100) -> dict:
         "n_samples_used": len(X_sample),
         "n_features": len(feature_names),
     }
+
+
+def _per_feature_values(shap_values: Any) -> np.ndarray:
+    """Valeurs SHAP ramenées à (observations, variables).
+
+    Pour un classifieur, SHAP rend une valeur par classe : une liste dans les
+    anciennes versions, un tableau (observations, variables, classes) dans les
+    récentes. On garde la classe positive d'une cible binaire, et la moyenne
+    des valeurs absolues au-delà.
+    """
+    values = np.stack(shap_values, axis=-1) if isinstance(shap_values, list) else np.asarray(shap_values)
+    if values.ndim < 3:
+        return values
+    if values.shape[-1] == 2:
+        return values[..., 1]
+    return np.abs(values).mean(axis=-1)
 
 
 def compute_feature_importance_permutation(model, X: pd.DataFrame, y: pd.Series, n_repeats: int = 10) -> list[dict]:

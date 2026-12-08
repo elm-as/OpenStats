@@ -89,7 +89,7 @@ def cas_econometrie() -> list:
 
 
 def cas_simuler() -> list:
-    """Scénarios et simulations sur le modèle de régression gardé en mémoire."""
+    """Scénarios et simulations sur le modèle de régression, désigné par sa cible."""
     famille = "Simuler"
     base = "/datasets/{id}"
     cas = [
@@ -98,17 +98,17 @@ def cas_simuler() -> list:
               ("POST", base + "/scenarios/create",
                {"name": "revenu_plus_10", "modifications": {"revenu_annuel": {"shift": 0.10}}})),
         route(famille, "scenarios (liste)", "clients", ("GET", base + "/scenarios", None)),
-        route(famille, "scenarios/run", "clients", ("POST", base + "/scenarios/run", {})),
-        route(famille, "scenarios/compare", "clients", ("POST", base + "/scenarios/compare", {})),
-        route(famille, "sensitivity", "clients", ("POST", base + "/sensitivity", {"n_points": 10, "range_pct": 0.3})),
-        route(famille, "tornado", "clients", ("POST", base + "/tornado", {"sigma": 1.0})),
+        route(famille, "scenarios/run", "clients", ("POST", base + "/scenarios/run", {"target": CIBLE_REGRESSION})),
+        route(famille, "scenarios/compare", "clients", ("POST", base + "/scenarios/compare", {"target": CIBLE_REGRESSION})),
+        route(famille, "sensitivity", "clients", ("POST", base + "/sensitivity", {"target": CIBLE_REGRESSION, "n_points": 10, "range_pct": 0.3})),
+        route(famille, "tornado", "clients", ("POST", base + "/tornado", {"target": CIBLE_REGRESSION, "sigma": 1.0})),
         route(famille, "partial-dependence", "clients",
-              ("POST", base + "/partial-dependence", {"features": ["heures_conseil_annuel"], "n_points": 15})),
+              ("POST", base + "/partial-dependence", {"target": CIBLE_REGRESSION, "features": ["heures_conseil_annuel"], "n_points": 15})),
         route(famille, "monte-carlo", "clients",
-              ("POST", base + "/monte-carlo", {"n_simulations": 500, "noise_type": "gaussian", "seed": 42})),
-        route(famille, "stress-test", "clients", ("POST", base + "/stress-test", {"sigmas": [1.0, 2.0, 3.0]})),
+              ("POST", base + "/monte-carlo", {"target": CIBLE_REGRESSION, "n_simulations": 500, "noise_type": "gaussian", "seed": 42})),
+        route(famille, "stress-test", "clients", ("POST", base + "/stress-test", {"target": CIBLE_REGRESSION, "sigmas": [1.0, 2.0, 3.0]})),
     ]
     for type_simulation in ("monte_carlo", "sensitivity", "tornado", "stress_test", "scenarios", "prediction"):
         cas.append(noeud(famille, f"nœud simulation {type_simulation}", "clients",
-                         ("simulation", {"simulationType": type_simulation, "nSimulations": 300})))
+                         ("simulation", {"simulationType": type_simulation, "target": CIBLE_REGRESSION, "nSimulations": 300})))
     return cas

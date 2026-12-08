@@ -3,6 +3,7 @@ Nœud de simulation et prédiction avancée.
 """
 
 from app.services.dataset_service import dataset_manager
+from app.services.dataset_cache import describe_simulated_model
 from ._shared import _sanitize, lire_decimal, lire_entier, lire_texte
 
 def _fraction(valeur: float | None) -> float:
@@ -27,8 +28,7 @@ def _liste_sigmas(brut: str | None) -> list[float] | None:
 
 def execute_simulation(data, dataset_id):
     sim_type = data.get("simulationType", "prediction")
-    cache = dataset_manager._get_cache(dataset_id)
-    model_results = cache.get("model_results", {})
+    model_results = dataset_manager.model_for_simulation(dataset_id, data.get("target") or data.get("targetCol"))
     best_model = model_results.get("best_model")
     if best_model is None:
         return {"status": "error", "error": "Aucun modèle entraîné. Ajoutez un bloc Régression/Classification avant."}
@@ -45,7 +45,8 @@ def execute_simulation(data, dataset_id):
         from app.core.scenarios import sensitivity_analysis
         results = []
         n_variables = lire_entier(data, "nVariables", 5)
-        for var in feature_names[:n_variables]:
+        numeric = set(df.select_dtypes(include="number").columns)
+        for var in [f for f in feature_names if f in numeric][:n_variables]:
             results.append(sensitivity_analysis(
                 best_model, df, feature_names, var, task_type=task_type,
                 n_points=lire_entier(data, "nPoints", 20),
@@ -75,5 +76,5 @@ def execute_simulation(data, dataset_id):
     return {
         "status": "success",
         "message": f"Simulation '{sim_type}' exécutée",
-        "result": _sanitize(result),
+        "result": _sanitize({**result, "simulated_model": describe_simulated_model(model_results)}),
     }

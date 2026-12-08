@@ -5,6 +5,7 @@ Routes — Scénarios et simulation avancée.
 from flask import request, jsonify
 from app.api.v1 import api_v1_bp
 from app.services.dataset_service import dataset_manager
+from app.services.dataset_cache import describe_simulated_model
 
 
 @api_v1_bp.route("/datasets/<dataset_id>/scenarios/create", methods=["POST"])
@@ -90,15 +91,14 @@ def run_scenario_route(dataset_id):
     if ds is None:
         return jsonify({"error": "Dataset introuvable"}), 404
 
-    cache = dataset_manager._get_cache(dataset_id)
-    model_results = cache.get("model_results", {})
+    model_results = _requested_model(dataset_id)
     best_model = model_results.get("best_model")
     if best_model is None:
         return jsonify({"error": "Aucun modèle entraîné. Lancez d'abord la modélisation."}), 400
 
     data = request.get_json() or {}
     scenario_names = data.get("scenario_names", [])
-    scenarios = cache.get("scenarios", {})
+    scenarios = dataset_manager._get_cache(dataset_id).get("scenarios", {})
 
     if not scenario_names:
         scenario_names = list(scenarios.keys())
@@ -129,6 +129,7 @@ def run_scenario_route(dataset_id):
                 {"name": n, **r} for n, r in zip(names, results)
             ],
             "comparison": comparison,
+            "simulated_model": describe_simulated_model(model_results),
         })
     except Exception as e:
         return jsonify({"error": str(e)}), 500
@@ -154,15 +155,16 @@ def sensitivity_analysis_route(dataset_id):
     if ds is None:
         return jsonify({"error": "Dataset introuvable"}), 404
 
-    cache = dataset_manager._get_cache(dataset_id)
-    model_results = cache.get("model_results", {})
+    model_results = _requested_model(dataset_id)
     best_model = model_results.get("best_model")
     if best_model is None:
         return jsonify({"error": "Aucun modèle entraîné."}), 400
 
     data = request.get_json() or {}
     feature_names = model_results.get("data_split", {}).get("features", [])
-    variables = data.get("variables", feature_names)
+    numeric_columns = set(dataset_manager.get_df(dataset_id).select_dtypes(include="number").columns)
+    # Seules les variables numériques varient : une qualitative n'a pas de moyenne.
+    variables = data.get("variables") or [f for f in feature_names if f in numeric_columns]
     n_points = data.get("n_points", 20)
     range_pct = data.get("range_pct", 0.5)
     task_type = model_results.get("task_type", "regression")
@@ -181,7 +183,8 @@ def sensitivity_analysis_route(dataset_id):
             )
             results.append(res)
 
-        return jsonify({"analyses": results, "count": len(results)})
+        return jsonify({"analyses": results, "count": len(results),
+                        "simulated_model": describe_simulated_model(model_results)})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
@@ -195,8 +198,7 @@ def tornado_chart_route(dataset_id):
     if ds is None:
         return jsonify({"error": "Dataset introuvable"}), 404
 
-    cache = dataset_manager._get_cache(dataset_id)
-    model_results = cache.get("model_results", {})
+    model_results = _requested_model(dataset_id)
     best_model = model_results.get("best_model")
     if best_model is None:
         return jsonify({"error": "Aucun modèle entraîné."}), 400
@@ -211,7 +213,7 @@ def tornado_chart_route(dataset_id):
 
     try:
         result = tornado_chart_data(best_model, df, feature_names, task_type, sigma)
-        return jsonify(result)
+        return jsonify({**result, "simulated_model": describe_simulated_model(model_results)})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
@@ -225,8 +227,7 @@ def partial_dependence_route(dataset_id):
     if ds is None:
         return jsonify({"error": "Dataset introuvable"}), 404
 
-    cache = dataset_manager._get_cache(dataset_id)
-    model_results = cache.get("model_results", {})
+    model_results = _requested_model(dataset_id)
     best_model = model_results.get("best_model")
     if best_model is None:
         return jsonify({"error": "Aucun modèle entraîné."}), 400
@@ -241,7 +242,7 @@ def partial_dependence_route(dataset_id):
 
     try:
         result = partial_dependence_data(best_model, df, feature_names, features, n_points)
-        return jsonify(result)
+        return jsonify({**result, "simulated_model": describe_simulated_model(model_results)})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
@@ -261,8 +262,7 @@ def monte_carlo_route(dataset_id):
     if ds is None:
         return jsonify({"error": "Dataset introuvable"}), 404
 
-    cache = dataset_manager._get_cache(dataset_id)
-    model_results = cache.get("model_results", {})
+    model_results = _requested_model(dataset_id)
     best_model = model_results.get("best_model")
     if best_model is None:
         return jsonify({"error": "Aucun modèle entraîné."}), 400
@@ -289,7 +289,7 @@ def monte_carlo_route(dataset_id):
             task_type=task_type,
             seed=seed,
         )
-        return jsonify(result)
+        return jsonify({**result, "simulated_model": describe_simulated_model(model_results)})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
@@ -303,8 +303,7 @@ def stress_test_route(dataset_id):
     if ds is None:
         return jsonify({"error": "Dataset introuvable"}), 404
 
-    cache = dataset_manager._get_cache(dataset_id)
-    model_results = cache.get("model_results", {})
+    model_results = _requested_model(dataset_id)
     best_model = model_results.get("best_model")
     if best_model is None:
         return jsonify({"error": "Aucun modèle entraîné."}), 400
@@ -319,7 +318,7 @@ def stress_test_route(dataset_id):
 
     try:
         result = stress_test(best_model, df, feature_names, task_type, sigmas)
-        return jsonify(result)
+        return jsonify({**result, "simulated_model": describe_simulated_model(model_results)})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
@@ -341,3 +340,8 @@ def list_scenarios_route(dataset_id):
         ],
         "count": len(scenarios),
     })
+
+
+def _requested_model(dataset_id: str) -> dict:
+    """Modèle à simuler : celui de la cible demandée (`target`), sinon le dernier entraîné."""
+    return dataset_manager.model_for_simulation(dataset_id, (request.get_json(silent=True) or {}).get("target"))

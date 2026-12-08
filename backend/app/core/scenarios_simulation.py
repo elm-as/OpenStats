@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from app.core.scenarios_base import prepare_prediction_frame
+from app.core.scenarios_base import bounded, numeric_feature_names, predict_outcome, prepare_prediction_frame
 
 
 def sensitivity_analysis(
@@ -28,6 +28,8 @@ def sensitivity_analysis(
         raise ValueError(f"Variable '{variable}' non trouvée dans les features")
 
     X_base = prepare_prediction_frame(df, feature_names)
+    if variable not in numeric_feature_names(X_base, feature_names):
+        raise ValueError(f"Variable '{variable}' qualitative : la sensibilité ne s'applique qu'aux variables numériques")
 
     col_values = X_base[variable]
     col_mean = float(col_values.mean())
@@ -35,22 +37,22 @@ def sensitivity_analysis(
     col_min, col_max = float(col_values.min()), float(col_values.max())
 
     range_width = (col_max - col_min) * range_pct
-    low = col_mean - range_width
-    high = col_mean + range_width
+    low = bounded(col_mean - range_width, col_values)
+    high = bounded(col_mean + range_width, col_values)
     test_values = np.linspace(low, high, n_points)
 
     results = []
     for val in test_values:
         X_test = X_base.copy()
         X_test[variable] = val
-        preds = model.predict(X_test)
+        preds = predict_outcome(model, X_test)
         results.append({
             "value": float(val),
             "prediction_mean": float(np.nanmean(preds)),
             "prediction_std": float(np.nanstd(preds)),
         })
 
-    pred_at_mean = float(np.nanmean(model.predict(X_base)))
+    pred_at_mean = float(np.nanmean(predict_outcome(model, X_base)))
     if len(results) >= 2 and pred_at_mean != 0 and col_mean != 0:
         delta_x = results[-1]["value"] - results[0]["value"]
         delta_y = results[-1]["prediction_mean"] - results[0]["prediction_mean"]
@@ -82,7 +84,7 @@ def tornado_chart_data(
     """
     X_base = prepare_prediction_frame(df, feature_names)
 
-    baseline_pred = float(np.nanmean(model.predict(X_base)))
+    baseline_pred = float(np.nanmean(predict_outcome(model, X_base)))
     bars = []
 
     for var in feature_names:
@@ -94,19 +96,21 @@ def tornado_chart_data(
         if col_std == 0 or np.isnan(col_std):
             continue
 
+        low_value = bounded(col_mean - sigma * col_std, X_base[var])
+        high_value = bounded(col_mean + sigma * col_std, X_base[var])
         X_low = X_base.copy()
-        X_low[var] = col_mean - sigma * col_std
-        pred_low = float(np.nanmean(model.predict(X_low)))
+        X_low[var] = low_value
+        pred_low = float(np.nanmean(predict_outcome(model, X_low)))
 
         X_high = X_base.copy()
-        X_high[var] = col_mean + sigma * col_std
-        pred_high = float(np.nanmean(model.predict(X_high)))
+        X_high[var] = high_value
+        pred_high = float(np.nanmean(predict_outcome(model, X_high)))
 
         swing = abs(pred_high - pred_low)
         bars.append({
             "variable": var,
-            "low_value": col_mean - sigma * col_std,
-            "high_value": col_mean + sigma * col_std,
+            "low_value": low_value,
+            "high_value": high_value,
             "pred_low": pred_low,
             "pred_high": pred_high,
             "swing": swing,
@@ -144,7 +148,7 @@ def partial_dependence_data(
         for val in values:
             X_modified = X.copy()
             X_modified[feat] = val
-            preds = model.predict(X_modified)
+            preds = predict_outcome(model, X_modified)
             avg_predictions.append(float(np.nanmean(preds)))
 
         pdp_results[feat] = {
@@ -191,9 +195,9 @@ def monte_carlo_simulation(
                 noise = rng.normal(0, std * noise_scale, size=len(X_sim))
             else:
                 noise = rng.uniform(-std * noise_scale, std * noise_scale, size=len(X_sim))
-            X_sim[feat] = X_sim[feat] + noise
+            X_sim[feat] = (X_sim[feat] + noise).clip(X_base[feat].min(), X_base[feat].max())
 
-        preds = model.predict(X_sim)
+        preds = predict_outcome(model, X_sim)
         simulation_means.append(float(np.nanmean(preds)))
         simulation_medians.append(float(np.nanmedian(preds)))
 
@@ -230,7 +234,7 @@ def stress_test(
 
     X_base = prepare_prediction_frame(df, feature_names)
 
-    baseline_pred = float(np.nanmean(model.predict(X_base)))
+    baseline_pred = float(np.nanmean(predict_outcome(model, X_base)))
     results = []
 
     for var in feature_names:
@@ -247,9 +251,9 @@ def stress_test(
         for s in sigmas:
             for direction in [-1, 1]:
                 X_shock = X_base.copy()
-                shock_val = col_mean + direction * s * col_std
+                shock_val = bounded(col_mean + direction * s * col_std, X_base[var])
                 X_shock[var] = shock_val
-                pred = float(np.nanmean(model.predict(X_shock)))
+                pred = float(np.nanmean(predict_outcome(model, X_shock)))
                 var_results["shocks"].append({
                     "sigma": s * direction,
                     "value": shock_val,

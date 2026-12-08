@@ -112,23 +112,51 @@ def execute_explainability(data: dict[str, Any], dataset_id: str) -> dict[str, A
     if not target or target not in df.columns:
         return {"status": "error", "error": "Variable cible requise pour l'explicabilité SHAP"}
 
-    X = df[num_cols].drop(columns=[target], errors="ignore").dropna()
-    if X.shape[1] == 0:
-        return {"status": "error", "error": "Aucune variable explicative numérique trouvée"}
-    y = df.loc[X.index, target]
-
-    from sklearn.ensemble import RandomForestRegressor
-    from app.core.explainability import compute_shap_values
-
+    trained = dataset_manager.model_for_simulation(dataset_id, target)
     try:
-        rf = RandomForestRegressor(n_estimators=30, random_state=42)
-        rf.fit(X, y)
-        res = compute_shap_values(rf, X, max_samples=100)
+        res, explained = _explain(df, target, trained)
+    except ValueError as e:
+        return {"status": "error", "error": str(e)}
     except Exception as e:
         return {"status": "error", "error": f"Erreur de calcul SHAP: {str(e)}"}
 
     return {
         "status": "success",
-        "message": f"Explicabilité SHAP calculée sur '{target}' ({res.get('n_features', 0)} variables)",
-        "result": _sanitize(res),
+        "message": f"Explicabilité SHAP de {explained} sur '{target}' ({res.get('n_features', 0)} variables)",
+        "result": _sanitize({**res, "explained_model": explained}),
     }
+
+
+def _explain(df, target: str, trained: dict) -> tuple[dict[str, Any], str]:
+    """SHAP du modèle entraîné par l'utilisateur sur cette cible, sinon d'un modèle de référence.
+
+    L'ancien nœud ajustait toujours une forêt de régression, y compris sur une
+    cible binaire : les valeurs SHAP portaient sur un autre modèle que le sien.
+    """
+    from app.core.explainability import compute_shap_values
+
+    features = (trained.get("data_split") or {}).get("features") or []
+    if trained.get("best_model") is not None and set(features) <= set(df.columns):
+        sample = df.loc[df[target].notna(), features]
+        name = (trained.get("ranking") or [{}])[0].get("model_name", "le modèle entraîné")
+        return compute_shap_values(trained["best_model"], sample, max_samples=100), name
+    return _explain_reference(df, target)
+
+
+def _explain_reference(df, target: str) -> tuple[dict[str, Any], str]:
+    from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
+    from app.core.explainability import compute_shap_values
+    from app.core.identifier_typing import identifier_columns
+
+    numeric = df.select_dtypes(include=["number"]).drop(columns=[target], errors="ignore")
+    X = numeric.drop(columns=identifier_columns(numeric)).dropna()
+    if X.shape[1] == 0:
+        raise ValueError("Aucune variable explicative numérique trouvée")
+    y = df.loc[X.index, target]
+    keep = y.notna()
+    X, y = X[keep], y[keep]
+    qualitative = not pd.api.types.is_float_dtype(y) and y.nunique() <= 10
+    forest = (RandomForestClassifier if qualitative else RandomForestRegressor)(n_estimators=30, random_state=42)
+    forest.fit(X, y)
+    kind = "classification" if qualitative else "régression"
+    return compute_shap_values(forest, X, max_samples=100), f"une forêt de {kind} de référence (aucun modèle entraîné sur cette cible)"

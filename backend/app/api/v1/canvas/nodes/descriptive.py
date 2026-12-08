@@ -3,7 +3,8 @@ Nœuds descriptifs — Statistiques et Corrélations.
 """
 
 from app.services.dataset_service import dataset_manager
-from ._shared import _sanitize
+from app.services.dataset_cache import merge_correlations
+from ._shared import _sanitize, lire_decimal
 
 def execute_descriptive_numeric(data, dataset_id):
     from app.core.analysis import compute_descriptive_stats
@@ -109,7 +110,7 @@ def execute_correlation(data, dataset_id):
     ds = dataset_manager.get(dataset_id)
     if ds:
         existing = dataset_manager._load_latest_analysis_result(dataset_id, "descriptive") or {}
-        existing["correlations"] = result
+        existing["correlations"] = merge_correlations(existing.get("correlations"), result)
         dataset_manager.store_ad_hoc_analysis(dataset_id, "descriptive", {"method": method}, existing, cache_key="analysis_results")
     return {
         "status": "success",

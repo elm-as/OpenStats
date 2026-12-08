@@ -240,7 +240,7 @@ class DatasetVersionsMixin:
                 "vif": analysis_results.get("vif") or [],
             },
             "tests": test_results or [],
-            "modeling": model_results or {},
+            "modeling": _without_estimators(model_results or {}),
             "timeseries": timeseries_results or {},
             "multivariate_timeseries": multivariate_ts_results or {},
             "factor_analysis": {
@@ -335,3 +335,11 @@ class DatasetVersionsMixin:
         if cleaned_versions:
             return cleaned_versions[-1].operations_log or []
         return []
+
+
+_ESTIMATOR_KEYS = ("best_model", "model", "label_encoder", "estimator", "pipeline")
+
+
+def _without_estimators(results: dict) -> dict:
+    """Résultats de modélisation sans les objets entraînés : un export n'emporte que des résumés."""
+    return {k: v for k, v in results.items() if k not in _ESTIMATOR_KEYS}

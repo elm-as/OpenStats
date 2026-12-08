@@ -127,7 +127,11 @@ def _sanitize_for_json(obj: Any) -> Any:
         if math.isnan(obj) or math.isinf(obj):
             return None
         return obj
-    return obj
+    if obj is None or isinstance(obj, (str, int, bool)):
+        return obj
+    # Un estimateur scikit-learn ou tout autre objet n'a pas de forme JSON :
+    # on en garde le type plutôt que de faire échouer tout l'export.
+    return f"<{type(obj).__name__}>"
 
 
 def _flatten_records(records: list[dict]) -> pd.DataFrame:
