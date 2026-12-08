@@ -42,31 +42,44 @@ def _extract_ci(conf_int_obj: Any, row: int, col: int, default: float = 0.0) -> 
     return default
 
 
+def _reference_dummies(preprocessor: Any) -> list[str]:
+    """Indicatrice de la première modalité de chaque variable qualitative.
+
+    L'encodeur garde toutes les modalités : avec la constante du modèle, leur
+    somme vaut 1 et la matrice est singulière (écarts-types de 1e7, p = 1).
+    Retirer une modalité de référence par variable rend les coefficients
+    lisibles comme des écarts à cette référence.
+    """
+    fitted = {name: (step, cols) for name, step, cols in getattr(preprocessor, "transformers_", [])}
+    if "cat" not in fitted:
+        return []
+    step, features = fitted["cat"]
+    encoder = getattr(step, "named_steps", {}).get("onehot")
+    if encoder is None:
+        return []
+    return [f"{feature}_{categories[0]}" for feature, categories in zip(features, encoder.categories_)]
+
+
+def summary_design_matrix(model: Any, X_train: pd.DataFrame, index: pd.Index) -> pd.DataFrame:
+    """Matrice des variables explicatives du résumé statsmodels, sans indicatrice redondante."""
+    preprocessor = model.named_steps.get("preprocessor") if isinstance(model, Pipeline) else None
+    if preprocessor is None:
+        return X_train.set_axis(index, axis=0)
+    transformed = preprocessor.transform(X_train)
+    if hasattr(transformed, "toarray"):
+        transformed = transformed.toarray()
+    columns = [n.split("__")[-1] for n in preprocessor.get_feature_names_out()]
+    design = pd.DataFrame(transformed, columns=columns, index=index)
+    return design.drop(columns=_reference_dummies(preprocessor), errors="ignore")
+
+
 def extract_regression_ols_summary(model, X_train: pd.DataFrame, y_train: pd.Series) -> tuple[dict[str, Any] | None, list[str]]:
     """Extrait l'équation et le tableau de coefficients OLS via statsmodels."""
     warnings: list[str] = []
     try:
         import statsmodels.api as sm
 
-        if isinstance(model, Pipeline):
-            preprocessor = model.named_steps.get("preprocessor")
-            if preprocessor is not None:
-                transformed_data = preprocessor.transform(X_train)
-                # Si transform() retourne une matrice sparse
-                if hasattr(transformed_data, "toarray"):
-                    transformed_data = transformed_data.toarray()
-                X_sm = pd.DataFrame(
-                    transformed_data,
-                    columns=[n.split("__")[-1] for n in preprocessor.get_feature_names_out()],
-                    index=y_train.index,
-                )
-            else:
-                X_sm = X_train.copy()
-                X_sm.index = y_train.index
-        else:
-            X_sm = X_train.copy()
-            X_sm.index = y_train.index
-
+        X_sm = summary_design_matrix(model, X_train, y_train.index)
         X_sm_const = sm.add_constant(X_sm, has_constant="add")
         ols_model = sm.OLS(y_train, X_sm_const).fit()
         # Estimation avec erreurs-types robustes à l'hétéroscédasticité (White / HC1 standard Stata)
@@ -151,18 +164,7 @@ def extract_logistic_summary(
     try:
         import statsmodels.api as sm
 
-        if isinstance(model, Pipeline):
-            preprocessor = model.named_steps.get("preprocessor")
-            if preprocessor is not None:
-                X_sm = pd.DataFrame(
-                    preprocessor.transform(X_train),
-                    columns=[n.split("__")[-1] for n in preprocessor.get_feature_names_out()],
-                )
-            else:
-                X_sm = X_train.copy()
-        else:
-            X_sm = X_train.copy()
-
+        X_sm = summary_design_matrix(model, X_train, pd.RangeIndex(len(X_train)))
         X_sm_const = sm.add_constant(X_sm, has_constant="add")
         y_train_binary = y_train
         if label_encoder is not None and hasattr(label_encoder, "transform"):

@@ -88,7 +88,7 @@ export function ModelingTab(props: {
                         {metrics.mae !== undefined ? metrics.mae.toFixed(3) : '—'}
                       </td>
                       <td className="ui-td-num ui-t-muted">
-                        {r.cv_scores?.mean !== undefined ? r.cv_scores.mean.toFixed(3) : '—'}
+                        {r.cv_scores?.mean != null ? r.cv_scores.mean.toFixed(3) : '—'}
                       </td>
                       <td
                         className="ui-td-num font-bold"

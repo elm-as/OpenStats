@@ -138,12 +138,14 @@ CLASSIFICATION_MODELS = {
     },
     "qda": {
         "class": QuadraticDiscriminantAnalysis,
-        "params": {},
+        # Régularisée : avec des indicatrices de modalités, la covariance d'une
+        # classe n'est presque jamais de rang plein et QDA sans reg_param échoue.
+        "params": {"reg_param": [0.1, 0.5]},
         "name": "Analyse Discriminante Quadratique",
     },
     "adaboost": {
         "class": AdaBoostClassifier,
-        "params": {"n_estimators": [50, 100], "learning_rate": [0.1, 1.0], "algorithm": ["SAMME"]},
+        "params": {"n_estimators": [50, 100], "learning_rate": [0.1, 1.0]},
         "name": "AdaBoost",
     },
 }

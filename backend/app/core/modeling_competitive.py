@@ -128,10 +128,10 @@ def train_competitive(
                     pass
 
     valid_results = [r for r in results if "error" not in r]
-    if task_type == "regression":
-        valid_results.sort(key=lambda r: r["metrics"].get("r2", -999999.0), reverse=True)
-    else:
-        valid_results.sort(key=lambda r: r["metrics"].get("f1_weighted", -1.0), reverse=True)
+    # Le classement se fait sur la validation croisée de l'échantillon
+    # d'entraînement. Le jeu de test ne sert qu'à mesurer une fois le modèle
+    # retenu : choisir sur lui rendrait son score optimiste.
+    valid_results.sort(key=_cv_mean, reverse=True)
 
     ranking = []
     best_model = None
@@ -166,3 +166,9 @@ def train_competitive(
         "feature_names": data.get("feature_names", []),
         "diagnostics": diagnostics,
     }
+
+
+def _cv_mean(result: dict) -> float:
+    """Moyenne de validation croisée d'un candidat, -inf si elle manque."""
+    mean = (result.get("cv_scores") or {}).get("mean")
+    return float(mean) if mean is not None else float("-inf")
