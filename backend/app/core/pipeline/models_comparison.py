@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from app.core.pipeline.models_spec import CATALOG, CATALOG_BY_KEY
+from app.core.protocols import with_fold_corrections
 from app.core.statistical_attempt import attempt
 
 
@@ -94,7 +95,7 @@ def _evaluate_spec(spec: Any, ctx: dict[str, Any]) -> dict[str, Any]:
         warnings.simplefilter("ignore")
         evaluation = attempt(
             lambda: cross_val_score(
-                spec.build(build_ctx), X_spec, y_spec.to_numpy(), cv=splits, scoring=ctx["scoring"], n_jobs=1
+                with_fold_corrections(spec.build(build_ctx), ctx.get("learned") or []), X_spec, y_spec.to_numpy(), cv=splits, scoring=ctx["scoring"], n_jobs=1
             )
         )
     if not evaluation:
@@ -112,10 +113,13 @@ def _evaluate_spec(spec: Any, ctx: dict[str, Any]) -> dict[str, Any]:
 
 def compare_models(X: pd.DataFrame, y: pd.Series, problem: str,
                    is_timeseries: bool = False, budget_sec: float = 60.0,
-                   keys: list[str] | None = None) -> dict[str, Any]:
+                   keys: list[str] | None = None,
+                   learned: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     """Evalue les candidats applicables et les classe.
 
     Le decoupage respecte l'ordre du temps quand le jeu est temporel.
+    `learned` : corrections à apprendre dans chaque pli (imputation,
+    transformations), pour qu'aucune statistique du test ne serve à l'entraînement.
     """
     n_rows, n_features = len(X), X.shape[1]
     is_regression = problem == "regression"
@@ -140,6 +144,7 @@ def compare_models(X: pd.DataFrame, y: pd.Series, problem: str,
     eval_ctx = {
         "X": X_eval, "y": y_eval, "problem": problem,
         "is_timeseries": is_timeseries, "splits": splits, "scoring": scoring,
+        "learned": learned,
     }
     baseline = _baseline_score(X_eval, y_eval, eval_ctx)
     eval_ctx["baseline"] = baseline

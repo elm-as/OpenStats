@@ -21,51 +21,12 @@ from app.core.pipeline.stages.stage_base import (
     _temporal_columns,
 )
 from app.core.pipeline.stages.stage_forecast import stage_forecast
+from app.core.pipeline.stages.stage_modeling_frame import _dropped_notes, _model_frame
+from app.core.pipeline.stages.stage_protocols import protocol_section
+from app.core.protocols import FoldCorrections, time_column
+from app.core.protocols.replay import GROUP_KEY
 
 _IRRELEVANT = "ne s'applique pas à ce type de problème"
-
-
-def _encode_target(target: pd.Series, problem: str) -> pd.Series:
-    """Encode une cible déjà privée de ses valeurs manquantes."""
-    if pd.api.types.is_numeric_dtype(target):
-        return target
-    if problem != "regression":
-        return pd.Series(pd.Categorical(target).codes, index=target.index)
-    from app.core.statistical_types import safe_convert_numeric
-    converted, _ = safe_convert_numeric(target, col_name=target.name)
-    return converted
-
-
-def _model_frame(
-    df: pd.DataFrame, features: list[str], target: str, problem: str
-) -> tuple[pd.DataFrame, dict[str, int]]:
-    """Tableau numérique pour la modélisation, avec le compte des lignes écartées.
-
-    Les lignes sans cible sont retirées avant tout encodage : une cible
-    manquante ne devient jamais une classe et n'est jamais imputée.
-    """
-    with_target = df.loc[df[target].notna(), features + [target]]
-    frame = with_target.copy()
-    for col in features:
-        if not pd.api.types.is_numeric_dtype(frame[col]):
-            frame[col] = pd.Categorical(frame[col]).codes
-    frame[target] = _encode_target(frame[target], problem)
-    frame = frame.apply(pd.to_numeric, errors="coerce")
-    frame = frame.replace([np.inf, -np.inf], np.nan).dropna()
-    dropped = {
-        "without_target": int(len(df) - len(with_target)),
-        "incomplete": int(len(with_target) - len(frame)),
-    }
-    return frame, dropped
-
-
-def _dropped_notes(dropped: dict[str, int]) -> list[str]:
-    notes = []
-    if dropped["without_target"]:
-        notes.append(f"{dropped['without_target']} ligne(s) sans valeur de cible écartée(s), jamais imputée(s).")
-    if dropped["incomplete"]:
-        notes.append(f"{dropped['incomplete']} ligne(s) incomplète(s) écartée(s) avant l'entraînement.")
-    return notes
 
 
 def stage_modeling(
@@ -74,8 +35,13 @@ def stage_modeling(
     problem: str,
     modeling_flags: list[str],
     budget_sec: float = 90.0,
+    fold: dict[str, Any] | None = None,
 ) -> StageResult:
-    """Compare les modeles applicables et retient le meilleur."""
+    """Compare les modeles applicables et retient le meilleur.
+
+    `fold` (rejeu structurel, voir protocols.replay) : la modélisation part du
+    jeu avant corrections apprises, et chaque correction est apprise dans le pli.
+    """
     from app.core.pipeline.models import compare_models, fit_best, recommend
 
     if not target or target not in df.columns:
@@ -95,8 +61,15 @@ def stage_modeling(
             df, target, temporal, max(budget_sec, 240.0), _candidates_table
         )
 
-    features = [c for c in df.columns if c != target and c not in temporal]
-    frame, dropped = _model_frame(df, features, target, problem)
+    source, learned = df, []
+    if fold is not None:
+        source = fold["base"].copy()
+        source[target] = df[target].to_numpy()
+        learned = fold["learned"]
+    groups = source.pop(GROUP_KEY) if GROUP_KEY in source else None
+    features = [c for c in source.columns if c != target and c not in temporal]
+    imputed = frozenset(c for r in learned if r["action"] == "impute" for c in r["columns"])
+    frame, dropped = _model_frame(source, features, target, problem, imputed)
 
     reco = recommend(problem, len(frame), len(features), is_timeseries)
 
@@ -121,7 +94,7 @@ def stage_modeling(
         y = pd.Series(pd.Categorical(y).codes, index=y.index)
 
     comparison = compare_models(
-        X, y, problem, is_timeseries=is_timeseries, budget_sec=budget_sec
+        X, y, problem, is_timeseries=is_timeseries, budget_sec=budget_sec, learned=learned
     )
     if comparison.get("error"):
         return StageResult(
@@ -166,11 +139,20 @@ def stage_modeling(
             )
         )
 
-        estimator = fit_best(X, y, best["key"], len(frame), len(features))
+        X_fit = FoldCorrections(learned).fit_transform(X) if learned else X
+        order_name = temporal[0] if temporal and temporal[0] in source else time_column(source, target)
+        estimator = fit_best(X_fit, y, best["key"], len(frame), len(features))
         if estimator is not None:
-            charts += _model_charts(estimator, X, y, features, problem)
+            charts += _model_charts(estimator, X_fit, y, features, problem)
+        protocols = protocol_section(best["key"], frame.assign(**{target: y}), {
+            "features": features, "target": target, "problem": problem, "learned": learned,
+            "metric": comparison["metric"], "scoring": "r2" if problem == "regression" else "balanced_accuracy",
+            "groups": groups, "group_name": (fold or {}).get("group_name"),
+            "order": source[order_name] if order_name else None, "order_name": order_name})
+        notes.append(protocols["verdict"])
     else:
         headline = "Aucun modèle n'a pu être évalué sur ces données."
+        protocols = None
 
     if "robust_se" in modeling_flags:
         notes.append(
@@ -178,6 +160,8 @@ def stage_modeling(
             "(HC1) pour tout test sur les coefficients."
         )
     notes.append(f"Validation : {comparison['validation']}.")
+    if learned:
+        notes.append(f"{len(learned)} correction(s) apprise(s) dans chaque pli, jamais sur les lignes de test.")
     notes += _dropped_notes(dropped)
 
     return StageResult(
@@ -185,7 +169,8 @@ def stage_modeling(
         index=9,
         title="Modélisation",
         headline=headline,
-        tables=[_comparison_table(comparison), _candidates_table(reco)],
+        tables=[_comparison_table(comparison)] + ([protocols["table"]] if protocols else [])
+        + [_candidates_table(reco)],
         charts=charts,
         notes=notes,
         data={
@@ -201,6 +186,9 @@ def stage_modeling(
             "n_rows": len(frame),
             "rows_without_target": dropped["without_target"],
             "rows_incomplete": dropped["incomplete"],
+            "protocols": {k: v for k, v in (protocols or {}).items() if k != "table"} or None,
+            "corrections_in_folds": fold is not None,
+            "corrections_unreplayable": [r["action"] for r in (fold or {}).get("unreplayable", [])],
         },
     )
 

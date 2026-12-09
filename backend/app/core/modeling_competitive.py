@@ -10,7 +10,7 @@ from typing import Any, Callable
 from app.core.modeling_registry import REGRESSION_MODELS, CLASSIFICATION_MODELS
 from app.core.modeling_trainers import train_single_model
 from app.core.modeling_baselines import (
-    classification_baselines, regression_baselines, regression_diagnostics,
+    classification_baselines, classification_diagnostics, regression_baselines, regression_diagnostics,
 )
 
 
@@ -154,6 +154,8 @@ def train_competitive(
             diagnostics = regression_diagnostics(data, ranking, baselines)
     else:
         baselines = classification_baselines(data)
+        if ranking:
+            diagnostics = classification_diagnostics(data, ranking, baselines)
 
     return {
         "task_type": task_type,

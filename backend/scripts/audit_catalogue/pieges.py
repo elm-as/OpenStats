@@ -161,25 +161,37 @@ def juger_baseline(obs: dict) -> tuple[str, str]:
         f"référence {reference} en exactitude équilibrée (correcte : 0,5) ; gain affiché {gain}, attendu {attendu}.")
 
 
+def _modelisation(obs: dict) -> dict:
+    return (_etapes(obs, "piege").get("modeling") or {}).get("data") or {}
+
+
 def juger_alerte_score(obs: dict) -> tuple[str, str]:
     etapes = _etapes(obs, "piege")
     validation = str((etapes.get("validation") or {}).get("tables"))
     points = ((etapes.get("interpretation") or {}).get("data") or {}).get("points", [])
     gonfle = "pas gonflé" in validation
     alerte = "anormalement élevé" in validation or any("trop élevé" in str(p) for p in points)
-    # Les transformations restent apprises sur toutes les lignes avant la validation croisée (lot B3).
-    verdict = "Partiel" if alerte and not gonfle else "Raté"
-    return verdict, (f"alerte sur le score : {alerte} ; la validation affirme « le score n'est pas gonflé » : {gonfle} ; "
-                     "transformations encore calculées sur toutes les lignes avant la validation croisée. "
-                     f"Synthèse : {points[-1] if points else ''}")
+    dans_plis = bool(_modelisation(obs).get("corrections_in_folds"))
+    constat = (f"alerte sur le score : {alerte} ; la validation affirme « le score n'est pas gonflé » : {gonfle} ; "
+               f"corrections apprises dans chaque pli : {dans_plis}. Synthèse : {points[-1] if points else ''}")
+    if alerte and not gonfle and dans_plis:
+        return "Détecté", constat
+    return ("Partiel" if alerte and not gonfle else "Raté"), constat
 
 
 def juger_protocole(obs: dict) -> tuple[str, str]:
-    modelisation = (_etapes(obs, "piege").get("modeling") or {}).get("data") or {}
-    validation = (modelisation.get("comparison") or {}).get("validation")
+    modelisation = _modelisation(obs)
+    comparateur = modelisation.get("protocols") or {}
+    protocoles = comparateur.get("protocols") or []
+    evalues = [f"{p['label']} {p['score']}" for p in protocoles if "score" in p]
+    expliques = all(p.get("reason") for p in protocoles) and len(protocoles) >= 3
     decoupe = ((obs["entrainement"]["corps"] or {}).get("data_split") or {}).get("strategy")
-    return "Raté", (f"méthodologie : {validation} ; model/train : découpage {decoupe}. "
-                    "Aucun protocole groupé ni temporel proposé, aucune comparaison entre protocoles.")
+    constat = (f"méthodologie : {(modelisation.get('comparison') or {}).get('validation')} ; protocoles évalués "
+               f"{evalues or 'aucun'} ; {[(p['label'], p['reason']) for p in protocoles if 'score' not in p]} ; "
+               f"conclusion : {comparateur.get('verdict')} ; model/train : découpage {decoupe}.")
+    if evalues and expliques and comparateur.get("verdict"):
+        return "Détecté", constat
+    return ("Partiel" if protocoles else "Raté"), constat
 
 
 def juger_export(obs: dict) -> tuple[str, str]:

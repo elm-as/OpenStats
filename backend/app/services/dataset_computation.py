@@ -13,6 +13,7 @@ from app.models.dataset import Dataset, DatasetVersion
 from app.models.analysis import AnalysisResult
 from app.services.storage_service import storage
 from app.core.profiling import profile_dataframe
+from app.core.statistical_attempt import attempt
 from app.core.cleaning import run_cleaning_pipeline
 from app.core.analysis import (
     compute_descriptive_stats,
@@ -188,6 +189,8 @@ class DatasetComputationMixin:
 
         results["shap"] = shap_data
         results["information_contract"] = {"excluded": after_event}
+        from app.core.protocols.training import protocols_for_training
+        results["protocols"] = attempt(lambda: protocols_for_training(df, data, results)).value
         results["data_split"] = {
             "train_size": len(data["X_train"]),
             "test_size": len(data["X_test"]),
