@@ -66,6 +66,13 @@ export interface RowChecksReport {
   influence: { rows: number; max_shift: number; pair: [string, string]; with_rows: number; without_rows: number } | null;
 }
 
+/** Même modèle évalué selon plusieurs découpages (aléatoire, par groupe, chronologique). */
+export interface ProtocolComparison {
+  metric: string;
+  verdict: string;
+  protocols: { key: 'aleatoire' | 'groupe' | 'temporel'; label: string; applicable: boolean; reason: string; score?: number; std?: number }[];
+}
+
 /** Contrat d'information : variable connue avant ou après l'événement prédit. */
 export interface InformationContract {
   declared: Record<string, 'avant' | 'apres'>;
@@ -258,6 +265,7 @@ export interface ModelResults {
   };
   /** Variables écartées parce que connues après l'événement prédit. */
   information_contract?: { excluded: InformationContract['excluded'] } | null;
+  protocols?: ProtocolComparison | null;
 }
 
 export interface PreviewData {

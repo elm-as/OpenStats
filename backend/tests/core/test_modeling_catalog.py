@@ -167,7 +167,9 @@ def test_stage_exposes_recommendations_and_comparison(nonlinear):
     assert stage["status"] == "success"
     assert stage["data"]["recommendation"]["candidates"]
     assert stage["data"]["comparison"]["results"]
-    assert len(stage["tables"]) == 2
+    assert len(stage["tables"]) == 3
+    assert stage["tables"][1]["title"] == "Protocoles de validation"
+    assert stage["data"]["protocols"]["protocols"][0]["key"] == "aleatoire"
     assert any(c["kind"] == "model_comparison" for c in stage["charts"])
 
 

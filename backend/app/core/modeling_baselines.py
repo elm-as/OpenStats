@@ -119,3 +119,46 @@ def regression_diagnostics(data: dict, ranking: list[dict], baselines: list[dict
     if messages:
         diagnostics["message"] = " ".join(messages)
     return diagnostics
+
+
+# Une AUC sous ce seuil ne sépare guère mieux les classes que le hasard.
+MIN_USEFUL_AUC = 0.55
+
+
+def classification_diagnostics(data: dict, ranking: list[dict], baselines: list[dict]) -> dict[str, Any]:
+    """Le meilleur classifieur fait-il mieux que la classe majoritaire, et sur quel critère ?
+
+    L'exactitude seule trompe quand une classe domine : la classe majoritaire
+    l'atteint sans rien apprendre. Le gain se juge donc aussi sur l'AUC, que
+    la référence ne dépasse jamais (0,5).
+    """
+    y_test = data["y_test"]
+    best = ranking[0] if ranking else None
+    reference = baselines[0]["metrics"]["accuracy"] if baselines else None
+    messages: list[str] = []
+    beats = None
+    if best and reference is not None:
+        for row in ranking:
+            auc = row["metrics"].get("auc_roc")
+            row["beats_baseline"] = (auc is not None and auc >= MIN_USEFUL_AUC) or row["metrics"]["accuracy"] > reference
+        beats = any(r["beats_baseline"] for r in ranking)
+        if not beats:
+            messages.append(f"Aucun modèle ne fait mieux que la classe majoritaire (exactitude {_fr(reference)}) "
+                            "ni ne sépare les classes (AUC sous 0,55) : les variables n'apportent pas d'information utile.")
+        elif best["metrics"]["accuracy"] <= reference:
+            messages.append(f"L'exactitude ({_fr(best['metrics']['accuracy'])}) ne dépasse pas celle de la classe "
+                            f"majoritaire ({_fr(reference)}) : la classe dominante écrase ce critère ; juger sur l'AUC.")
+    if 0 < len(y_test) < SMALL_TEST:
+        messages.append(f"Seulement {len(y_test)} observations de test : les scores sont très instables.")
+    contradiction = _cv_contradiction(ranking) if beats is not False else None
+    if contradiction:
+        messages.append(contradiction)
+    diagnostics: dict[str, Any] = {
+        "quality_flag": "critical" if beats is False else "ok",
+        "beats_baseline": beats,
+        "test_size": int(len(y_test)),
+        "messages": messages,
+    }
+    if messages:
+        diagnostics["message"] = " ".join(messages)
+    return diagnostics

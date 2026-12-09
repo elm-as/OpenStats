@@ -4,6 +4,7 @@ import type { ModelResults } from '../../types';
 import { FeatureImportance } from '../viz';
 import { fmtMetric } from './WizardTypes';
 import { ModelVerdict } from '../results/ModelVerdict';
+import { ProtocolTable, hasStructuredProtocol } from '../results/ProtocolTable';
 import { ResultSections } from './ResultSections';
 
 /** Modèles visibles d'emblée : au-delà, le classement se déplie à la demande. */
@@ -150,6 +151,12 @@ export function ModelingResults({ results }: { results: ModelResults }) {
           { key: 'ranking', label: `Classement (${results.ranking.length})`, content: ranking },
           { key: 'importance', label: 'Variables importantes', content: importance || null },
           { key: 'shap', label: 'Explicabilité SHAP', content: shap || null },
+          {
+            key: 'protocols',
+            label: 'Protocoles',
+            content: results.protocols && hasStructuredProtocol(results.protocols)
+              ? <ProtocolTable comparison={results.protocols} /> : null,
+          },
           { key: 'failed', label: `Échecs (${results.failed.length})`, content: failed || null },
         ]}
       />

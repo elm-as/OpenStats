@@ -15,7 +15,7 @@ from app.core.auto_pipeline.recipe import PipelineRecipe, PipelineStep
 from app.core.cleaning import run_cleaning_pipeline
 from app.core.identifier_typing import is_identifier_series
 from app.core.modeling_preparation import prepare_data
-from app.core.pipeline.stages.stage_modeling import _model_frame
+from app.core.pipeline.stages.stage_modeling_frame import _model_frame
 from app.core.timeseries import test_granger_causality as granger
 
 

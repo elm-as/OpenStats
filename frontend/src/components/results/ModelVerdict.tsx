@@ -1,8 +1,9 @@
 import { AlertTriangle, Check } from 'lucide-react';
 import type { ModelBaseline, ModelResults } from '../../types';
 import { fmtMetric } from '../wizard/WizardTypes';
+import { hasStructuredProtocol } from './ProtocolTable';
 
-type Props = Pick<ModelResults, 'task_type' | 'ranking' | 'baselines' | 'diagnostics' | 'information_contract'> & {
+type Props = Pick<ModelResults, 'task_type' | 'ranking' | 'baselines' | 'diagnostics' | 'information_contract' | 'protocols'> & {
   data_split?: Partial<ModelResults['data_split']> | null;
 };
 
@@ -42,7 +43,7 @@ function afterEventNote(contract: Props['information_contract']): string | null 
     + (suggested ? ' Si c’est faux, la déclarer « Avant » dans le Dictionnaire.' : '');
 }
 
-export function ModelVerdict({ task_type, ranking, baselines, diagnostics, data_split, information_contract }: Props) {
+export function ModelVerdict({ task_type, ranking, baselines, diagnostics, data_split, information_contract, protocols }: Props) {
   const best = ranking[0];
   if (!best) return null;
   const isRegression = task_type === 'regression';
@@ -52,6 +53,7 @@ export function ModelVerdict({ task_type, ranking, baselines, diagnostics, data_
   const messages = [
     ...(diagnostics?.messages ?? (diagnostics?.message ? [diagnostics.message] : [])),
     ...(contractNote ? [contractNote] : []),
+    ...(protocols && hasStructuredProtocol(protocols) ? [protocols.verdict] : []),
   ];
 
   const title = ok ? `${best.model_name} retenu` : 'Aucun modèle fiable';

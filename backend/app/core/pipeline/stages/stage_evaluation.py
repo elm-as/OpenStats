@@ -14,6 +14,7 @@ SUSPICIOUS_SCORE = 0.95
 def stage_validation(modeling: StageResult, correction: StageResult) -> StageResult:
     """Contrôle la validité statistique hors-échantillon et les problèmes résiduels."""
     score = modeling.data.get("score")
+    in_folds = bool(modeling.data.get("corrections_in_folds"))
     remaining = correction.data.get("final", {}).get("count", 0)
     blocking = correction.data.get("final", {}).get("blocking", 0)
 
@@ -22,8 +23,11 @@ def stage_validation(modeling: StageResult, correction: StageResult) -> StageRes
             "Score validé hors échantillon",
             "oui" if score is not None else "non",
             ("Validation croisée : chaque score est mesuré sur des lignes non vues. "
-             "Les corrections du jeu ont été choisies sur toutes les lignes, "
-             "ce qui peut rendre le score légèrement optimiste."),
+             + ("Les corrections (imputation, transformations) sont apprises dans chaque pli, "
+                "sans jamais voir les lignes de test."
+                if in_folds else
+                "Les corrections du jeu ont été choisies sur toutes les lignes, "
+                "ce qui peut rendre le score légèrement optimiste.")),
         ],
         [
             "Fuite d'information",

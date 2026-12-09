@@ -37,6 +37,8 @@ from app.core.pipeline.stages.stage_exploration import (
     stage_understand,
     stage_univariate,
 )
+from app.core.protocols import group_column
+from app.core.protocols.replay import fold_base
 from app.core.pipeline.stages.stage_modeling import (
     stage_modeling,
 )
@@ -59,6 +61,10 @@ def run_pipeline(
     working, schema = apply_schema(df, declared)
     set_current_schema(schema)
     working = sort_by_time(working, schema)
+    # La colonne de groupe (client, agence) sert au protocole groupé, même si
+    # c'est un identifiant retiré des variables explicatives.
+    group_name = group_column(working, target) if target else None
+    groups = working[group_name] if group_name else None
     # Les identifiants ne participent a aucune analyse.
     working = working[analysable_columns(working, schema)]
 
@@ -114,6 +120,7 @@ def run_pipeline(
     yield emit(stage_diagnostics(working, target, is_timeseries), t0)
 
     t0 = time.time()
+    before_correction = working
     correction, working = stage_correction(
         working, target, is_timeseries, max_iterations, allow_aggressive
     )
@@ -132,8 +139,11 @@ def run_pipeline(
     yield emit(after, t0)
 
     t0 = time.time()
+    fold = fold_base(before_correction, correction.data, {
+        "target": target, "groups": groups.loc[before_correction.index] if groups is not None else None,
+        "group_name": group_name, "corrected_rows": len(working)}) if target else None
     modeling = stage_modeling(
-        working, target, problem_type, correction.data.get("modeling_flags", [])
+        working, target, problem_type, correction.data.get("modeling_flags", []), fold=fold
     )
     yield emit(modeling, t0)
 

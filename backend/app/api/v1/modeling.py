@@ -48,6 +48,7 @@ def train_models(dataset_id):
             "data_split": results.get("data_split"),
             "diagnostics": results.get("diagnostics", {}),
             "information_contract": results.get("information_contract"),
+            "protocols": results.get("protocols"),
         }
 
         return jsonify(response)
@@ -78,6 +79,7 @@ def get_model_results(dataset_id):
         "data_split": results.get("data_split"),
         "diagnostics": results.get("diagnostics", {}),
         "information_contract": results.get("information_contract"),
+        "protocols": results.get("protocols"),
     }
     return jsonify(response)
 

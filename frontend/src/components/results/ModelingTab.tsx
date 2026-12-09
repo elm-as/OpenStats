@@ -32,6 +32,7 @@ export function ModelingTab(props: {
         ranking={ranking}
         baselines={result.baselines}
         information_contract={result.information_contract}
+        protocols={result.protocols}
         diagnostics={result.diagnostics}
         data_split={result.data_split}
       />

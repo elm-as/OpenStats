@@ -45,6 +45,19 @@ Constat de la revue (captures 1440 × 860, jeu `openstats_clients`) : les écran
 | B4 | Export fidèle | Export de Flux | Le script reprend variables, encodage, protocole et modèle, puis est rejoué pour comparer le score |
 | B5 | Décision chiffrée | Onglet du résultat de classification ou de régression | Calibration (Platt, isotonique), seuil (Youden, coûts), profit par politique, top-k, intervalles conformes |
 
+### B3 fait en partie (2026-12-09)
+
+Domaine `app/core/protocols`.
+
+- Corrections apprises dans chaque pli : la méthodologie ne rejoue avant la validation que les corrections structurelles (lignes retirées, modalités recodées, colonnes retirées) ; imputation et transformations sont apprises sur le pli d'entraînement puis rejouées sur le pli de test (interpolation monotone, plafonnement aux bords). La validation ne dit plus que les corrections ont été choisies sur toutes les lignes.
+- Comparateur de protocoles : le meilleur modèle est réévalué en découpage aléatoire, par groupe (unité d'observation répétée : client, agence… ; jamais une région ou un pays) et chronologique (date, même écrite en texte). Conclusion sous le verdict et onglet « Protocoles » dans Analyser, tableau dans la méthodologie. Sur le panel de démo, régression du chiffre d'affaires : R² 0,538 en aléatoire, 0,497 par agence, 0,503 en chronologique ; OpenStats conseille d'annoncer le score par groupe.
+
+- Diagnostic de classification : le meilleur classifieur est comparé à la classe majoritaire sur l'exactitude et l'AUC ; quand une classe domine, le verdict dit de juger sur l'AUC.
+
+Audit complet après B1 à B3 (`docs/audits/audit-catalogue-2026-12-apres-b3.json`) : 141 cas OK sur 142 ; le modèle de churn n'utilise plus `duree_relation_observee`, seul manquait le diagnostic de classification, ajouté depuis : la famille « modéliser » rejouée passe à 13 cas OK sur 13, soit 142 sur 142 pour le catalogue. Pièges : 1 OK, 5 détectés, 5 partiels, 1 raté (fidélité du code exporté, B4).
+
+Reste pour B3 : pseudo temps réel (fenêtre glissante avec réentraînement) et tests de Diebold-Mariano et Clark-West pour comparer des prévisions.
+
 ### B2 fait (2026-12-08)
 
 Colonne « Connue » du Dictionnaire (Avant, Après, ou rien) enregistrée dans `datasets.information_contract` ; routes `GET` et `PUT /datasets/<id>/information-contract`. Toute modélisation (route `model/train`, Analyser, Flux) retire d'abord les variables connues après l'événement et le dit sous le verdict.
