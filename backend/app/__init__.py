@@ -207,8 +207,16 @@ def create_app(config_class=Config):
             # PostgreSQL : le schéma vient uniquement des migrations Alembic.
             # Un échec arrête le démarrage : compléter en silence avec
             # create_all() cacherait un schéma faux en production.
+            # Plusieurs processus demarrent ensemble (gunicorn, worker) : un
+            # verrou PostgreSQL fait passer les migrations une seule fois a la fois.
             from flask_migrate import upgrade as _migrate_upgrade
-            _migrate_upgrade()
+            from sqlalchemy import text as _text
+            with db.engine.connect() as _verrou:
+                _verrou.execute(_text("SELECT pg_advisory_lock(727001)"))
+                try:
+                    _migrate_upgrade()
+                finally:
+                    _verrou.execute(_text("SELECT pg_advisory_unlock(727001)"))
             app.logger.info("Migrations appliquées via flask db upgrade")
 
         _ensure_legacy_schema_compatibility(app)
