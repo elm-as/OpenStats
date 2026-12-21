@@ -8,6 +8,7 @@ import CommandPalette, { type Command } from './CommandPalette';
 import StatusBar, { StatusProvider } from './StatusBar';
 import { useWorkspace } from './useWorkspace';
 import { PinnedDrawer } from './PinnedDrawer';
+import AuthDialog from '../auth/AuthDialog';
 import type { RootState } from '../../store';
 import { togglePinnedDrawer } from '../../store/slices/pinnedNotesSlice';
 
@@ -273,6 +274,7 @@ export default function AppShell() {
         />
 
         <PinnedDrawer />
+        <AuthDialog />
       </div>
     </StatusProvider>
   );

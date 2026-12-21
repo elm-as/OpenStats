@@ -1,6 +1,8 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { API_V1_BASE, buildApiHeaders } from '../lib/apiBase';
-import { SAAS_MODE, logout } from '../lib/saas';
+import { SAAS_MODE, isLoggedIn } from '../lib/saas';
+import { setAuthToken } from '../lib/apiBase';
+import { demanderCompte, estUneAction } from '../lib/authGate';
 import type { DatasetSummary, JobStatus } from '../types';
 
 export type PaginatedDatasets = {
@@ -82,9 +84,22 @@ async function attendreTache(jobId: string, api: Parameters<typeof requete>[1], 
 }
 
 const requeteAvecSession: typeof requete = async (args, api, extra) => {
+  const methode = typeof args === 'string' ? 'GET' : args.method;
+  // Visite sans compte : une action ouvre l'inscription, sans appeler le serveur.
+  if (SAAS_MODE && !isLoggedIn() && estUneAction(methode)) {
+    demanderCompte('action');
+    return { error: { status: 401, data: { code: 'auth_required', error: 'Créez un compte gratuit pour continuer.' } } };
+  }
   const result = await requete(args, api, extra);
-  // En ligne, une session expirée renvoie vers l'écran de connexion.
-  if (SAAS_MODE && result.error?.status === 401) logout();
+  if (SAAS_MODE && result.error?.status === 401) {
+    // Session expirée : on propose de se reconnecter sur place.
+    if (isLoggedIn()) {
+      setAuthToken(null);
+      demanderCompte('session');
+    } else if (estUneAction(methode)) {
+      demanderCompte('action');
+    }
+  }
   const differe = result.data as { job_id?: string; differe?: boolean } | undefined;
   if (SAAS_MODE && result.meta?.response?.status === 202 && differe?.differe && differe.job_id) {
     return attendreTache(differe.job_id, api, extra);
