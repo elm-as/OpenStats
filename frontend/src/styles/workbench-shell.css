@@ -417,3 +417,6 @@
 .os-exemple-texte { font-size: var(--ui-fs-xs); color: var(--ui-text-muted); line-height: 1.4; }
 .os-exemples-erreur { margin: 8px 0 0; color: var(--ui-danger); font-size: var(--ui-fs-sm); }
 .os-exemples-note { margin: 8px 0 0; font-size: var(--ui-fs-xs); color: var(--ui-text-faint); }
+
+.os-report-formule { margin: 6px 0 0; font-size: var(--ui-fs-xs); color: var(--ui-text-muted); line-height: 1.45; }
+.os-report-formule a { color: var(--ui-accent-text); text-decoration: underline; }

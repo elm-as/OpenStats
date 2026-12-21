@@ -81,3 +81,5 @@ class Report:
     essentials: list[str]
     sections: list[Section]
     software: str = ""
+    # Texte en filigrane sur chaque page du PDF (formule gratuite).
+    filigrane: str = ""

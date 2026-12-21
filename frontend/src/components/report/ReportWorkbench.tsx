@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertTriangle, FileDown, FileText, Globe, GraduationCap, Loader2, RefreshCw, X } from 'lucide-react';
+import { AlertTriangle, Lock, FileDown, FileText, Globe, GraduationCap, Loader2, RefreshCw, X } from 'lucide-react';
 import { Field, Input } from '../ui';
 import {
   useDownloadReportMutation,
@@ -9,6 +9,9 @@ import {
   type ReportFormat,
 } from '../../store/endpoints/reportEndpoints';
 import { PoigneeLargeur } from '../ui/PoigneeLargeur';
+import { Link } from 'react-router-dom';
+import { useGetEspaceQuery } from '../../store/endpoints/compteEndpoints';
+import { SAAS_MODE, isLoggedIn } from '../../lib/saas';
 
 interface Props {
   datasetId: string;
@@ -39,6 +42,9 @@ function saveBlob(blob: Blob, filename: string) {
  * réellement lancées sur le jeu actif.
  */
 export default function ReportWorkbench({ datasetId, datasetName }: Props) {
+  // Formule gratuite : seul le PDF verrouillé, avec filigrane, est proposé.
+  const { data: espace } = useGetEspaceQuery(undefined, { skip: !SAAS_MODE || !isLoggedIn() });
+  const pdfSeul = SAAS_MODE && (!isLoggedIn() || espace?.formule.cle === 'decouverte');
   const [draftTitle, setDraftTitle] = useState('');
   const [title, setTitle] = useState('');
   const preview = useGetReportPreviewQuery({ id: datasetId, title: title || undefined }, { refetchOnMountOrArgChange: true });
@@ -117,20 +123,27 @@ export default function ReportWorkbench({ datasetId, datasetName }: Props) {
           {error && <p className="os-chart-error" role="alert"><AlertTriangle aria-hidden="true" />{error}</p>}
           {FORMATS.map(({ key, label, hint, icon: Icon }) => {
             const busy = isDownloading && originalArgs?.format === key;
+            const verrouille = pdfSeul && key !== 'pdf';
             return (
               <button
                 key={key}
                 type="button"
                 className={`ui-btn ui-focusable ${key === 'pdf' ? 'ui-btn-primary' : ''}`}
-                disabled={isDownloading || !preview.data}
+                disabled={isDownloading || !preview.data || verrouille}
                 onClick={() => exportAs(key)}
-                title={hint}
+                title={verrouille ? 'Inclus dans les formules Étudiant et Pro' : hint}
               >
-                {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Icon aria-hidden="true" />}
+                {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : verrouille ? <Lock aria-hidden="true" /> : <Icon aria-hidden="true" />}
                 {label}
               </button>
             );
           })}
+          {pdfSeul && (
+            <p className="os-report-formule">
+              Formule Découverte : PDF avec filigrane, non modifiable. Word et HTML sont inclus
+              dans les formules Étudiant et Pro. <Link to="/settings">Voir les formules</Link>
+            </p>
+          )}
         </div>
         <PoigneeLargeur variable="--os-w-rapport" defaut={300} max={520} decalage={10} label="Régler la largeur des réglages du rapport" />
       </aside>

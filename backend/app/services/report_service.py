@@ -45,11 +45,26 @@ def _mention_formule() -> str:
     return MENTION_DECOUVERTE if limites(user.id).get("mention_rapport") else ""
 
 
+FILIGRANE = "Formule gratuite"
+FORMATS_MODIFIABLES = ("docx", "memoire", "html")
+
+
+class FormuleInsuffisante(PermissionError):
+    """Format réservé aux formules payantes."""
+
+
 def _render(report, fmt: str) -> bytes:
     mention = _mention_formule()
     if mention:
+        # Un document modifiable permettrait d'effacer la mention : PDF verrouillé seulement.
+        if fmt in FORMATS_MODIFIABLES:
+            raise FormuleInsuffisante(
+                "Les exports Word et HTML sont inclus dans les formules Étudiant et Pro. "
+                "La formule Découverte exporte le rapport en PDF."
+            )
         from app.core.report.model import Paragraph, Section
         report.sections.append(Section("À propos de ce rapport", [Paragraph(mention)]))
+        report.filigrane = FILIGRANE
     if fmt == "pdf":
         from app.core.report.render_pdf import render_pdf
         return render_pdf(report)
