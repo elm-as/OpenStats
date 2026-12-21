@@ -203,9 +203,45 @@ def render_pdf(report: Report) -> bytes:
         canvas.restoreState()
 
     buf = io.BytesIO()
+    options = {}
+    if report.filigrane:
+        # PDF verrouillé : lecture et impression permises, modification interdite.
+        import secrets
+        from reportlab.lib.pdfencrypt import StandardEncryption
+        options["encrypt"] = StandardEncryption(
+            "", ownerPassword=secrets.token_hex(16), canPrint=1, canModify=0, canCopy=0, canAnnotate=0,
+        )
     doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=MARGIN, rightMargin=MARGIN, topMargin=2.1 * cm,
-                            bottomMargin=2 * cm, title=report.title, author="OpenStats", subject=report.source)
-    doc.build(story, onFirstPage=page, onLaterPages=page)
+                            bottomMargin=2 * cm, title=report.title, author="OpenStats", subject=report.source,
+                            **options)
+    if report.filigrane:
+        doc.build(story, onFirstPage=page, onLaterPages=page, canvasmaker=_canevas_filigrane(report.filigrane))
+    else:
+        doc.build(story, onFirstPage=page, onLaterPages=page)
     return buf.getvalue()
+
+
+def _canevas_filigrane(texte: str):
+    """Canevas qui pose le filigrane par-dessus le contenu, à la fin de chaque page."""
+    from reportlab.pdfgen.canvas import Canvas
+
+    class CanevasFiligrane(Canvas):
+        def showPage(self):
+            self.saveState()
+            self.setFillColorRGB(0.85, 0.1, 0.1, alpha=0.16)
+            largeur, hauteur = A4
+            self.translate(largeur / 2, hauteur / 2)
+            self.rotate(45)
+            self.setFont("Sans", 54)
+            self.drawCentredString(0, 30, "OpenStats")
+            self.setFont("Sans", 26)
+            self.drawCentredString(0, -20, texte)
+            self.setFont("Sans", 14)
+            for y in (-hauteur * 0.55, hauteur * 0.55):
+                self.drawCentredString(0, y, f"{texte} · {texte}")
+            self.restoreState()
+            super().showPage()
+
+    return CanevasFiligrane
 
 

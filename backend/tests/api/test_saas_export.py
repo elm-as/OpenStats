@@ -108,17 +108,40 @@ def test_rapport_apres_analyse_auto_avec_transformations():
     assert _cleaning_lines(bundle) == ["remove_duplicates", "prix : Standardisation (Z-score)"]
 
 
+def _jeu(c, h):
+    return c.post("/api/v1/datasets/upload", data={"file": (io.BytesIO(b"x,y\n1,2\n3,4\n5,7\n"), "v.csv")},
+                  headers=h, content_type="multipart/form-data").get_json()["dataset_id"]
+
+
 def _rapport_html(c, h):
-    ds = c.post("/api/v1/datasets/upload", data={"file": (io.BytesIO(b"x,y\n1,2\n3,4\n5,7\n"), "v.csv")},
-                headers=h, content_type="multipart/form-data").get_json()["dataset_id"]
-    rep = c.post(f"/api/v1/datasets/{ds}/report/professional/html", json={}, headers=h)
+    rep = c.post(f"/api/v1/datasets/{_jeu(c, h)}/report/professional/html", json={}, headers=h)
     assert rep.status_code == 200, rep.get_data(as_text=True)[:300]
     return rep.get_data(as_text=True)
 
 
-def test_rapport_decouverte_porte_la_mention(c):
+def test_decouverte_pas_de_format_modifiable(c):
     h, _ = _compte(c)
-    assert "formule Découverte" in _rapport_html(c, h)
+    ds = _jeu(c, h)
+    for fmt in ("docx", "memoire", "html", "pptx"):
+        rep = c.post(f"/api/v1/datasets/{ds}/report/professional/{fmt}", json={}, headers=h)
+        assert rep.status_code == 403, fmt
+        assert rep.get_json()["code"] == "formule_requise"
+        rep.close()  # libère la place de calcul, comme le serveur en fin de réponse
+
+
+def test_decouverte_pdf_filigrane_et_verrouille(c):
+    h, _ = _compte(c)
+    rep = c.post(f"/api/v1/datasets/{_jeu(c, h)}/report/professional/pdf", json={}, headers=h)
+    assert rep.status_code == 200
+    pdf = rep.get_data()
+    assert b"/Encrypt" in pdf  # modification interdite
+
+
+def test_pdf_payant_sans_verrou(c):
+    h, uid = _compte(c)
+    accorder(uid, "etudiant", 30)
+    rep = c.post(f"/api/v1/datasets/{_jeu(c, h)}/report/professional/pdf", json={}, headers=h)
+    assert rep.status_code == 200 and b"/Encrypt" not in rep.get_data()
 
 
 def test_rapport_formule_payante_sans_mention(c):

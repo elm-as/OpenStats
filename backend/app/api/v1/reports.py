@@ -30,6 +30,8 @@ def _send_report(dataset_id: str, fmt: str, title: str | None = None, figures: l
         path, filename, mime = dataset_report(dataset_id, fmt, title=title, figures=figures, bundle=bundle)
     except LookupError as e:
         return jsonify({"error": str(e)}), 404
+    except PermissionError as e:
+        return jsonify({"error": str(e), "code": "formule_requise"}), 403
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
     except Exception as e:
@@ -123,6 +125,11 @@ def professional_report(dataset_id, fmt):
     if fmt != "pptx":
         body = request.get_json(silent=True) or {}
         return _send_report(dataset_id, fmt, body.get("title"), body.get("figures"), body.get("steps"))
+
+    from app.services.report_service import _mention_formule
+    if _mention_formule():
+        return jsonify({"error": "L'export PowerPoint est inclus dans les formules Étudiant et Pro.",
+                        "code": "formule_requise"}), 403
 
     ds = dataset_manager.get(dataset_id)
     if ds is None:
