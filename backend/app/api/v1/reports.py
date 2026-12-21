@@ -118,8 +118,8 @@ def professional_report(dataset_id, fmt):
     Formats : pdf | docx | pptx
     """
     fmt = (fmt or "").lower()
-    if fmt not in ("pdf", "docx", "pptx", "html"):
-        return jsonify({"error": f"Format '{fmt}' non supporté. Utilisez pdf, docx, html ou pptx."}), 400
+    if fmt not in ("pdf", "docx", "memoire", "pptx", "html"):
+        return jsonify({"error": f"Format '{fmt}' non supporté. Utilisez pdf, docx, memoire, html ou pptx."}), 400
     if fmt != "pptx":
         body = request.get_json(silent=True) or {}
         return _send_report(dataset_id, fmt, body.get("title"), body.get("figures"), body.get("steps"))

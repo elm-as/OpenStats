@@ -1,6 +1,6 @@
 import { baseApi } from '../baseApi';
 
-export type ReportFormat = 'pdf' | 'docx' | 'html';
+export type ReportFormat = 'pdf' | 'docx' | 'memoire' | 'html';
 
 export interface ReportFigure {
   id: string;

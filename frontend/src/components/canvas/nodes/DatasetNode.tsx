@@ -4,7 +4,7 @@ import { Database, Upload, Link, Server, Loader2, CheckCircle2, XCircle, FileTex
 import { useListDatasetsQuery, useUploadDatasetMutation } from '../../../store/api';
 import { CanvasNodeData, NodeShell, NodeLabel, NodeSelect, NodeInput, useNodeUpdate } from './_shared';
 
-const ALLOWED_EXT = '.csv,.xlsx,.xls,.json,.jsonl,.parquet,.tsv';
+const ALLOWED_EXT = '.csv,.xlsx,.xls,.sav,.zsav,.dta,.json,.jsonl,.parquet,.tsv';
 const EXT_LABELS = 'CSV, XLSX, XLS, JSON, JSONL, Parquet, TSV';
 
 export function DatasetNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
