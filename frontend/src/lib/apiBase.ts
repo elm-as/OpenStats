@@ -1,3 +1,4 @@
+import { demanderCompte, estUneAction } from './authGate';
 /**
  * Normalise l'URL de l'API pour éviter les erreurs en production (ex: valeur sans "https://").
  * - Si VITE_API_URL est vide: on reste en relatif (utile avec le proxy Vite en local).
@@ -118,6 +119,13 @@ export function buildApiHeaders(extra?: HeadersInit): Headers {
  * garantit la résolution d'URL en mode Electron (`file://`) et l'authentification locale.
  */
 export function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  if (import.meta.env.VITE_SAAS_MODE === 'true' && !getAuthToken() && estUneAction(init.method)) {
+    demanderCompte('action');
+    return Promise.resolve(new Response(
+      JSON.stringify({ code: 'auth_required', error: 'Créez un compte gratuit pour continuer.' }),
+      { status: 401, headers: { 'Content-Type': 'application/json' } },
+    ));
+  }
   return fetch(resolveApiV1Url(path), {
     ...init,
     headers: buildApiHeaders(init.headers),

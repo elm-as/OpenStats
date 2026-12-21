@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Gauge } from 'lucide-react';
-import { SAAS_MODE } from '../../lib/saas';
+import { SAAS_MODE, isLoggedIn } from '../../lib/saas';
+import { demanderCompte } from '../../lib/authGate';
 import { useGetEspaceQuery } from '../../store/endpoints/compteEndpoints';
 
 /** « 12 min », « 1 h 05 », « 5 h ». */
@@ -17,7 +18,20 @@ export function enDuree(minutes: number): string {
  * et projets. Passe à l'orange à 80 %, au rouge quand une limite est atteinte.
  */
 export function CompteurFormule() {
-  const { data } = useGetEspaceQuery(undefined, { skip: !SAAS_MODE, pollingInterval: 60_000 });
+  const connecte = isLoggedIn();
+  const { data } = useGetEspaceQuery(undefined, { skip: !SAAS_MODE || !connecte, pollingInterval: 60_000 });
+  if (SAAS_MODE && !connecte) {
+    return (
+      <div className="os-visite">
+        <button type="button" className="os-visite-lien ui-focusable" onClick={() => demanderCompte('manuel', 'connexion')}>
+          Se connecter
+        </button>
+        <button type="button" className="os-visite-cta ui-focusable" onClick={() => demanderCompte('manuel', 'inscription')}>
+          Créer un compte gratuit
+        </button>
+      </div>
+    );
+  }
   if (!SAAS_MODE || !data) return null;
 
   const { formule: f, calcul_minutes_mois: min, calcul_max_minutes_mois: maxMin } = data;
