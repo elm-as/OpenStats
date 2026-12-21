@@ -14,7 +14,7 @@ interface Props {
   onUploaded: (datasetId: string) => void;
 }
 
-const ACCEPTED_FORMATS = ['CSV', 'XLSX', 'XLS', 'JSON', 'JSONL', 'Parquet'] as const;
+const ACCEPTED_FORMATS = ['CSV', 'XLSX', 'XLS', 'SPSS (.sav)', 'Stata (.dta)', 'JSON', 'JSONL', 'Parquet'] as const;
 
 function resolveUploadErrorMessage(err: unknown): string {
   const obj = err as { status?: string | number; data?: { error?: string }; error?: string } | undefined;
@@ -38,7 +38,7 @@ function resolveRejectionMessage(rejections: FileRejection[], maxMo: number, for
   }
   if (firstError.code === 'too-many-files') return 'Veuillez importer un seul fichier à la fois.';
   if (firstError.code === 'file-invalid-type') {
-    return 'Extension non prise en charge. Formats acceptés : CSV, XLSX, XLS, JSON, JSONL, Parquet.';
+    return 'Extension non prise en charge. Formats acceptés : CSV, XLSX, XLS, SPSS (.sav), Stata (.dta), JSON, JSONL, Parquet.';
   }
   return firstError.message;
 }
@@ -101,7 +101,9 @@ export default function FileUpload({ onUploaded }: Props) {
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
       'application/json': ['.json', '.jsonl'],
       'application/vnd.apache.parquet': ['.parquet'],
-      'application/octet-stream': ['.parquet', '.csv', '.xlsx'],
+      'application/x-spss-sav': ['.sav', '.zsav'],
+      'application/x-stata-dta': ['.dta'],
+      'application/octet-stream': ['.parquet', '.csv', '.xlsx', '.sav', '.zsav', '.dta'],
     },
     maxFiles: 1,
     maxSize: maxMo * 1024 * 1024,

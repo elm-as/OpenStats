@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import ModuleFrame from '../components/shell/ModuleFrame';
 import FileUpload from '../components/dataset/FileUpload';
+import ExemplesDonnees from '../components/dataset/ExemplesDonnees';
 
 const EN_LIGNE = import.meta.env.VITE_SAAS_MODE === 'true';
 
@@ -16,7 +17,7 @@ export default function ImportPage() {
       <div className="os-welcome">
         <h2 className="os-welcome-title">Commencez par vos données</h2>
         <p className="os-welcome-text">
-          Déposez un fichier CSV, Excel, JSON ou Parquet. OpenStats détecte le type de chaque variable,
+          Déposez un fichier CSV, Excel, SPSS, Stata, JSON ou Parquet. OpenStats détecte le type de chaque variable,
           puis vous vérifiez le dictionnaire avant d’analyser.
           {EN_LIGNE
             ? ' Vos données restent privées : vous seul y avez accès.'
@@ -25,6 +26,7 @@ export default function ImportPage() {
         <FileUpload
           onUploaded={id => navigate(`/data/dictionnaire?dataset=${encodeURIComponent(id)}&nouveau=1`)}
         />
+        <ExemplesDonnees />
       </div>
     </ModuleFrame>
   );

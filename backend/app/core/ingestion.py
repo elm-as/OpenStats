@@ -20,6 +20,11 @@ MAGIC_BYTES: dict[str, list[bytes]] = {
     "json": [],
     "jsonl": [],
     "parquet": [b"PAR1"],
+    # SPSS : $FL2 (sav), $FL3 (zsav compresse).
+    "sav": [b"$FL2", b"$FL3"],
+    "zsav": [b"$FL3"],
+    # Stata 13 et plus : en-tete XML. Les versions plus anciennes sont verifiees a part.
+    "dta": [b"<stata_dta>"],
 }
 
 
@@ -48,6 +53,9 @@ def validate_file_magic(filepath: str, allowed_extensions: set[str]) -> bool:
 
     with open(filepath, "rb") as f:
         header = f.read(max(len(m) for m in expected))
+    if ext == "dta" and header[:1] and 0x66 <= header[0] <= 0x73:
+        # Stata 8 a 12 : le premier octet donne la version du format.
+        return True
     return any(header.startswith(magic) for magic in expected)
 
 
@@ -218,6 +226,31 @@ class ParquetAdapter(BaseAdapter):
         return pd.read_parquet(source)
 
 
+class StatAdapter(BaseAdapter):
+    """Fichiers SPSS (.sav, .zsav) et Stata (.dta).
+
+    Les étiquettes de valeurs remplacent les codes (1 devient « Homme ») : c'est
+    ce que l'on voit dans SPSS ou Stata, et ce qu'on attend dans un tableau.
+    """
+
+    def read(self, source: str | io.BytesIO, **kwargs) -> pd.DataFrame:
+        import pyreadstat
+
+        if not isinstance(source, (str, Path)):
+            raise ValueError("Les fichiers SPSS et Stata doivent être lus depuis le disque.")
+        ext = Path(source).suffix.lstrip(".").lower()
+        lire = pyreadstat.read_dta if ext == "dta" else pyreadstat.read_sav
+        df, meta = lire(str(source), apply_value_formats=True, formats_as_category=True)
+        # Les étiquettes de variables restent consultables dans le dictionnaire.
+        df.attrs["etiquettes"] = {
+            col: lab for col, lab in zip(meta.column_names, meta.column_labels or []) if lab
+        }
+        for col in df.columns:
+            if isinstance(df[col].dtype, pd.CategoricalDtype):
+                df[col] = df[col].astype("string").astype(object)
+        return df
+
+
 # Registre des adaptateurs
 ADAPTERS = {
     "csv": CSVAdapter,
@@ -226,6 +259,9 @@ ADAPTERS = {
     "json": JSONAdapter,
     "jsonl": JSONAdapter,
     "parquet": ParquetAdapter,
+    "sav": StatAdapter,
+    "zsav": StatAdapter,
+    "dta": StatAdapter,
 }
 
 

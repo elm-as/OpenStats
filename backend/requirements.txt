@@ -75,3 +75,4 @@ duckdb>=0.9.0
 numexpr>=2.8.0
 prophet>=1.1.0
 sentry-sdk[flask]>=2.0
+pyreadstat>=1.2

@@ -21,6 +21,8 @@ FORMATS = {
     "pdf": ("application/pdf", "pdf"),
     "docx": ("application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx"),
     "html": ("text/html", "html"),
+    # Word mis en page pour un mémoire : Times 12, interligne 1,5, sommaire.
+    "memoire": ("application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx"),
 }
 
 
@@ -51,9 +53,9 @@ def _render(report, fmt: str) -> bytes:
     if fmt == "pdf":
         from app.core.report.render_pdf import render_pdf
         return render_pdf(report)
-    if fmt == "docx":
+    if fmt in ("docx", "memoire"):
         from app.core.report.render_docx import render_docx
-        return render_docx(report)
+        return render_docx(report, memoire=fmt == "memoire")
     from app.core.report.render_html import render_html
     return render_html(report).encode("utf-8")
 
@@ -137,7 +139,7 @@ def dataset_report(dataset_id: str, fmt: str, title: str | None = None,
                    figures: list[dict] | None = None, bundle: dict | None = None) -> tuple[str, str, str]:
     """Rapport complet d'un jeu de données. Renvoie (chemin, nom de fichier, type MIME)."""
     if fmt not in FORMATS:
-        raise ValueError(f"Format « {fmt} » non pris en charge : pdf, docx ou html.")
+        raise ValueError(f"Format « {fmt} » non pris en charge : pdf, docx, memoire ou html.")
     report, name = build_dataset_report(dataset_id, title, figures, bundle)
     mime, ext = FORMATS[fmt]
     path, filename = _save(dataset_id, os.path.splitext(name)[0], _render(report, fmt), ext)

@@ -29,9 +29,8 @@ def _hors_ligne():
 
 
 @api_v1_bp.route("/abonnement/offres", methods=["GET"])
-@login_required
 def offres_abonnement():
-    """Passes en vente, avec ce que chaque formule permet."""
+    """Passes en vente, avec ce que chaque formule permet. Publique : les visiteurs comparent avant de s'inscrire."""
     from app.core.formules import FORMULES, PASSES
     passes = [
         {"formule": f, "nom": FORMULES[f]["nom"], "mois": m, "prix": prix, "jours": jours,

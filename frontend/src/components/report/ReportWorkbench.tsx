@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertTriangle, FileDown, FileText, Globe, Loader2, RefreshCw, X } from 'lucide-react';
+import { AlertTriangle, FileDown, FileText, Globe, GraduationCap, Loader2, RefreshCw, X } from 'lucide-react';
 import { Field, Input } from '../ui';
 import {
   useDownloadReportMutation,
@@ -18,6 +18,7 @@ interface Props {
 const FORMATS: { key: ReportFormat; label: string; hint: string; icon: typeof FileText }[] = [
   { key: 'pdf', label: 'PDF', hint: 'Prêt à diffuser, mise en page A4', icon: FileDown },
   { key: 'docx', label: 'Word', hint: 'Modifiable, styles Word natifs', icon: FileText },
+  { key: 'memoire', label: 'Word mémoire', hint: 'Times 12, interligne 1,5, sommaire et listes des tableaux', icon: GraduationCap },
   { key: 'html', label: 'HTML', hint: 'Une seule page, figures intégrées', icon: Globe },
 ];
 
@@ -55,7 +56,7 @@ export default function ReportWorkbench({ datasetId, datasetName }: Props) {
     try {
       const blob = await download({ id: datasetId, format, title: title || undefined }).unwrap();
       const stem = datasetName.replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_') || 'rapport';
-      saveBlob(blob, `rapport_${stem}.${format}`);
+      saveBlob(blob, `rapport_${stem}.${format === 'memoire' ? 'docx' : format}`);
     } catch (err: any) {
       setError(err?.data?.error || 'L’export du rapport a échoué.');
     }
