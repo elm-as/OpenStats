@@ -24,7 +24,8 @@
 }
 .os-auth-marque { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
 .os-auth-marque img { border-radius: 7px; background: rgba(255, 255, 255, 0.14); padding: 2px; }
-.os-auth-slogan { font-size: 22px; line-height: 1.3; font-weight: 650; letter-spacing: -0.01em; margin: 6px 0 0; }
+/* Couleur explicite : la règle globale des paragraphes la rendrait sombre sur bleu. */
+.os-auth-slogan { color: #fff; font-size: 22px; line-height: 1.3; font-weight: 650; letter-spacing: -0.01em; margin: 6px 0 0; }
 .os-auth-atouts { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .os-auth-atouts li { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.45; opacity: 0.95; }
 .os-auth-puce {

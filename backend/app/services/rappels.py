@@ -15,7 +15,7 @@ from flask import current_app
 
 from app.core.formules import FORMULES, PAYANTES, _aware
 from app.extensions import db
-from app.services.mailer import envoyer_email
+from app.services.mailer import EnvoiImpossible, envoyer_email
 
 PALIERS = (7, 1)
 
@@ -64,9 +64,13 @@ def envoyer_rappels(maintenant: datetime | None = None) -> int:
         if user is None or not user.email:
             continue
         sujet, texte = _texte(a.formule, fin, max(1, math.ceil(restant.total_seconds() / 86400)))
-        envoyer_email(user.email, sujet, texte)
+        try:
+            envoyer_email(user.email, sujet, texte)
+        except EnvoiImpossible:
+            current_app.logger.exception("Rappel non envoyé au compte %s, nouvel essai demain", user.id)
+            continue
         deja |= {str(p) for p in PALIERS if p >= palier}  # un rappel tardif vaut les précédents
         a.rappels = ",".join(sorted(deja, key=int, reverse=True))
+        db.session.commit()  # un par un : une panne ensuite ne fait pas renvoyer celui-ci
         envoyes += 1
-    db.session.commit()
     return envoyes

@@ -3,6 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { Building2, LineChart, Users, Loader2 } from 'lucide-react';
 import { apiFetch, getAuthToken } from '../../lib/apiBase';
 import { SAAS_MODE } from '../../lib/saas';
+import { useAppDispatch } from '../../hooks';
+import { baseApi } from '../../store/baseApi';
+import { setCurrentDataset } from '../../store/slices/datasetSlice';
 
 const EXEMPLES = [
   { cle: 'clients', icone: Users, titre: 'Clients d’une banque', texte: 'Comparer, expliquer et prédire le départ des clients.' },
@@ -16,6 +19,7 @@ const CLE_ATTENTE = 'openstats:exemple-en-attente';
 /** Trois jeux fictifs pour essayer OpenStats sans fichier à soi. */
 export default function ExemplesDonnees() {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
   const [enCours, setEnCours] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
 
@@ -32,6 +36,9 @@ export default function ExemplesDonnees() {
         return;
       }
       localStorage.removeItem(CLE_ATTENTE);
+      // Appel hors RTK Query : sans ceci, la liste des jeux reste celle d'avant.
+      dispatch(baseApi.util.invalidateTags(['Dataset']));
+      dispatch(setCurrentDataset(data.dataset_id));
       navigate(`/data/dictionnaire?dataset=${encodeURIComponent(data.dataset_id)}&nouveau=1`);
     } finally {
       setEnCours(null);

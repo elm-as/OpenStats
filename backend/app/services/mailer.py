@@ -4,9 +4,14 @@ Sans SMTP_HOST configuré, le message est seulement écrit dans les logs (dével
 """
 
 import smtplib
+import ssl
 from email.message import EmailMessage
 
 from flask import current_app
+
+
+class EnvoiImpossible(RuntimeError):
+    """Serveur d'e-mails injoignable, ou message refusé."""
 
 
 def envoyer_email(destinataire: str, sujet: str, texte: str) -> None:
@@ -22,8 +27,11 @@ def envoyer_email(destinataire: str, sujet: str, texte: str) -> None:
     msg["Subject"] = sujet
     msg.set_content(texte)
 
-    with smtplib.SMTP(hote, cfg.get("SMTP_PORT", 587), timeout=15) as smtp:
-        smtp.starttls()
-        if cfg.get("SMTP_USER"):
-            smtp.login(cfg["SMTP_USER"], cfg.get("SMTP_PASSWORD", ""))
-        smtp.send_message(msg)
+    try:
+        with smtplib.SMTP(hote, cfg.get("SMTP_PORT", 587), timeout=15) as smtp:
+            smtp.starttls(context=ssl.create_default_context())
+            if cfg.get("SMTP_USER"):
+                smtp.login(cfg["SMTP_USER"], cfg.get("SMTP_PASSWORD", ""))
+            smtp.send_message(msg)
+    except (OSError, smtplib.SMTPException) as e:
+        raise EnvoiImpossible(str(e)) from e

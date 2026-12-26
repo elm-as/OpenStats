@@ -16,8 +16,8 @@
 .os-report-figs .ui-btn-icon { width: 24px; height: 24px; }
 .os-report-figs svg { width: 13px; height: 13px; }
 
-.os-report-export { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--ui-border); }
-.os-report-export .os-chart-error { grid-column: 1 / -1; }
+.os-report-export { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--ui-border); }
+.os-report-export .os-chart-error, .os-report-export .os-report-formule { grid-column: 1 / -1; }
 .os-report-export .ui-btn { justify-content: center; height: 36px; font-size: 13px; font-weight: 650; }
 .os-report-export svg { width: 15px; height: 15px; }
 
