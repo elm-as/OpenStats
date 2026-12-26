@@ -7,6 +7,7 @@ import {
   MiniMap,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
+import { Plus } from 'lucide-react';
 
 import Sidebar from './Sidebar';
 import TemplateSelector from './TemplateSelector';
@@ -29,6 +30,10 @@ import { getCanvasSessionSnapshot, saveCanvasLogs } from './canvasSessionStore';
 
 export { nodeTypes, edgeTypes };
 
+/** Même seuil que `styles/telephone.css`. */
+const estTelephone = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(max-width: 720px)').matches === true;
+
 function DnDFlow() {
   const isLight = useCurrentTheme() === 'light';
   const [selectedResultNode, setSelectedResultNode] = useState<{
@@ -39,7 +44,8 @@ function DnDFlow() {
   } | null>(null);
 
   const [logs, setLogs] = useState<LogEntry[]>(() => getCanvasSessionSnapshot().logs);
-  const [showMiniMap, setShowMiniMap] = useState(true);
+  const [showMiniMap, setShowMiniMap] = useState(() => !estTelephone());
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   useEffect(() => {
@@ -137,13 +143,21 @@ function DnDFlow() {
 
   return (
     <div
-      className="flex h-full min-h-0 w-full"
+      className="os-flux relative flex h-full min-h-0 w-full"
       style={{ background: 'var(--ui-bg-app)', color: 'var(--ui-text)' }}
     >
-      <Sidebar />
+      <Sidebar
+        isOpen={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        onAdd={type => {
+          history.takeSnapshot();
+          graph.addBlock(type);
+          setPaletteOpen(false);
+        }}
+      />
       <div className="flex-1 h-full flex flex-col min-w-0 relative" ref={graph.reactFlowWrapper}>
         <div
-          className="ui-panel shrink-0 flex items-center justify-between gap-2 px-3 z-20"
+          className="os-flux-barre ui-panel shrink-0 flex items-center justify-between gap-2 px-3 z-20"
           style={{
             minHeight: 40,
             borderRadius: 0,
@@ -153,6 +167,15 @@ function DnDFlow() {
             background: 'var(--ui-bg-panel)',
           }}
         >
+          <button
+            type="button"
+            className="ui-btn ui-focusable os-telephone"
+            onClick={() => setPaletteOpen(true)}
+            aria-expanded={paletteOpen}
+            aria-controls="palette-blocs"
+          >
+            <Plus size={14} aria-hidden="true" /> Bloc
+          </button>
           <TemplateSelector
             onSelect={(templateNodes, templateEdges) => {
               // Les positions des modèles laissent moins de place que la largeur

@@ -89,7 +89,7 @@ export default function StatusBar({ datasetLabel, rows, columns }: Props) {
 
   return (
     <footer
-      className="flex items-center gap-3 px-2.5 shrink-0 select-none"
+      className="os-statusbar flex items-center gap-3 px-2.5 shrink-0 select-none"
       style={{
         height: 'var(--ui-statusbar-h)',
         background: 'var(--ui-bg-frame)',

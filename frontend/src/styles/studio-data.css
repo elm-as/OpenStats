@@ -120,6 +120,8 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Un en-tête aligné à droite reste au-dessus de ses chiffres. */
+.ui-table th.text-right,
 .ui-table th.ui-th-num {
   text-align: right;
   font-variant-numeric: tabular-nums;

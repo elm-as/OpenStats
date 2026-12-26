@@ -27,7 +27,7 @@ export function CompteurFormule() {
           Se connecter
         </button>
         <button type="button" className="os-visite-cta ui-focusable" onClick={() => demanderCompte('manuel', 'inscription')}>
-          Créer un compte gratuit
+          Créer un compte<span className="os-large"> gratuit</span>
         </button>
       </div>
     );

@@ -14,6 +14,7 @@ import {
   setCanvasLastTemplate,
 } from './canvasSessionStore';
 import { useFluxProjet } from './useFluxProjet';
+import { resolveEdgeStyle } from './edgeStyle';
 
 let idCounter = 1;
 const getNextId = () => `node_${idCounter++}`;
@@ -211,28 +212,6 @@ export function useCanvasGraph({ onResetPipeline }: UseCanvasGraphProps) {
     }
   }, [searchParams, getConnectedDatasetId, onNodeDataChange, onNodeDelete, setEdges, setNodes, nodes.length]);
 
-function resolveEdgeStyle(sourceType?: string): { color: string; speed: string; speedOffset: string } {
-  if (['dataset', 'cleaning', 'transform', 'computeVariable', 'typing'].includes(sourceType || '')) {
-    return { color: '#38bdf8', speed: '2s', speedOffset: '1s' };
-  }
-  if ([
-    'descriptiveNumeric',
-    'descriptiveCategorical',
-    'correlation',
-    'vif',
-    'pca',
-    'ca',
-    'mca',
-    'clustering',
-  ].includes(sourceType || '')) {
-    return { color: '#8b5cf6', speed: '3s', speedOffset: '1.5s' };
-  }
-  if (['regression', 'classification', 'timeseries', 'multivariateTimeseries', 'simulation'].includes(sourceType || '')) {
-    return { color: '#10b981', speed: '1.5s', speedOffset: '0.75s' };
-  }
-  return { color: '#f59e0b', speed: '2.5s', speedOffset: '1.25s' };
-}
-
   const onConnect = useCallback(
     (params: Connection) => {
       const sourceNode = nodes.find(n => n.id === params.source);
@@ -286,6 +265,28 @@ function resolveEdgeStyle(sourceType?: string): { color: string; speed: string; 
     [reactFlowInstance, setNodes, onNodeDataChange, onNodeDelete, getConnectedDatasetId]
   );
 
+  /** Ajoute un bloc à droite du dernier, pour qui ne peut pas le glisser. */
+  const addBlock = useCallback(
+    (type: string) => {
+      const id = getNextId();
+      setNodes(nds => {
+        const last = nds[nds.length - 1];
+        const position = last
+          ? { x: last.position.x + (last.measured?.width ?? 260) + 60, y: last.position.y }
+          : { x: 100, y: 200 };
+        return nds.concat({
+          id,
+          type,
+          position,
+          data: { onChange: onNodeDataChange, onDelete: onNodeDelete, getConnectedDatasetId },
+        });
+      });
+      // Le bloc doit être mesuré avant d'être cadré.
+      setTimeout(() => reactFlowInstance?.fitView({ nodes: [{ id }], maxZoom: 1, padding: 0.3, duration: 300 }), 80);
+    },
+    [reactFlowInstance, setNodes, onNodeDataChange, onNodeDelete, getConnectedDatasetId],
+  );
+
   const loadTemplate = useCallback(
     (templateNodes: Node[], templateEdges: Edge[]) => {
       const injectedNodes = templateNodes.map(n => ({
@@ -337,6 +338,7 @@ function resolveEdgeStyle(sourceType?: string): { color: string; speed: string; 
     onConnect,
     onDragOver,
     onDrop,
+    addBlock,
     loadTemplate,
   };
 }

@@ -164,7 +164,7 @@ export default function ResultsWizard(props: Props) {
         <SummaryCell label="Problème" value={execution.problem_type?.replace(/_/g, ' ') ?? '—'} />
       </div>
 
-      <div className="ui-panel flex flex-wrap gap-1 p-1" role="tablist">
+      <div className="os-auto-onglets ui-panel flex flex-wrap gap-1 p-1" role="tablist" aria-label="Résultats du pipeline">
         {(Object.keys(TAB_META) as ResultTab[]).map(tab => {
           const meta = TAB_META[tab];
           const Icon = meta.icon;
@@ -182,7 +182,7 @@ export default function ResultsWizard(props: Props) {
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">{meta.label}</span>
+              <span>{meta.label}</span>
             </button>
           );
         })}

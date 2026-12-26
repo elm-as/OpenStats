@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Search, HelpCircle } from 'lucide-react';
+import { ArrowLeft, Search, HelpCircle } from 'lucide-react';
 import {
   ANALYSES_DATA,
   type AnalysisDoc,
@@ -22,6 +22,8 @@ const ORDONNEES = [...ANALYSES_DATA].sort(
 export default function GuidePage() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedId, setSelectedId] = useState<string>(ORDONNEES[0]?.id ?? '');
+  // Sur téléphone, la liste et la fiche se montrent l'une après l'autre.
+  const [ficheOuverte, setFicheOuverte] = useState(false);
 
   const filteredAnalyses = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -46,9 +48,9 @@ export default function GuidePage() {
 
   return (
     <ModuleFrame title="Guide des méthodes">
-      <div className="grid grid-cols-1 lg:grid-cols-[var(--os-w-guide,300px)_minmax(0,1fr)] gap-6 items-start">
+      <div className={`os-guide${ficheOuverte ? ' is-fiche' : ''} grid grid-cols-1 lg:grid-cols-[var(--os-w-guide,300px)_minmax(0,1fr)] gap-6 items-start`}>
         <aside
-          className="ui-panel relative flex flex-col lg:sticky lg:top-0"
+          className="os-guide-liste ui-panel relative flex flex-col lg:sticky lg:top-0"
           style={{ maxHeight: 'calc(100vh - 124px)' }}
           aria-label="Liste des fiches méthodologiques"
         >
@@ -90,7 +92,7 @@ export default function GuidePage() {
                   {nouveauGroupe && <div className="os-guide-groupe">{item.categoryLabel}</div>}
                   <button
                     type="button"
-                    onClick={() => setSelectedId(item.id)}
+                    onClick={() => { setSelectedId(item.id); setFicheOuverte(true); }}
                     className="ui-focusable w-full text-left px-2.5 py-2 rounded-[var(--ui-radius-sm)] transition-colors"
                     style={{
                       background: isSelected ? 'var(--ui-bg-raised)' : 'transparent',
@@ -121,7 +123,11 @@ export default function GuidePage() {
           <PoigneeLargeur variable="--os-w-guide" defaut={300} max={560} decalage={12} label="Régler la largeur de la liste des méthodes" />
         </aside>
 
-        <section className="min-w-0">
+        <section className="os-guide-fiche min-w-0">
+          <button type="button" className="os-guide-retour ui-btn ui-focusable os-telephone" onClick={() => setFicheOuverte(false)}>
+            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            Toutes les méthodes
+          </button>
           {activeAnalysis ? (
             <AnalysisDocDetail analysis={activeAnalysis} />
           ) : (

@@ -85,19 +85,20 @@ export function CanvasActionToolbar(props: CanvasActionToolbarProps) {
         aria-haspopup="menu"
         aria-expanded={menuOpen}
         title="Plus d’actions"
+        aria-label="Plus d’actions"
       >
-        <MoreHorizontal size={14} /> Plus
+        <MoreHorizontal size={14} /> <span className="os-large">Plus</span>
       </button>
       <Menu isOpen={menuOpen} onClose={() => setMenuOpen(false)} anchor={moreRef.current} triggerRef={moreRef} entries={entries} ariaLabel="Plus d’actions" placement="bottom-end" />
 
       <span className="ui-sep" aria-hidden />
 
-      <button type="button" className="ui-btn ui-focusable" onClick={props.onOpenGlobalCodeModal} disabled={isDisabled} title="Voir et télécharger le script Python ou R de tout le flux">
-        <FileCode size={13} /> Code
+      <button type="button" className="ui-btn ui-focusable" onClick={props.onOpenGlobalCodeModal} disabled={isDisabled} title="Voir et télécharger le script Python ou R de tout le flux" aria-label="Code">
+        <FileCode size={13} /> <span className="os-large">Code</span>
       </button>
-      <button type="button" className="ui-btn ui-focusable" onClick={props.onShare} disabled={props.isSharing || isDisabled} title="Créer un lien de lecture seule">
+      <button type="button" className="ui-btn ui-focusable" onClick={props.onShare} disabled={props.isSharing || isDisabled} title="Créer un lien de lecture seule" aria-label="Partager">
         {props.isSharing ? <Loader2 size={13} className="animate-spin" /> : <Share2 size={13} />}
-        Partager
+        <span className="os-large">Partager</span>
       </button>
       <button type="button" className="ui-btn ui-btn-primary ui-focusable" onClick={props.onRun} disabled={props.isRunning || isDisabled}>
         {props.isRunning ? (<><Loader2 size={13} className="animate-spin" /> Exécution…</>) : (<><Play size={13} fill="currentColor" /> Exécuter</>)}
