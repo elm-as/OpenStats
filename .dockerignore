@@ -1,0 +1,25 @@
+# Ce qui ne doit jamais entrer dans les images : secrets, données locales,
+# dépendances installées et sorties de construction.
+.git
+**/.env
+**/.env.*
+!**/.env.exemple
+**/node_modules
+**/.venv
+**/__pycache__
+**/*.pyc
+**/*.log
+**/*.db
+*.zip
+backend/build
+backend/cachedir
+backend/data
+backend/dist
+backend/instance
+backend/reports
+backend/uploads
+backend/tests
+frontend/dist
+frontend/release
+frontend/test-results
+site

@@ -45,5 +45,9 @@ Les migrations de la base s'appliquent au démarrage du serveur web.
 
 - `scripts/sauvegarde.sh` sert à une installation sans Docker ; avec ce kit,
   utiliser `scripts/sauvegarde_docker.sh`.
-- Ce kit n'a pas encore été lancé sur un vrai serveur : à faire pendant la
-  préproduction.
+- Répétition faite en local le 26 décembre 2026 (Ubuntu 24.04 dans WSL, Docker) :
+  installation, deux comptes, calcul par le worker, rapport PDF, e-mail, essai de
+  charge, sauvegarde et restauration. Reste à vérifier sur un vrai serveur : le
+  domaine, le certificat https public, un vrai fournisseur d'e-mails et SasPay.
+- Pour répéter en local : `APP_DOMAINE=openstats.localhost` (Caddy crée alors son
+  propre certificat, à accepter dans le navigateur).
