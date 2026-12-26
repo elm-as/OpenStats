@@ -37,7 +37,7 @@ export function DescriptiveResults({ stats, type }: { stats: DescriptiveStats; t
   return (
     <>
       <div className="card">
-        <div className="flex items-center gap-2 mb-4">
+        <div className="flex flex-wrap items-center gap-2 mb-4">
           <Activity className="w-5 h-5 text-primary-600" />
           <h3 className="font-semibold" style={{ color: 'var(--ui-text)' }}>
             {isNumeric ? 'Variables numériques' : 'Variables catégorielles'}
@@ -107,7 +107,8 @@ export function DescriptiveResults({ stats, type }: { stats: DescriptiveStats; t
         </div>
       </div>
 
-      <div className="card">
+      {/* Sans valeur manquante, le graphique serait vide : la phrase du tableau suffit. */}
+      {hasMissing && <div className="card">
         <h3 className="font-semibold mb-4" style={{ color: 'var(--ui-text)' }}>Taux de nullité</h3>
         <PlotlyChart
           data={[
@@ -138,7 +139,7 @@ export function DescriptiveResults({ stats, type }: { stats: DescriptiveStats; t
           config={DEFAULT_CONFIG}
           height={Math.max(220, entries.length * 28 + 60)}
         />
-      </div>
+      </div>}
 
       {isNumeric && temporalEntries.length > 0 && (
         <div className="card">

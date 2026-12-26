@@ -158,7 +158,12 @@ export default function FileUpload({ onUploaded }: Props) {
             />
             <div className="space-y-1">
               <p className="font-semibold ui-t" style={{ fontSize: 'var(--ui-fs-base)' }}>
-                {isDragActive ? 'Relâchez le fichier ici' : 'Glissez un fichier ici ou cliquez pour parcourir'}
+                {isDragActive ? 'Relâchez le fichier ici' : (
+                  <>
+                    <span className="os-large">Glissez un fichier ici ou cliquez pour parcourir</span>
+                    <span className="os-telephone">Choisir un fichier</span>
+                  </>
+                )}
               </p>
               <p
                 className="inline-flex items-center justify-center gap-1.5"

@@ -37,7 +37,7 @@ export default function TitleBar(props: Props) {
   const densityLabel = props.density === 'compact' ? 'compacte' : 'confortable';
 
   return (
-    <header className={`os-titlebar${isDesktop ? ' is-desktop' : ''}`}>
+    <header className={`os-titlebar${isDesktop ? ' is-desktop' : ''}${props.active ? '' : ' is-sans-jeu'}`}>
       <div className="os-titlebar-start">
         <Link to="/" className="os-brand ui-focusable" title="OpenStats">
           <img className="os-brand-mark" src={logoOpenStats} alt="" aria-hidden="true" width={24} height={24} draggable={false} />
@@ -60,6 +60,7 @@ export default function TitleBar(props: Props) {
           className="os-search ui-focusable"
           onClick={props.onOpenPalette}
           title="Rechercher une analyse, une variable ou une commande (Ctrl+K)"
+          aria-label="Rechercher une analyse, une variable ou une commande"
         >
           <Search aria-hidden="true" />
           <span className="os-search-text">Rechercher une analyse, une variable…</span>
@@ -70,7 +71,7 @@ export default function TitleBar(props: Props) {
       <div className="os-titlebar-end">
         <button
           type="button"
-          className="os-titlebar-icon ui-focusable"
+          className="os-titlebar-icon os-large ui-focusable"
           onClick={props.onToggleDensity}
           title={`Densité ${densityLabel} (Ctrl+Shift+D)`}
           aria-label={`Densité ${densityLabel}`}
@@ -79,7 +80,7 @@ export default function TitleBar(props: Props) {
         </button>
         <button
           type="button"
-          className="os-titlebar-icon ui-focusable"
+          className="os-titlebar-icon os-large ui-focusable"
           onClick={props.onToggleTheme}
           title="Changer de thème (Ctrl+Shift+T)"
           aria-label={props.theme === 'dark' ? 'Passer au thème clair' : 'Passer au thème sombre'}
@@ -92,9 +93,10 @@ export default function TitleBar(props: Props) {
           className={`os-notes ui-focusable${props.pinnedCount > 0 ? ' has-items' : ''}`}
           onClick={props.onTogglePinned}
           title="Carnet : résultats et graphiques épinglés (Ctrl+J)"
+          aria-label={props.pinnedCount > 0 ? `Carnet, ${props.pinnedCount} éléments épinglés` : 'Carnet'}
         >
           <Bookmark aria-hidden="true" />
-          <span>Carnet</span>
+          <span className="os-large">Carnet</span>
           {props.pinnedCount > 0 && <span className="os-notes-count ui-num">{props.pinnedCount}</span>}
         </button>
       </div>

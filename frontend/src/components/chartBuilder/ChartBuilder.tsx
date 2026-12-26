@@ -111,7 +111,7 @@ export default function ChartBuilder({ datasetId, capabilities }: Props) {
           <div className="os-ws-empty">
             <StatGlyph name={state.chartType ? CHART_LOOK[state.chartType].glyph : 'chart'} className="os-ws-empty-glyph" />
             <strong>Il manque : {missing}</strong>
-            <p>L’aperçu apparaît dès que c’est choisi, à gauche.</p>
+            <p>L’aperçu apparaît dès que c’est choisi dans les réglages.</p>
           </div>
         ) : (
           <div className="os-chart-live" ref={liveRef}>

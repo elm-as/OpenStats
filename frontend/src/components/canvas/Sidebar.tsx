@@ -112,22 +112,41 @@ function readOpen(): Set<CanvasCategoryKey> {
   return new Set(DEFAULT_OPEN);
 }
 
-function BlockItem({ item, color }: { item: SidebarItem; color: string }) {
+function BlockItem({ item, color, onAdd }: { item: SidebarItem; color: string; onAdd: (type: string) => void }) {
   const Icon = item.icon;
   return (
-    <li
-      draggable
-      onDragStart={event => {
-        event.dataTransfer.setData('application/reactflow', item.type);
-        event.dataTransfer.effectAllowed = 'move';
-      }}
-      className="os-blocks-item"
-      title={`Glisser « ${item.label} » sur le canvas`}
-    >
-      <Icon aria-hidden="true" style={{ color }} />
-      <span>{item.label}</span>
+    <li>
+      {/* Le glisser-déposer n'existe pas au doigt ni au clavier : un appui ajoute aussi le bloc. */}
+      <div
+        role="button"
+        tabIndex={0}
+        draggable
+        onDragStart={event => {
+          event.dataTransfer.setData('application/reactflow', item.type);
+          event.dataTransfer.effectAllowed = 'move';
+        }}
+        onClick={() => onAdd(item.type)}
+        onKeyDown={event => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          onAdd(item.type);
+        }}
+        className="os-blocks-item ui-focusable"
+        title={`Cliquer pour ajouter « ${item.label} », ou le glisser dans le flux`}
+      >
+        <Icon aria-hidden="true" style={{ color }} />
+        <span>{item.label}</span>
+      </div>
     </li>
   );
+}
+
+interface Props {
+  /** Ajoute un bloc sans le glisser (appui, clic ou clavier). */
+  onAdd: (type: string) => void;
+  /** Sur téléphone, la palette est un panneau que l'on ouvre à la demande. */
+  isOpen?: boolean;
+  onClose?: () => void;
 }
 
 /**
@@ -135,7 +154,7 @@ function BlockItem({ item, color }: { item: SidebarItem; color: string }) {
  * Toutes les familles restent visibles ; on ouvre celles dont on a besoin
  * (choix mémorisé), la recherche parcourt tous les blocs.
  */
-export default function Sidebar() {
+export default function Sidebar({ onAdd, isOpen = false, onClose }: Props) {
   const [open, setOpen] = useState<Set<CanvasCategoryKey>>(readOpen);
   const [query, setQuery] = useState('');
   const needle = normalize(query.trim());
@@ -153,7 +172,11 @@ export default function Sidebar() {
   })).filter(group => !needle || group.items.length > 0);
 
   return (
-    <aside className="os-blocks" aria-label="Palette des blocs du pipeline">
+    <aside id="palette-blocs" className={`os-blocks${isOpen ? ' is-open' : ''}`} aria-label="Palette des blocs du pipeline">
+      <div className="os-blocks-tete os-telephone">
+        <strong>Ajouter un bloc</strong>
+        <button type="button" className="ui-btn ui-btn-ghost ui-focusable" onClick={onClose}>Fermer</button>
+      </div>
       <label className="os-blocks-search">
         <Search aria-hidden="true" />
         <input
@@ -184,7 +207,7 @@ export default function Sidebar() {
               </button>
               {expanded && (
                 <ul>
-                  {group.items.map(item => <BlockItem key={item.type} item={item} color={meta.color} />)}
+                  {group.items.map(item => <BlockItem key={item.type} item={item} color={meta.color} onAdd={onAdd} />)}
                 </ul>
               )}
             </section>

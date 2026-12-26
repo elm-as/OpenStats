@@ -251,7 +251,7 @@ export default function SpreadsheetWorkbench({
 
       {/* Pied de tableur sobre */}
       <div
-        className="px-3 flex items-center justify-between gap-3 shrink-0"
+        className="os-sheet-foot px-3 flex items-center justify-between gap-3 shrink-0"
         style={{
           height: 34,
           background: 'var(--ui-bg-sunken)',

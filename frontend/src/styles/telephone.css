@@ -1,0 +1,141 @@
+/* ═══════════════════════════════════════════════════════════════════
+   TÉLÉPHONE (720 px et moins). Seul fichier pour cet usage, importé en
+   dernier : la navigation passe en bas, sous le pouce ; la barre du haut
+   ne garde que le jeu actif, la recherche et le compte ; chaque module
+   donne une ligne entière à ses onglets.
+   `.os-large` : caché sur téléphone. `.os-telephone` : caché ailleurs.
+   ═══════════════════════════════════════════════════════════════════ */
+
+@media (min-width: 721px) {
+  .os-telephone.os-telephone { display: none; }
+}
+
+@media (max-width: 720px) {
+  .os-large.os-large { display: none; }
+
+  /* ── Châssis ── */
+  .ui-root.os-app { height: 100dvh; --ui-topbar-h: 52px; --ui-nav-h: 58px; }
+  .os-app .os-app-body { flex-direction: column-reverse; }
+  .os-app .os-statusbar { display: none; }
+
+  /* ── Barre du haut ── */
+  .os-titlebar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; padding: 0 12px; }
+  .os-brand { padding: 0; }
+  .os-brand-mark { width: 30px; height: 30px; }
+  .os-titlebar-center { justify-content: flex-start; }
+  .os-dataset { flex: 1; }
+  .os-dataset-trigger { flex: 1; max-width: none; height: 40px; }
+  .os-dataset-chevron { margin-left: auto; }
+  .os-dataset > .os-titlebar-icon { display: none; }
+  .os-dataset-popover { width: min(360px, calc(100vw - 24px)); }
+  .os-dataset-option, .os-dataset-foot .ui-btn { height: 44px; }
+  .os-search { width: 40px; height: 40px; flex-shrink: 0; }
+  .os-notes { justify-content: center; min-width: 40px; height: 40px; margin: 0; }
+  .os-compteur { display: none; }
+
+  /* Sans jeu ouvert, l'écran d'import le dit déjà : la place va au compte. */
+  .os-titlebar.is-sans-jeu .os-dataset { display: none; }
+  .os-titlebar.is-sans-jeu .os-titlebar-center { justify-content: flex-end; }
+  .os-titlebar.is-sans-jeu .os-notes:not(.has-items) { display: none; }
+  .os-visite-lien, .os-visite-cta { height: 40px; padding: 0 10px; font-size: 13px; }
+
+  /* ── Navigation, en bas ── */
+  .os-activity {
+    flex-direction: row;
+    width: 100%;
+    height: calc(var(--ui-nav-h) + env(safe-area-inset-bottom));
+    padding: 0 2px env(safe-area-inset-bottom);
+    border-top: 1px solid var(--ui-border);
+    border-right: 0;
+    overflow: hidden;
+  }
+  .os-activity-list { flex: 5; flex-direction: row; gap: 0; padding: 4px 0; }
+  .os-activity-foot { flex: 2; margin: 0; border-top: 0; }
+  .os-activity-list > li { flex: 1; min-width: 0; }
+  .os-activity-item { height: 50px; gap: 5px; }
+  .os-activity-label { display: block; }
+  .os-activity-item[aria-current='page']::before { left: 28%; right: 28%; top: -4px; bottom: auto; width: auto; height: 3px; border-radius: 0 0 3px 3px; }
+
+  /* ── En-tête de module : titre et actions, puis les onglets ── */
+  .os-mod-head { flex-wrap: wrap; gap: 0 8px; height: auto; min-height: 52px; padding: 0 12px; }
+  .os-mod-title { min-height: 52px; font-size: 18px; }
+  .os-mod-actions { gap: 4px; }
+  .os-mod-tabs { order: 3; flex: 0 0 calc(100% + 24px); margin: 0 -12px; padding: 0 4px; border-top: 1px solid var(--ui-border); }
+  .os-mod-tab { flex: 1 0 auto; justify-content: center; height: 44px; margin-bottom: 0; padding: 0 9px; }
+  .os-mod-tab svg { display: none; }
+  .os-mod-center { order: 3; flex: 0 0 100%; padding-bottom: 10px; }
+  .os-mod-page { --ws-height: 70dvh; padding: 16px 12px 24px; }
+
+  /* ── Cibles assez grandes pour le doigt ── */
+  .os-app .ui-btn { min-height: 40px; }
+  .os-app .ui-btn-icon { min-width: 40px; }
+  .os-app .ui-segmented-item, .os-app .ui-segmented-btn { height: 36px; padding: 0 12px; }
+  .os-app .ui-select:not([multiple]), .os-app .ui-input:not(textarea) { min-height: 40px; }
+  /* En dessous de 16 px, iOS agrandit la page à la saisie. */
+  .os-app input:not([type='checkbox']):not([type='radio']), .os-app select, .os-app textarea { font-size: 16px !important; }
+  .os-var-chip { height: 36px; padding: 0 11px; }
+  .os-famlist > * { min-height: 40px; }
+
+  /* Les raccourcis clavier n'apprennent rien au doigt. */
+  .os-app kbd { display: none !important; }
+
+  /* ── Analyser : réglages repliés au-dessus du résultat ── */
+  .os-ws-body.is-rail { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .os-ws-rail { position: static; flex-direction: row; }
+  .os-ws-rail-btn { width: 44px; height: 44px; }
+  .os-ws-result { min-height: 0; }
+  .os-verdict { flex-wrap: wrap; gap: 12px; padding: 16px; }
+  .os-verdict > div { flex: 1; min-width: 0; }
+  .os-verdict > .os-verdict-mark { flex: 0 0 34px; }
+  .os-verdict-pin { flex: 1 0 100%; margin: 0; }
+  .os-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px; }
+  .os-chart-types { grid-template-columns: repeat(3, 1fr); }
+  .os-rsec-tabs, .os-auto-onglets.os-auto-onglets { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .os-rsec-tab, .os-auto-onglets > button { flex-shrink: 0; min-height: 40px; }
+
+  /* ── Données ── */
+  .os-table-bar { height: auto; min-height: 44px; flex-wrap: wrap; gap: 6px 12px; padding: 8px 12px; }
+  .os-table-bar > div { flex-wrap: wrap; gap: 2px 10px; }
+  .os-table-delete { display: grid; place-items: center; min-width: 40px; min-height: 32px; }
+  .os-sheet-foot.os-sheet-foot { height: auto !important; flex-wrap: wrap; padding: 6px 12px; }
+  .os-side-panel-right { display: flex; position: absolute; inset: 0; z-index: 25; width: 100%; border-left: 0; }
+  .os-table-view { position: relative; }
+
+  /* ── Automatique ── */
+  .os-depth { width: 100%; }
+  .os-depth-label { display: none; }
+  .os-depth .ui-segmented { width: 100%; }
+  .os-depth .ui-segmented > * { flex: 1; }
+  .os-stepper { width: 100%; justify-content: space-between; }
+  .os-stepper-rail { flex: 1; width: auto; min-width: 8px; margin: 0 6px; }
+  .os-stepper-step { gap: 6px; padding: 8px 0; }
+  .os-stepper-count { display: none; }
+  .os-target-chip { height: 36px; padding: 0 11px; }
+  .os-chain-node { gap: 10px; }
+  .os-chain-text { gap: 4px 10px; padding-top: 6px; }
+  .os-chain-text strong { flex-shrink: 1; min-width: 0; line-height: 1.3; }
+  .os-chain-text > span:not(.os-chain-params) { white-space: normal; line-height: 1.4; }
+  .os-chain-tool { width: 40px; height: 40px; }
+  .os-guide-liste li > button { min-height: 44px; }
+  .os-guide-liste li > button > div { white-space: normal; }
+
+  /* ── Rapport : réglages, puis aperçu en dessous ── */
+  .os-ws-body.os-report { grid-template-columns: minmax(0, 1fr); }
+  .os-report .os-ws-settings { height: auto; }
+  .os-report .os-report-preview { height: 75dvh; }
+
+  /* ── Guide : la liste, puis la fiche ── */
+  .os-guide:not(.is-fiche) .os-guide-fiche, .os-guide.is-fiche .os-guide-liste { display: none; }
+  .os-guide .os-guide-liste { max-height: none !important; }
+  .os-guide-retour { margin-bottom: 12px; }
+
+  /* ── Flux : la palette s'ouvre par-dessus le plan ── */
+  .os-flux .os-blocks { display: none; }
+  .os-flux .os-blocks.is-open { display: flex; position: absolute; inset: 0; z-index: 30; width: 100%; border-right: 0; }
+  .os-blocks-tete { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; font-size: 16px; }
+  .os-blocks-search { height: 44px; }
+  .os-blocks-family, .os-blocks-item { height: 44px; font-size: 14px; }
+  .os-flux .os-flux-barre { flex-wrap: wrap; padding: 6px 12px; }
+  .os-flux .react-flow__handle { width: 16px; height: 16px; }
+  .os-flux .react-flow__handle::after { content: ''; position: absolute; inset: -14px; }
+}

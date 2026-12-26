@@ -230,7 +230,7 @@ export default function AppShell() {
 
   return (
     <StatusProvider>
-      <div className="ui-root h-screen flex flex-col overflow-hidden">
+      <div className="ui-root os-app h-screen flex flex-col overflow-hidden">
         <TitleBar
           datasets={workspace.datasets}
           active={workspace.active}
@@ -247,7 +247,7 @@ export default function AppShell() {
           onTogglePinned={() => dispatch(togglePinnedDrawer())}
         />
 
-        <div className="flex-1 flex min-h-0">
+        <div className="os-app-body flex-1 flex min-h-0">
           <ActivityBar buildHref={buildHref} />
           <main
             className="flex-1 min-w-0 flex flex-col overflow-hidden relative"

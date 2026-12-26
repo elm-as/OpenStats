@@ -20,6 +20,7 @@
 @import './styles/theme-light.css';
 @import './styles/canvas-theme.css';
 @import './styles/animations.css';
+@import './styles/telephone.css';
 
 @tailwind base;
 @tailwind components;
