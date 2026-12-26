@@ -7,8 +7,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY backend/requirements.txt .
-RUN pip install -r requirements.txt
+# requirements-image.txt fige les versions testées : reconstruire donne la même image.
+COPY backend/requirements.txt backend/requirements-image.txt ./
+RUN pip install -r requirements.txt -c requirements-image.txt
 COPY backend/ .
 
 RUN useradd --create-home openstats && mkdir -p /data && chown openstats /data
