@@ -10,7 +10,8 @@ export const metadata: Metadata = {
 
 const FAMILLES = [
   {
-    titre: 'Statistiques descriptives et tests',
+    titre: "Décrire et comparer",
+    utilite: "Résumer un fichier, voir si deux groupes diffèrent vraiment, ou si deux variables vont ensemble.",
     analyses: [
       'Moyennes, dispersion, asymétrie, aplatissement, intervalles par bootstrap',
       'Corrélations de Pearson, Spearman et Kendall, avec significativité',
@@ -23,7 +24,8 @@ const FAMILLES = [
     ],
   },
   {
-    titre: 'Économétrie',
+    titre: "Économétrie",
+    utilite: "Mesurer l'effet d'une variable toutes choses égales par ailleurs, et suivre les mêmes individus dans le temps.",
     analyses: [
       'Panel à effets fixes et aléatoires, arbitrés par le test de Hausman',
       'Variables instrumentales (2SLS) avec diagnostic d’instrument faible',
@@ -34,7 +36,8 @@ const FAMILLES = [
     ],
   },
   {
-    titre: 'Séries temporelles',
+    titre: "Séries temporelles",
+    utilite: "Lire une tendance, repérer une rupture, prévoir les prochains mois.",
     analyses: [
       'ARIMA, SARIMA, lissage exponentiel, Prophet',
       'VAR, VECM, ARDL, BVAR, VARMAX',
@@ -45,7 +48,8 @@ const FAMILLES = [
     ],
   },
   {
-    titre: 'Apprentissage automatique',
+    titre: "Apprentissage automatique",
+    utilite: "Prédire une valeur ou une catégorie, puis comprendre ce qui a pesé dans la prédiction.",
     analyses: [
       'Quinze modèles supervisés mis en compétition par validation croisée',
       'Régression et classification, avec réglages exposés (profondeur, plis, séparation)',
@@ -55,7 +59,8 @@ const FAMILLES = [
     ],
   },
   {
-    titre: 'Méthode et honnêteté des résultats',
+    titre: "Contrôle des résultats",
+    utilite: "Savoir si un résultat tient, avant de l'écrire dans un mémoire ou un rapport.",
     analyses: [
       "Contrôle du taux de fausses découvertes sur l'ensemble d'une session d'exploration",
       'Sondes de robustesse : observations influentes, ruptures, hétérogénéité entre sous-groupes',
@@ -64,7 +69,8 @@ const FAMILLES = [
     ],
   },
   {
-    titre: 'Restitution',
+    titre: "Rapports et exports",
+    utilite: "Rendre un travail lisible par quelqu'un qui n'a pas ouvert le logiciel.",
     analyses: [
       'Rapports PDF, Word et PowerPoint avec interprétation rédigée',
       'Export Excel avec formules vivantes',
@@ -77,61 +83,45 @@ const FAMILLES = [
 export default function Fonctionnalites() {
   return (
     <>
-      <section className="halo-accent border-b border-white/5">
-        <div className="mx-auto max-w-6xl px-6 pb-16 pt-20">
-          <h1 className="text-4xl font-extrabold tracking-tight text-white md:text-5xl">
-            Tout ce qu&apos;OpenStats sait faire.
-          </h1>
-          <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-surface-300">
-            Quarante-neuf types d&apos;analyses, reliées dans un canevas visuel. Toutes sont
-            incluses dans chaque licence : il n&apos;y a pas de version amputée.
-          </p>
-        </div>
+      <section className="mx-auto max-w-6xl px-5 pb-12 pt-10 sm:px-6 lg:pt-16">
+        <h1 className="text-[34px] font-semibold leading-[1.12] tracking-[-0.02em] sm:text-[46px]">
+          Tout ce qu&apos;OpenStats sait faire
+        </h1>
+        <p className="mt-5 max-w-2xl text-[18px] leading-relaxed text-encre-2">
+          Quarante-neuf types d&apos;analyses. Vous n&apos;avez pas à les connaître par leur nom : dans le logiciel, chacune est
+          présentée par la question à laquelle elle répond.
+        </p>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 py-16">
-        <div className="grid gap-6 md:grid-cols-2">
-          {FAMILLES.map((famille) => (
-            <article
-              key={famille.titre}
-              className="rounded-2xl border border-white/5 bg-surface-800/40 p-7"
-            >
-              <h2 className="text-[15px] font-bold text-accent-400">{famille.titre}</h2>
-              <ul className="mt-4 space-y-2">
-                {famille.analyses.map((analyse) => (
-                  <li key={analyse} className="flex gap-2.5 text-[13px] leading-relaxed text-surface-200">
-                    <span aria-hidden className="mt-1 shrink-0 text-surface-500">▸</span>
-                    <span>{analyse}</span>
-                  </li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </div>
-      </section>
+      <div className="mx-auto max-w-6xl px-5 sm:px-6">
+        {FAMILLES.map((famille) => (
+          <section key={famille.titre} className="grid gap-5 border-t border-encre-3/40 py-10 lg:grid-cols-[1fr_1.8fr] lg:gap-14">
+            <div>
+              <h2 className="text-[23px] font-semibold leading-snug">{famille.titre}</h2>
+              <p className="mt-2 text-[16px] leading-relaxed text-encre-2">{famille.utilite}</p>
+            </div>
+            <ul className="grid content-start sm:grid-cols-2 sm:gap-x-8">
+              {famille.analyses.map((analyse) => (
+                <li key={analyse} className="border-b border-trait py-3 text-[16px] leading-snug">{analyse}</li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
 
-      <section className="border-t border-white/5 bg-surface-950/60">
-        <div className="mx-auto max-w-4xl px-6 py-16">
-          <h2 className="text-2xl font-bold tracking-tight text-white">
-            Ce qu&apos;OpenStats ne fait pas
-          </h2>
-          <p className="mt-4 text-[14px] leading-relaxed text-surface-300">
-            Un logiciel qui prétend tout faire ment sur au moins un point. OpenStats
-            n&apos;est pas un outil de tableau de bord temps réel, ne se connecte pas à des
-            entrepôts de données distants, et ne remplace pas un statisticien : il exécute
-            correctement ce que vous lui demandez, et vous avertit quand le résultat ne tient
-            pas : il ne décide pas à votre place de ce qu&apos;il faut analyser.
+      <section className="mt-6 border-y border-trait bg-creux">
+        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-6">
+          <h2 className="text-[28px] font-semibold tracking-tight">Ce qu&apos;OpenStats ne fait pas</h2>
+          <p className="mt-4 max-w-3xl text-[17px] leading-relaxed text-encre-2">
+            Ce n&apos;est pas un outil de tableau de bord en temps réel, et il ne se connecte pas à des entrepôts de données
+            distants. Il ne remplace pas non plus un statisticien : il vous avertit quand un résultat ne tient pas, mais il ne
+            décide pas à votre place de ce qu&apos;il faut chercher.
           </p>
-          <p className="mt-4 text-[14px] leading-relaxed text-surface-300">
-            Il tourne aujourd&apos;hui sur Windows. Les versions macOS et Linux ne sont pas
-            disponibles.
+          <p className="mt-4 max-w-3xl text-[17px] leading-relaxed text-encre-2">
+            Le logiciel à installer existe pour Windows seulement. Sur Mac, Linux ou téléphone, c&apos;est la version en ligne
+            qu&apos;il vous faut.
           </p>
-          <Link
-            href="/tarifs"
-            className="mt-8 inline-block rounded-xl bg-accent-500 px-6 py-3 text-sm font-semibold text-surface-950 transition-colors hover:bg-accent-400"
-          >
-            Voir les tarifs
-          </Link>
+          <Link href="/tarifs" className="bouton bouton-plein mt-8">Voir les prix</Link>
         </div>
       </section>
     </>

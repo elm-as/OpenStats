@@ -13,7 +13,7 @@ export default function Activation() {
       <h2>Activer</h2>
       <ol>
         <li>Lancez OpenStats. L&apos;écran d&apos;activation apparaît tant qu&apos;aucune licence n&apos;est enregistrée.</li>
-        <li>Collez la clé reçue par courriel. Elle commence par <code className="rounded bg-surface-800 px-1.5 py-0.5 font-mono text-[12px]">OS3-</code>.</li>
+        <li>Collez la clé reçue par courriel. Elle commence par <code className="rounded bg-panneau px-1.5 py-0.5 text-[15px]">OS3-</code>.</li>
         <li>Validez. L&apos;activation prend quelques secondes et ne se refait pas au démarrage suivant.</li>
       </ol>
 

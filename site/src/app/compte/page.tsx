@@ -10,19 +10,19 @@ export const metadata: Metadata = {
 export default function Compte() {
   return (
     <>
-      <section className="halo-accent border-b border-white/5">
-        <div className="mx-auto max-w-3xl px-6 pb-12 pt-20">
-          <h1 className="text-3xl font-extrabold tracking-tight text-white md:text-4xl">
+      <section className="border-b border-trait">
+        <div className="mx-auto max-w-3xl px-5 sm:px-6 pb-12 pt-20">
+          <h1 className="text-3xl font-semibold tracking-tight text-encre md:text-4xl">
             Mon espace
           </h1>
-          <p className="mt-4 text-[14px] leading-relaxed text-surface-300">
+          <p className="mt-4 text-[16px] leading-relaxed text-encre-2">
             Votre clé de licence tient lieu d&apos;identifiant. Collez-la pour voir vos
             machines activées, en libérer une, et télécharger le logiciel.
           </p>
         </div>
       </section>
 
-      <section className="mx-auto max-w-3xl px-6 py-12">
+      <section className="mx-auto max-w-3xl px-5 sm:px-6 py-12">
         <EspaceClient />
       </section>
     </>

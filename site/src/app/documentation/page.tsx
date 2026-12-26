@@ -43,23 +43,23 @@ const SECTIONS = [
 export default function Documentation() {
   return (
     <>
-      <section className="halo-accent border-b border-white/5">
-        <div className="mx-auto max-w-6xl px-6 pb-14 pt-20">
-          <h1 className="text-4xl font-extrabold tracking-tight text-white md:text-5xl">
+      <section className="border-b border-trait">
+        <div className="mx-auto max-w-6xl px-5 sm:px-6 pb-12 pt-10 lg:pt-16">
+          <h1 className="text-[34px] font-semibold leading-[1.12] tracking-[-0.02em] sm:text-[46px]">
             Documentation
           </h1>
-          <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-surface-300">
+          <p className="mt-5 max-w-2xl text-[18px] leading-relaxed text-encre-2">
             La documentation des analyses elles-mêmes (hypothèses, formules, lecture des
-            résultats) est intégrée au logiciel, dans l&apos;onglet Docs. Les pages ci-dessous
+            résultats) est intégrée à OpenStats, dans l&apos;onglet Guide. Les pages ci-dessous
             traitent de l&apos;installation et de la licence.
           </p>
         </div>
       </section>
 
-      <section className="mx-auto max-w-4xl px-6 py-14">
+      <section className="mx-auto max-w-4xl px-5 sm:px-6 py-14">
         {SECTIONS.map((section) => (
           <div key={section.titre} className="mb-12">
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-surface-400">
+            <h2 className="text-[14px] font-semibold text-encre-3">
               {section.titre}
             </h2>
             <div className="mt-4 grid gap-3">
@@ -67,12 +67,12 @@ export default function Documentation() {
                 <Link
                   key={page.href}
                   href={page.href}
-                  className="group rounded-xl border border-white/5 bg-surface-800/40 p-5 transition-colors hover:border-accent-500/30"
+                  className="group rounded-md border border-trait bg-panneau p-5 transition-colors hover:border-accent/40"
                 >
-                  <h3 className="text-[14px] font-semibold text-white group-hover:text-accent-300">
+                  <h3 className="text-[16px] font-semibold text-encre group-hover:text-accent">
                     {page.titre}
                   </h3>
-                  <p className="mt-1 text-[13px] text-surface-400">{page.resume}</p>
+                  <p className="mt-1 text-[15px] text-encre-3">{page.resume}</p>
                 </Link>
               ))}
             </div>

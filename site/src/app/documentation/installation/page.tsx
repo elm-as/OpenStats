@@ -39,7 +39,7 @@ export default function Installation() {
       <h2>Où sont mes données</h2>
       <p>
         Les jeux de données importés, les projets et les rapports sont écrits dans
-        <code className="mx-1 rounded bg-surface-800 px-1.5 py-0.5 font-mono text-[12px]">%APPDATA%\OpenStats</code>.
+        <code className="mx-1 rounded bg-panneau px-1.5 py-0.5 text-[15px]">%APPDATA%\OpenStats</code>.
         Rien n&apos;est transmis à nos serveurs : seule l&apos;activation de licence communique
         avec l&apos;extérieur, et elle n&apos;envoie ni vos fichiers ni vos résultats.
       </p>

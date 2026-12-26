@@ -48,10 +48,10 @@ export default function Depannage() {
       chapeau="Les situations que rencontrent le plus souvent les utilisateurs, et ce qu'elles signifient réellement."
     >
       {CAS.map((cas) => (
-        <div key={cas.probleme} className="mt-8 border-l-2 border-accent-500/40 pl-5">
+        <div key={cas.probleme} className="mt-8 border-l-2 border-accent/40 pl-5">
           <h3>{cas.probleme}</h3>
-          <p><strong className="text-surface-100">Pourquoi :</strong> {cas.cause}</p>
-          <p><strong className="text-surface-100">Que faire :</strong> {cas.remede}</p>
+          <p><strong className="text-encre">Pourquoi :</strong> {cas.cause}</p>
+          <p><strong className="text-encre">Que faire :</strong> {cas.remede}</p>
         </div>
       ))}
 

@@ -53,10 +53,10 @@ export default function FormulaireAchat({ offre }: { offre: Offre }) {
       <button
         type="button"
         onClick={() => setOuvert(true)}
-        className={`mt-7 w-full rounded-xl py-3 text-sm font-semibold transition-colors ${
+        className={`mt-7 w-full rounded-md py-3 text-[15px] font-semibold transition-colors ${
           offre.miseEnAvant
-            ? 'bg-accent-500 text-surface-950 hover:bg-accent-400'
-            : 'border border-white/10 text-surface-100 hover:border-white/25'
+            ? 'bg-accent text-white hover:bg-accent-fonce'
+            : 'border border-trait text-encre hover:border-encre-3'
         }`}
       >
         Choisir {offre.nom}
@@ -67,7 +67,7 @@ export default function FormulaireAchat({ offre }: { offre: Offre }) {
   return (
     <form onSubmit={acheter} className="mt-7 space-y-3">
       <div>
-        <label htmlFor={`nom-${offre.type}`} className="text-[11px] font-semibold text-surface-300">
+        <label htmlFor={`nom-${offre.type}`} className="text-[14px] font-semibold text-encre-2">
           Nom complet
         </label>
         <input
@@ -75,12 +75,12 @@ export default function FormulaireAchat({ offre }: { offre: Offre }) {
           name="nom"
           required
           autoComplete="name"
-          className="mt-1 w-full rounded-lg border border-white/10 bg-surface-950 px-3 py-2 text-[13px] text-white outline-none focus:border-accent-500"
+          className="mt-1 w-full min-h-[46px] rounded-md border border-encre-3/50 bg-panneau px-3 py-2 text-[16px] text-encre outline-none focus:border-accent"
         />
       </div>
 
       <div>
-        <label htmlFor={`email-${offre.type}`} className="text-[11px] font-semibold text-surface-300">
+        <label htmlFor={`email-${offre.type}`} className="text-[14px] font-semibold text-encre-2">
           Adresse électronique
         </label>
         <input
@@ -89,14 +89,14 @@ export default function FormulaireAchat({ offre }: { offre: Offre }) {
           type="email"
           required
           autoComplete="email"
-          className="mt-1 w-full rounded-lg border border-white/10 bg-surface-950 px-3 py-2 text-[13px] text-white outline-none focus:border-accent-500"
+          className="mt-1 w-full min-h-[46px] rounded-md border border-encre-3/50 bg-panneau px-3 py-2 text-[16px] text-encre outline-none focus:border-accent"
         />
-        <p className="mt-1 text-[11px] text-surface-500">La clé de licence y sera envoyée.</p>
+        <p className="mt-1 text-[14px] text-encre-3">La clé de licence y sera envoyée.</p>
       </div>
 
       <div>
-        <label htmlFor={`tel-${offre.type}`} className="text-[11px] font-semibold text-surface-300">
-          Téléphone <span className="font-normal text-surface-500">(pour le mobile money)</span>
+        <label htmlFor={`tel-${offre.type}`} className="text-[14px] font-semibold text-encre-2">
+          Téléphone <span className="font-normal text-encre-3">(pour le mobile money)</span>
         </label>
         <input
           id={`tel-${offre.type}`}
@@ -104,12 +104,12 @@ export default function FormulaireAchat({ offre }: { offre: Offre }) {
           type="tel"
           autoComplete="tel"
           placeholder="+225 …"
-          className="mt-1 w-full rounded-lg border border-white/10 bg-surface-950 px-3 py-2 text-[13px] text-white outline-none focus:border-accent-500"
+          className="mt-1 w-full min-h-[46px] rounded-md border border-encre-3/50 bg-panneau px-3 py-2 text-[16px] text-encre outline-none focus:border-accent"
         />
       </div>
 
       {erreur && (
-        <p role="alert" className="rounded-lg bg-red-500/10 px-3 py-2 text-[12px] text-red-300">
+        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-[14px] text-red-700">
           {erreur}
         </p>
       )}
@@ -117,7 +117,7 @@ export default function FormulaireAchat({ offre }: { offre: Offre }) {
       <button
         type="submit"
         disabled={envoi}
-        className="w-full rounded-xl bg-accent-500 py-3 text-sm font-semibold text-surface-950 transition-colors hover:bg-accent-400 disabled:opacity-60"
+        className="bouton bouton-plein w-full disabled:opacity-60"
       >
         {envoi ? 'Redirection…' : 'Procéder au paiement'}
       </button>
