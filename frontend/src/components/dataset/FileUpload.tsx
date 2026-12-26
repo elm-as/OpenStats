@@ -7,8 +7,11 @@ import { setCurrentDataset } from '../../store/slices/datasetSlice';
 import { extractErrorMessage } from '../ui/errorMessage';
 import { ErrorState, SuccessState } from '../ui';
 import { getApiOrigin } from '../../lib/apiBase';
-import { SAAS_MODE } from '../../lib/saas';
+import { SAAS_MODE, isLoggedIn } from '../../lib/saas';
 import { useGetEspaceQuery } from '../../store/endpoints/compteEndpoints';
+
+/** Formule gratuite, annoncée au visiteur sans compte (voir backend/app/core/formules.py). */
+const DECOUVERTE = { nom: 'Découverte', maxMo: 5 };
 
 interface Props {
   onUploaded: (datasetId: string) => void;
@@ -55,8 +58,9 @@ export default function FileUpload({ onUploaded }: Props) {
   const [uploadSuccess, setUploadSuccess] = useState(false);
   // En ligne, la taille maximale dépend de la formule ; sur le bureau, 200 Mo.
   const { data: espace } = useGetEspaceQuery(undefined, { skip: !SAAS_MODE });
-  const maxMo = espace?.formule.fichier_max_mo ?? 200;
-  const formule = SAAS_MODE ? espace?.formule.nom : undefined;
+  const visiteur = SAAS_MODE && !isLoggedIn();
+  const maxMo = visiteur ? DECOUVERTE.maxMo : espace?.formule.fichier_max_mo ?? 200;
+  const formule = visiteur ? DECOUVERTE.nom : SAAS_MODE ? espace?.formule.nom : undefined;
 
   const quickDatasets = (sessionData?.datasets ?? []).slice(0, 6);
 
