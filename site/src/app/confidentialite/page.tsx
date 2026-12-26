@@ -8,6 +8,7 @@ export const metadata: Metadata = { title: 'Confidentialité' };
 export default function Confidentialite() {
   return (
     <PageDoc
+      retour={false}
       titre="Politique de confidentialité"
       chapeau="Ce que nous gardons, où, pour combien de temps, et comment tout récupérer ou tout effacer."
     >

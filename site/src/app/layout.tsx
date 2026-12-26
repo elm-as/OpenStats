@@ -1,123 +1,131 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
+import MenuTelephone from '@/components/MenuTelephone';
+import { APP_URL } from '@/lib/acces';
 import './globals.css';
 
 export const metadata: Metadata = {
   title: {
-    default: "OpenStats : l'analyse statistique sans compromis sur la rigueur",
+    default: 'OpenStats : vos données, analysées et expliquées en français',
     template: '%s | OpenStats',
   },
   description:
-    "Logiciel d'analyse statistique pour Windows : économétrie, séries temporelles, " +
-    'machine learning explicable et rapports professionnels. Vos données ne quittent ' +
-    'jamais votre machine.',
+    "Logiciel d'analyse statistique en français, en ligne ou sur Windows. Importez un fichier Excel ou CSV, " +
+    'OpenStats choisit le bon test, explique le résultat et rédige le rapport.',
   keywords: [
     'analyse statistique',
+    'logiciel statistique en français',
+    'analyse de données mémoire',
+    'test de Student en ligne',
     'économétrie',
     'séries temporelles',
-    'machine learning',
-    'logiciel statistique',
     'alternative SPSS',
     'alternative Stata',
   ],
-  openGraph: {
-    type: 'website',
-    locale: 'fr_FR',
-    siteName: 'OpenStats',
-  },
+  openGraph: { type: 'website', locale: 'fr_FR', siteName: 'OpenStats' },
 };
+
+export const viewport: Viewport = { themeColor: '#fcfbf8' };
 
 const LIENS = [
   { href: '/fonctionnalites', libelle: 'Fonctionnalités' },
-  { href: '/documentation', libelle: 'Documentation' },
   { href: '/tarifs', libelle: 'Tarifs' },
-  { href: '/compte', libelle: 'Mon espace' },
-];
+  { href: '/documentation', libelle: 'Documentation' },
+  { href: '/compte', libelle: 'Mes licences' },
+] as const;
+
+const PIED = [
+  { titre: 'OpenStats', liens: [LIENS[0], LIENS[1], LIENS[2]] },
+  {
+    titre: 'Aide',
+    liens: [
+      { href: '/documentation/installation', libelle: 'Installation' },
+      { href: '/documentation/depannage', libelle: 'Dépannage' },
+      { href: '/compte', libelle: 'Gérer mes licences' },
+    ],
+  },
+  {
+    titre: 'Vos droits',
+    liens: [
+      { href: '/confidentialite', libelle: 'Confidentialité' },
+      { href: '/mentions-legales', libelle: 'Mentions légales' },
+    ],
+  },
+] as const;
+
+function Marque() {
+  return (
+    <Link href="/" className="flex min-h-[44px] items-center gap-2.5">
+      <Image src="/logo-openstats.png" alt="" width={32} height={32} className="h-8 w-8" />
+      <span className="text-[18px] font-semibold tracking-tight">OpenStats</span>
+    </Link>
+  );
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body className="bg-surface-900 text-surface-100 antialiased">
-        <header className="sticky top-0 z-50 border-b border-white/5 bg-surface-900/80 backdrop-blur-xl">
-          <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-            <Link href="/" className="flex items-center gap-2.5">
-              <img src="/logo-openstats.png" alt="" aria-hidden="true" width={32} height={32} className="h-8 w-8" />
-              <span className="text-[15px] font-bold tracking-tight text-white">OpenStats</span>
-            </Link>
+      <body className="antialiased">
+        <a
+          href="#contenu"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-accent focus:px-4 focus:py-3 focus:text-white"
+        >
+          Aller au contenu
+        </a>
 
-            <div className="hidden items-center gap-7 md:flex">
+        <header className="sticky top-0 z-50 border-b border-trait bg-papier">
+          <nav className="relative mx-auto flex max-w-6xl items-center gap-3 px-5 py-2.5 sm:px-6" aria-label="Navigation principale">
+            <Marque />
+            <div className="ml-auto hidden items-center gap-1 md:flex">
               {LIENS.map((lien) => (
                 <Link
                   key={lien.href}
                   href={lien.href}
-                  className="text-[13px] font-medium text-surface-300 transition-colors hover:text-white"
+                  className="flex min-h-[44px] items-center rounded-md px-3 text-[16px] text-encre-2 transition-colors hover:text-encre"
                 >
                   {lien.libelle}
                 </Link>
               ))}
             </div>
-
-            <Link
-              href="/tarifs"
-              className="rounded-xl bg-accent-500 px-4 py-2 text-[13px] font-semibold text-surface-950 transition-colors hover:bg-accent-400"
+            <a
+              href={APP_URL ? `${APP_URL}/` : '/tarifs'}
+              className="bouton bouton-plein ml-auto !hidden whitespace-nowrap !min-h-[44px] !px-4 sm:!inline-flex md:ml-2"
             >
-              Acheter
-            </Link>
+              {APP_URL ? 'Ouvrir OpenStats' : 'Voir les prix'}
+            </a>
+            <MenuTelephone liens={APP_URL ? [{ href: `${APP_URL}/`, libelle: 'Ouvrir OpenStats' }, ...LIENS] : LIENS} />
           </nav>
         </header>
 
-        <main>{children}</main>
+        <main id="contenu">{children}</main>
 
-        <footer className="mt-24 border-t border-white/5 bg-surface-950">
-          <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 md:grid-cols-4">
-            <div className="md:col-span-2">
-              <div className="flex items-center gap-2.5">
-                <img src="/logo-openstats.png" alt="" aria-hidden="true" width={28} height={28} className="h-7 w-7" />
-                <span className="font-bold tracking-tight text-white">OpenStats</span>
-              </div>
-              <p className="mt-3 max-w-sm text-[13px] leading-relaxed text-surface-400">
-                Analyse statistique, économétrie et apprentissage automatique, en ligne ou
-                sur votre machine. Vos données restent les vôtres.
+        <footer className="mt-20 border-t border-trait bg-creux">
+          <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 sm:grid-cols-3 sm:px-6 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+            <div className="sm:col-span-3 lg:col-span-1">
+              <Marque />
+              <p className="mt-2 max-w-sm text-[15px] leading-relaxed text-encre-2">
+                L&apos;analyse statistique en français, en ligne ou sur votre ordinateur.
               </p>
             </div>
-
-            <div>
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-surface-400">
-                Produit
-              </h3>
-              <ul className="mt-3 space-y-2 text-[13px] text-surface-300">
-                <li><Link href="/fonctionnalites" className="hover:text-white">Fonctionnalités</Link></li>
-                <li><Link href="/tarifs" className="hover:text-white">Tarifs</Link></li>
-                <li><Link href="/documentation" className="hover:text-white">Documentation</Link></li>
-              </ul>
-            </div>
-
-            <div>
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-surface-400">
-                Assistance
-              </h3>
-              <ul className="mt-3 space-y-2 text-[13px] text-surface-300">
-                <li><Link href="/compte" className="hover:text-white">Gérer mes licences</Link></li>
-                <li><Link href="/documentation/installation" className="hover:text-white">Installation</Link></li>
-                <li><Link href="/mentions-legales" className="hover:text-white">Mentions légales</Link></li>
-                <li><Link href="/confidentialite" className="hover:text-white">Confidentialité</Link></li>
-              </ul>
-            </div>
+            {PIED.map((colonne) => (
+              <div key={colonne.titre}>
+                <h2 className="text-[15px] font-semibold">{colonne.titre}</h2>
+                <ul className="mt-1.5">
+                  {colonne.liens.map((lien) => (
+                    <li key={lien.href}>
+                      <Link href={lien.href} className="inline-flex min-h-[40px] items-center text-[15px] text-encre-2 hover:text-encre hover:underline">
+                        {lien.libelle}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
-
-          <div className="border-t border-white/5 px-6 py-5">
-            <p className="mx-auto max-w-6xl text-[12px] text-surface-500">
-              © {new Date().getFullYear()} OpenStats. Tous droits réservés.
-            </p>
-          </div>
+          <p className="mx-auto max-w-6xl border-t border-trait px-5 py-5 text-[14px] text-encre-3 sm:px-6">
+            © {new Date().getFullYear()} OpenStats
+          </p>
         </footer>
       </body>
     </html>

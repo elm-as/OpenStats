@@ -6,6 +6,7 @@ export const metadata: Metadata = { title: 'Mentions légales' };
 export default function MentionsLegales() {
   return (
     <PageDoc
+      retour={false}
       titre="Mentions légales et conditions"
       chapeau="Ce que vous achetez, ce que nous garantissons, et ce que nous faisons de vos données."
     >
@@ -34,7 +35,7 @@ export default function MentionsLegales() {
         empreinte est une valeur calculée : elle ne nous permet pas de connaître votre matériel.
       </p>
       <p>
-        <strong className="text-surface-100">
+        <strong className="text-encre">
           Sur votre machine, aucune donnée analysée avec le logiciel ne nous est transmise.
         </strong>{' '}
         Vos fichiers, vos résultats et vos rapports restent sur votre ordinateur : le logiciel

@@ -70,9 +70,9 @@ export default function EspaceClient() {
           evenement.preventDefault();
           void interroger();
         }}
-        className="rounded-2xl border border-white/5 bg-surface-800/40 p-6"
+        className="rounded-lg border border-trait bg-panneau p-6"
       >
-        <label htmlFor="cle" className="text-[11px] font-bold uppercase tracking-wider text-surface-300">
+        <label htmlFor="cle" className="text-[14px] font-semibold text-encre-2">
           Clé de licence
         </label>
         <textarea
@@ -81,18 +81,18 @@ export default function EspaceClient() {
           onChange={(evenement) => setCle(evenement.target.value)}
           rows={3}
           placeholder="OS3-…"
-          className="mt-2 w-full resize-none rounded-lg border border-white/10 bg-surface-950 px-3 py-2 font-mono text-[12px] text-white outline-none focus:border-accent-500"
+          className="mt-2 w-full resize-none min-h-[46px] rounded-md border border-encre-3/50 bg-panneau px-3 py-2 text-[16px] text-encre outline-none focus:border-accent"
         />
         <button
           type="submit"
           disabled={chargement || cle.trim().length < 10}
-          className="mt-3 rounded-xl bg-accent-500 px-5 py-2.5 text-[13px] font-semibold text-surface-950 transition-colors hover:bg-accent-400 disabled:opacity-50"
+          className="mt-3 bouton bouton-plein disabled:opacity-50"
         >
           {chargement ? 'Vérification…' : 'Afficher ma licence'}
         </button>
 
         {erreur && (
-          <p role="alert" className="mt-3 rounded-lg bg-red-500/10 px-3 py-2 text-[12px] text-red-300">
+          <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-[14px] text-red-700">
             {erreur}
           </p>
         )}
@@ -100,41 +100,41 @@ export default function EspaceClient() {
 
       {etat && (
         <>
-          <div className="rounded-2xl border border-white/5 bg-surface-800/40 p-6">
+          <div className="rounded-lg border border-trait bg-panneau p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <h2 className="text-[15px] font-bold text-white">
+              <h2 className="text-[17px] font-semibold text-encre">
                 Licence {NOMS_OFFRES[etat.offre] ?? etat.offre}
               </h2>
-              <span className="font-mono text-[12px] text-surface-400">
+              <span className="text-[15px] text-encre-3">
                 {etat.postesUtilises} / {etat.postes} postes utilisés
               </span>
             </div>
-            <p className="mt-2 text-[13px] text-surface-400">
+            <p className="mt-2 text-[15px] text-encre-3">
               Émise le {dateLisible(etat.emiseLe)} pour {etat.email}.
             </p>
             {etat.revoquee && (
-              <p className="mt-3 rounded-lg bg-red-500/10 px-3 py-2 text-[12px] text-red-300">
+              <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-[14px] text-red-700">
                 Cette licence a été révoquée. Contactez le support.
               </p>
             )}
           </div>
 
-          <div className="rounded-2xl border border-white/5 bg-surface-800/40 p-6">
-            <h2 className="text-[15px] font-bold text-white">Machines activées</h2>
+          <div className="rounded-lg border border-trait bg-panneau p-6">
+            <h2 className="text-[17px] font-semibold text-encre">Machines activées</h2>
 
             {etat.machines.length === 0 ? (
-              <p className="mt-3 text-[13px] text-surface-400">
+              <p className="mt-3 text-[15px] text-encre-3">
                 Aucune machine activée pour le moment. Lancez OpenStats et collez votre clé.
               </p>
             ) : (
-              <ul className="mt-4 divide-y divide-white/5">
+              <ul className="mt-4 divide-y divide-trait">
                 {etat.machines.map((machine) => (
                   <li key={machine.empreinte} className="flex items-center justify-between gap-4 py-3">
                     <div className="min-w-0">
-                      <p className="truncate text-[13px] font-medium text-white">
+                      <p className="truncate text-[15px] font-medium text-encre">
                         {machine.nomMachine}
                       </p>
-                      <p className="mt-0.5 font-mono text-[11px] text-surface-500">
+                      <p className="mt-0.5 text-[15px] text-encre-3">
                         {machine.identifiantCourt} · activée le {dateLisible(machine.activeeLe)}
                       </p>
                     </div>
@@ -142,7 +142,7 @@ export default function EspaceClient() {
                       type="button"
                       onClick={() => void interroger('liberer', machine.empreinte)}
                       disabled={chargement}
-                      className="shrink-0 rounded-lg border border-white/10 px-3 py-1.5 text-[12px] font-semibold text-surface-200 transition-colors hover:border-red-500/40 hover:text-red-300 disabled:opacity-50"
+                      className="shrink-0 rounded-lg border border-trait px-3 py-1.5 text-[14px] font-semibold text-encre transition-colors hover:border-red-500/40 hover:text-red-700 disabled:opacity-50"
                     >
                       Libérer
                     </button>
@@ -151,20 +151,20 @@ export default function EspaceClient() {
               </ul>
             )}
 
-            <p className="mt-4 text-[12px] leading-relaxed text-surface-500">
+            <p className="mt-4 text-[14px] leading-relaxed text-encre-3">
               Libérer une machine rend son poste disponible immédiatement. Le logiciel installé
               dessus demandera une nouvelle activation à son prochain démarrage.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-accent-500/25 bg-accent-500/5 p-6">
-            <h2 className="text-[15px] font-bold text-white">Télécharger OpenStats</h2>
-            <p className="mt-2 text-[13px] text-surface-300">
+          <div className="rounded-lg border border-accent/40 bg-accent-doux p-6">
+            <h2 className="text-[17px] font-semibold text-encre">Télécharger OpenStats</h2>
+            <p className="mt-2 text-[15px] text-encre-2">
               Programme d&apos;installation Windows, version 1.3.0.
             </p>
             <a
               href={`/api/telechargement?cle=${encodeURIComponent(cle.trim())}`}
-              className="mt-4 inline-block rounded-xl bg-accent-500 px-5 py-2.5 text-[13px] font-semibold text-surface-950 transition-colors hover:bg-accent-400"
+              className="mt-4 bouton bouton-plein"
             >
               Télécharger
             </a>
