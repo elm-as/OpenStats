@@ -32,6 +32,13 @@ export function useCanvasExport(props: UseCanvasExportProps) {
     return 'dataset.csv';
   }, [nodes]);
 
+  /** Jeu importé que lit le flux (pas une adresse web) : le script relit son fichier à l'identique. */
+  const activeDatasetId = useMemo(() => {
+    const data = nodes.find(n => n.type === 'dataset')?.data;
+    const importe = (data?.importMode ?? 'existing') === 'existing';
+    return importe && typeof data?.file === 'string' && data.file ? data.file : undefined;
+  }, [nodes]);
+
   const handleShare = async () => {
     if (nodes.length === 0) return;
     setIsSharing(true);
@@ -104,13 +111,14 @@ export function useCanvasExport(props: UseCanvasExportProps) {
         nodes,
         edges,
         dataset_name: activeDatasetName,
+        dataset_id: activeDatasetId,
       });
       if (generatedPy) setPythonCode(generatedPy);
       if (generatedR) setRCode(generatedR);
     } catch (err) {
       console.error('Erreur lors de la génération de code:', err);
     }
-  }, [nodes, edges, activeDatasetName]);
+  }, [nodes, edges, activeDatasetName, activeDatasetId]);
 
   const handleExportNotebook = useCallback(async () => {
     try {
@@ -118,6 +126,7 @@ export function useCanvasExport(props: UseCanvasExportProps) {
         nodes,
         edges,
         dataset_name: activeDatasetName,
+        dataset_id: activeDatasetId,
         language: 'notebook',
       });
       if (data.notebook_json) {
@@ -134,7 +143,7 @@ export function useCanvasExport(props: UseCanvasExportProps) {
     } catch (err) {
       console.error("Erreur lors de l'export notebook:", err);
     }
-  }, [nodes, edges, activeDatasetName]);
+  }, [nodes, edges, activeDatasetName, activeDatasetId]);
 
   return {
     isSharing,

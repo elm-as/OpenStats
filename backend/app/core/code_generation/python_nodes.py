@@ -50,12 +50,13 @@ from app.core.code_generation.python_node_builders import (
 )
 
 
-def loader(dataset_name: str) -> CodeBlock:
+def loader(dataset_name: str, lecture: dict[str, Any] | None = None) -> CodeBlock:
     """Chargement du jeu de donnees, selon l'extension reelle du fichier."""
     extension = (
         dataset_name.rsplit(".", 1)[-1].lower() if "." in dataset_name else "csv"
     )
     name = py_literal(dataset_name)
+    nombres: list[str] = []
 
     if extension in ("xlsx", "xls"):
         call, extra = (
@@ -69,13 +70,26 @@ def loader(dataset_name: str) -> CodeBlock:
     elif extension == "tsv":
         call, extra = f"pd.read_csv({name}, sep='\\t')", ""
     else:
-        call, extra = f"pd.read_csv({name})", ""
+        options = ""
+        if lecture and lecture["separateur"] != ",":
+            options += f", sep={py_literal(lecture['separateur'])}"
+        if lecture and lecture["encodage"] != "utf-8":
+            options += f", encoding={py_literal(lecture['encodage'])}"
+        call, extra = f"pd.read_csv({name}{options})", ""
+        if lecture and lecture["colonnes_virgule"]:
+            nombres = [
+                "# Nombres ecrits a la francaise (1 250,50)",
+                f"for colonne in {py_literal(lecture['colonnes_virgule'])}:",
+                "    df[colonne] = (df[colonne].str.replace(r'[ \\u00a0\\u202f]', '', regex=True)",
+                "                   .str.replace(',', '.', regex=False).astype(float))",
+            ]
 
     return CodeBlock(
         imports=[PANDAS] + ([extra] if extra else []),
         body=[
             "# Chargement du jeu de donnees",
             f"df = {call}",
+            *nombres,
             "print(f'Dataset : {df.shape[0]} lignes, {df.shape[1]} colonnes')",
         ],
     )

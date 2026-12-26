@@ -6,6 +6,8 @@ export interface CanvasCodeExportPayload {
   nodes: unknown[];
   edges: unknown[];
   dataset_name: string;
+  /** Le script relit le fichier comme à l'import : séparateur, encodage, virgules. */
+  dataset_id?: string;
   language: CanvasExportLanguage;
   /** Résultats d'une analyse automatique exécutée : le script reprend ses choix. */
   results?: Record<string, unknown>;

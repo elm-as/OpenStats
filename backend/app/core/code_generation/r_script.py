@@ -7,6 +7,7 @@ depuis les noeuds, identifiants echappes, noeuds non traduits signales.
 
 from __future__ import annotations
 
+from functools import partial
 from typing import Any
 
 from app.core.code_generation.emitter import Assembled, assemble
@@ -32,11 +33,12 @@ BASE_IMPORTS = ["library(tidyverse)"]
 def generate_r_script(nodes: list[dict[str, Any]],
                       edges: list[dict[str, Any]] | None = None,
                       dataset_name: str = "dataset.csv",
-                      strict: bool = False) -> Assembled:
+                      strict: bool = False,
+                      lecture: dict[str, Any] | None = None) -> Assembled:
     """Script R complet. Renvoie le code et le diagnostic de traduction."""
     return assemble(
         nodes, edges, dataset_name,
-        emit=emit, loader=loader,
+        emit=emit, loader=partial(loader, lecture=lecture),
         base_imports=BASE_IMPORTS,
         header=HEADER, footer=FOOTER,
         comment="#", strict=strict,

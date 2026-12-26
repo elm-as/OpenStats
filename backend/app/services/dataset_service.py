@@ -71,6 +71,9 @@ class DatasetManager(
         df = ingest_file(file_path, **kwargs)
         profile = profile_dataframe(df)
 
+        if df.attrs.get("lecture_csv"):
+            profile["lecture_csv"] = df.attrs["lecture_csv"]
+
         excel_sheets = list_excel_sheets(file_path)
         if excel_sheets:
             profile["excel_sheets"] = excel_sheets
@@ -122,6 +125,12 @@ class DatasetManager(
         self._audit(ds.id, "upload", {"filename": original_filename, "rows": df.shape[0], "columns": df.shape[1]})
         db.session.commit()
         return ds.id
+
+    def lecture_csv(self, dataset_id: str | None) -> dict | None:
+        """Séparateur, encodage et colonnes à virgule du fichier d'origine, s'il est en CSV."""
+        ds = db.session.get(Dataset, dataset_id) if dataset_id else None
+        brute = ds.versions[0].profile_snapshot if ds and ds.versions else None
+        return brute.get("lecture_csv") if isinstance(brute, dict) else None
 
     def switch_excel_sheet(self, dataset_id: str, sheet_name: str, uploaded_by: str = None) -> dict:
         """Change la feuille active d'un dataset Excel et ré-ingère ses données."""
