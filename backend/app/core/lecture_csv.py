@@ -1,5 +1,5 @@
 """Lecture des fichiers CSV, y compris ceux qu'Excel enregistre en français :
-points-virgules, virgules décimales et encodage Windows (cp1252).
+points-virgules, virgules décimales, milliers espacés et encodage Windows (cp1252).
 
 Ce qui a été reconnu est gardé dans `df.attrs["lecture_csv"]` : les scripts
 Python et R exportés relisent ainsi le fichier de la même façon.
@@ -10,6 +10,8 @@ from __future__ import annotations
 import codecs
 import csv
 import io
+import re
+import unicodedata
 from collections import Counter
 from pathlib import Path
 
@@ -23,6 +25,14 @@ LIGNES_TEST = 200
 NOMBRE_FR = r"[+-]?(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:,\d+)?"
 # « 1,234 » peut être un millier anglais ; « 10,9 » ou « 12,50 » ne le peuvent pas.
 DECIMALE_SURE = r"^[+-]?(?:0,\d+|.*,(?:\d{1,2}|\d{4,}))$"
+# « 1 250 000 » : au moins un groupe de trois chiffres après une espace.
+MILLIERS = r"\d[ \u00a0\u202f]\d{3}"
+# « 07 089 112 » : un nombre ne commence pas par zéro, un numéro si.
+ZERO_EN_TETE = r"^[+-]?0\d"
+# Colonnes dont les chiffres sont une étiquette, pas une quantité.
+NOM_DE_NUMERO = re.compile(
+    r"(?:^|[^a-z])(?:tel|telephone|phone|mobile|portable|whatsapp|contact|fax|code|cp|zip|matricule|numero|num|no|id"
+    r"|identifiant|siret|siren|iban|rib|compte|cni|cnps|nif|rccm|ref|reference)(?:[^a-z]|$)")
 
 
 def detecter_encodage(contenu: bytes) -> str:
@@ -57,13 +67,24 @@ def detecter_separateur(texte: str) -> str:
 
 
 def convertir_virgules(serie: pd.Series) -> pd.Series:
-    """« 1 250,50 » devient 1250.5."""
+    """« 1 250,50 » devient 1250.5 et « 1 250 000 » devient 1250000."""
     propre = serie.str.replace(r"[ \u00a0\u202f]", "", regex=True).str.replace(",", ".", regex=False)
     return propre.astype(float)
 
 
-def colonnes_a_virgule(df: pd.DataFrame, separateur: str) -> list[int]:
-    """Positions des colonnes de texte qui ne contiennent que des nombres à virgule décimale."""
+def est_un_numero(nom: object) -> bool:
+    """« Téléphone », « N° client », « code_postal » : des chiffres à ne pas additionner."""
+    simple = unicodedata.normalize("NFKD", str(nom).replace("°", "umero")).encode("ascii", "ignore").decode().lower()
+    return NOM_DE_NUMERO.search(simple) is not None
+
+
+def colonnes_a_convertir(df: pd.DataFrame, separateur: str) -> list[int]:
+    """Positions des colonnes de texte qui ne contiennent que des nombres écrits à la française.
+
+    Deux écritures sont reconnues : la virgule décimale (« 12,5 ») et les milliers
+    séparés par une espace (« 1 250 000 »). Les numéros de téléphone et les codes
+    restent du texte.
+    """
     decimales_a_point = any(
         pd.api.types.is_float_dtype(df.iloc[:, i]) and (df.iloc[:, i].dropna() % 1 != 0).any()
         for i in range(df.shape[1])
@@ -78,9 +99,13 @@ def colonnes_a_virgule(df: pd.DataFrame, separateur: str) -> list[int]:
         if valeurs.empty or not valeurs.map(lambda v: isinstance(v, str)).all():
             continue
         valeurs = valeurs.str.strip()
-        if not valeurs.str.contains(",", regex=False).any() or not valeurs.str.fullmatch(NOMBRE_FR).all():
+        if not valeurs.str.fullmatch(NOMBRE_FR).all():
             continue
-        if francais or valeurs.str.match(DECIMALE_SURE).any():
+        if valeurs.str.contains(",", regex=False).any():
+            if francais or valeurs.str.match(DECIMALE_SURE).any():
+                trouvees.append(i)
+        elif (valeurs.str.contains(MILLIERS).any() and not valeurs.str.contains(ZERO_EN_TETE).any()
+              and not est_un_numero(df.columns[i])):
             trouvees.append(i)
     return trouvees
 
@@ -103,7 +128,7 @@ class CSVAdapter:
         options = {"on_bad_lines": "warn", "engine": "python", **kwargs}
         df = pd.read_csv(io.BytesIO(contenu), encoding=encodage, sep=separateur, **options)
 
-        positions = colonnes_a_virgule(df, separateur)
+        positions = colonnes_a_convertir(df, separateur)
         for i in positions:
             df.isetitem(i, convertir_virgules(df.iloc[:, i]))
         df.attrs["lecture_csv"] = {

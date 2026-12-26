@@ -13,7 +13,8 @@ from app.core.code_generation.r_script import generate_r_script
 from app.core.ingestion import ingest_file
 from app.core.lecture_csv import CSVAdapter
 
-NOTES = "élève;maths;physique;moyenne\n" + "Zoé;10,9;12,5;11,7\nHélène;8,25;14;11,125\n" * 40
+NOTES = ("élève;maths;physique;moyenne\n" + "Zoé;10,9;12,5;11,7\nHélène;8,25;14;11,125\n" * 40)
+BOURSES = "élève;bourse\n" + "Zoé;1 250 000\nHélène;75 500\n" * 40
 
 
 def _lire(texte: str | bytes, encodage: str = "utf-8") -> pd.DataFrame:
@@ -48,6 +49,29 @@ def test_milliers_signes_et_cases_vides():
     assert pd.isna(df["a"].iloc[2]) and df["a"].iloc[3] == 12000
 
 
+@pytest.mark.parametrize("espace", [" ", "\u00a0", "\u202f"])
+def test_montants_avec_milliers_espaces(espace):
+    """« 1 250 000 » : un montant en FCFA, sans aucune virgule dans la colonne."""
+    df = _lire(f"nom;salaire\nAwa;1{espace}250{espace}000\nKoffi;850{espace}000\nYao;950\nMarie;\n")
+    assert df["salaire"].tolist()[:3] == [1250000, 850000, 950]
+    assert pd.isna(df["salaire"].iloc[3])
+    assert df.attrs["lecture_csv"]["colonnes_virgule"] == ["salaire"]
+
+
+@pytest.mark.parametrize("nom", ["Téléphone", "tel_parent", "N° client", "Code postal", "matricule", "ID"])
+def test_les_numeros_restent_du_texte(nom):
+    assert _lire(f"{nom};x\n225 070 809;a\n225 010 203;b\n")[nom].tolist() == ["225 070 809", "225 010 203"]
+
+
+def test_un_zero_en_tete_reste_du_texte():
+    assert _lire("joindre;x\n01 234 567;a\n12 345 678;b\n")["joindre"].tolist() == ["01 234 567", "12 345 678"]
+
+
+@pytest.mark.parametrize("nom", ["montant", "nombre_enfants", "cout_total", "Prix (FCFA)", "population", "n"])
+def test_les_quantites_ne_sont_pas_prises_pour_des_numeros(nom):
+    assert _lire(f"{nom};x\n1 250 000;a\n75 500;b\n")[nom].tolist() == [1250000, 75500]
+
+
 def test_accent_loin_dans_le_fichier():
     """L'encodage se décide sur tout le fichier, pas sur son début."""
     texte = "nom;ville\n" + "Ali;Abidjan\n" * 12000 + "Zoé;Bouaké\n"
@@ -79,10 +103,10 @@ def test_autres_separateurs(sep):
     assert df.shape == (10, 3) and df["b"].iloc[0] == 2.5
 
 
-@pytest.fixture
-def fichier(tmp_path):
+@pytest.fixture(params=[NOTES, BOURSES], ids=["virgules", "milliers"])
+def fichier(tmp_path, request):
     chemin = tmp_path / "notes.csv"
-    chemin.write_bytes(NOTES.encode("cp1252"))
+    chemin.write_bytes(request.param.encode("cp1252"))
     return chemin
 
 
