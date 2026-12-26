@@ -65,20 +65,20 @@ export function TypingNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
       title="Types des variables"
       hasInput
     >
-      <div className="text-surface-400 text-[11px] leading-relaxed">
+      <div className="text-surface-400 text-xs leading-relaxed">
         Detecte et corrige automatiquement les types statistiques des colonnes.
       </div>
 
       {dsId && columns.length > 0 && (
-        <div className="mt-2 text-[10px] ui-num text-sky-400 bg-sky-500/10 p-2 rounded-lg border border-sky-500/20">
-          {activeCount}/{columns.length} colonnes actives —{' '}
+        <div className="mt-2 text-xs ui-num text-sky-400 bg-sky-500/10 p-2 rounded-lg border border-sky-500/20">
+          {activeCount}/{columns.length} colonnes actives :{' '}
           {Object.keys(typeOverrides).filter(k => typeOverrides[k] !== 'auto').length}{' '}
           override(s)
         </div>
       )}
 
       {excludedColumns.length > 0 && (
-        <div className="mt-1 text-[9px] text-amber-400 bg-amber-500/10 p-2 rounded-lg border border-amber-500/20">
+        <div className="mt-1 text-xs text-amber-400 bg-amber-500/10 p-2 rounded-lg border border-amber-500/20">
           {excludedColumns.length} colonne(s) exclue(s) : {excludedColumns.join(', ')}
         </div>
       )}
@@ -133,7 +133,7 @@ export function TypingNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
                       Cliquez sur le toggle pour activer/desactiver une variable. Forcez
                       un type si necessaire.
                     </p>
-                    <p className="text-[10px] text-surface-500 mb-3">
+                    <p className="text-xs text-surface-500 mb-3">
                       {activeCount} active(s) / {excludedColumns.length} exclue(s)
                     </p>
                     <div className="space-y-1.5">
@@ -189,7 +189,7 @@ export function TypingNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
                               >
                                 {colName}
                               </div>
-                              <div className="text-[9px] text-surface-500 mt-0.5">
+                              <div className="text-xs text-surface-500 mt-0.5">
                                 {detectedType}
                               </div>
                             </div>

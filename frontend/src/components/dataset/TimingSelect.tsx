@@ -32,9 +32,9 @@ export default function TimingSelect({ datasetId, column }: Props) {
       title="Connue avant l'événement à prédire, ou seulement après ? « Après » l'écarte des modèles."
       aria-label={`Moment où ${column} est connue`}
     >
-      <option value="">—</option>
-      <option value="avant">Avant</option>
-      <option value="apres">Après</option>
+      <option value="">À préciser</option>
+      <option value="avant">Oui</option>
+      <option value="apres">Non, après coup</option>
     </select>
   );
 }

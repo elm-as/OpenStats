@@ -18,7 +18,7 @@ export function ExtensionNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
   const handleChange = useNodeUpdate(id, data);
   return (
     <NodeShell id={id} data={data} color="#a855f7" icon={Sparkles} title="Extension IA (script)" hasInput>
-      <div className="text-surface-400 text-[11px] leading-relaxed mb-2">
+      <div className="text-surface-400 text-xs leading-relaxed mb-2">
         Script Python personnalisé généré par l'IA pour un besoin spécifique.
       </div>
       <div>
@@ -32,7 +32,7 @@ export function ExtensionNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
 export function InsightsNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
   return (
     <NodeShell id={id} data={data} color="#a855f7" icon={Zap} title="Constats rédigés" hasInput>
-      <div className="text-surface-400 text-[11px] leading-relaxed">
+      <div className="text-surface-400 text-xs leading-relaxed">
         Transforme les résultats numériques en interprétations actionnables hiérarchisées par sévérité.
       </div>
     </NodeShell>

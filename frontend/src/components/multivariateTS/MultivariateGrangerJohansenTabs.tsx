@@ -125,7 +125,7 @@ export function MultivariateJohansenTab({ results }: MultivariateJohansenTabProp
                       className="px-2 py-1 rounded text-xs ui-num border"
                       style={{ background: 'var(--ui-bg-sunken)', borderColor: 'var(--ui-border)' }}
                     >
-                      {t.hypothesis}: stat={t.statistic?.toFixed(3) ?? '—'}
+                      {t.hypothesis}: stat={t.statistic?.toFixed(3) ?? '–'}
                     </span>
                   ))}
                 </div>

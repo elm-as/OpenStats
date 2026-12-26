@@ -184,3 +184,28 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ── Dictionnaire : le type se lit et se corrige au même endroit ── */
+.os-dico-type {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 30px; margin-left: -8px; padding: 0 8px;
+  border: 1px solid transparent; border-radius: var(--ui-radius); background: transparent;
+  color: var(--ui-text-secondary); font-size: var(--ui-fs-sm); cursor: pointer;
+}
+.os-dico-type:hover:not(:disabled) { border-color: var(--ui-border); background: var(--ui-bg-hover); color: var(--ui-text); }
+.os-dico-type:disabled { cursor: default; }
+.os-dico-type > svg { width: 12px; height: 12px; color: var(--ui-text-faint); }
+.os-dico-note { color: var(--ui-warning); font-size: var(--ui-fs-xs); }
+
+/* ── Historique : une phrase par analyse ── */
+.os-histo-ligne { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border: 0; background: transparent; text-align: left; cursor: pointer; }
+.os-histo-ligne:hover { background: var(--ui-bg-hover); }
+.os-histo-ligne p { margin: 0; }
+.os-histo-titre { font-size: var(--ui-fs-base); font-weight: 600; color: var(--ui-text); }
+.os-histo-sujet { font-weight: 500; color: var(--ui-text-secondary); }
+.os-histo-constat { margin-top: 2px !important; font-size: var(--ui-fs-sm); color: var(--ui-text-secondary); }
+.os-histo-date { margin-top: 2px !important; font-size: var(--ui-fs-xs); color: var(--ui-text-muted); }
+.os-histo-bloc { margin: 4px 0; font-size: var(--ui-fs-xs); font-weight: 600; color: var(--ui-text-muted); }
+.os-histo-valeurs { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 4px 20px; margin: 0; font-size: var(--ui-fs-sm); }
+.os-histo-valeurs > div { display: flex; gap: 8px; min-width: 0; }
+.os-histo-valeurs dt { color: var(--ui-text-muted); }
+.os-histo-valeurs dd { margin: 0; min-width: 0; color: var(--ui-text); overflow-wrap: anywhere; }

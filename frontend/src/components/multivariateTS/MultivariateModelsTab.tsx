@@ -58,10 +58,10 @@ export function MultivariateModelsTab(props: MultivariateModelsTabProps) {
                     {selectedModel?.toUpperCase()}: Détails
                   </h4>
                   <div className="flex flex-wrap gap-4 text-xs ui-num">
-                    <span><span className="ui-t-muted">AIC :</span> <strong>{currentModel.aic?.toFixed(1) ?? '—'}</strong></span>
-                    <span><span className="ui-t-muted">BIC :</span> <strong>{currentModel.bic?.toFixed(1) ?? '—'}</strong></span>
-                    <span><span className="ui-t-muted">HQIC :</span> <strong>{currentModel.hqic?.toFixed(1) ?? '—'}</strong></span>
-                    <span><span className="ui-t-muted">Lag :</span> <strong>{currentModel.lag_order ?? '—'}</strong></span>
+                    <span><span className="ui-t-muted">AIC :</span> <strong>{currentModel.aic?.toFixed(1) ?? '–'}</strong></span>
+                    <span><span className="ui-t-muted">BIC :</span> <strong>{currentModel.bic?.toFixed(1) ?? '–'}</strong></span>
+                    <span><span className="ui-t-muted">HQIC :</span> <strong>{currentModel.hqic?.toFixed(1) ?? '–'}</strong></span>
+                    <span><span className="ui-t-muted">Lag :</span> <strong>{currentModel.lag_order ?? '–'}</strong></span>
                   </div>
                 </div>
 
@@ -172,8 +172,8 @@ export function MultivariateModelsTab(props: MultivariateModelsTabProps) {
                         {currentModel.pairs.map((p: any, i: number) => (
                           <tr key={i}>
                             <td className="p-2 font-medium">{p.variables.join(' ↔ ')}</td>
-                            <td className="p-2 ui-td-num">{p.lag_order ?? '—'}</td>
-                            <td className="p-2 ui-td-num">{p.aic?.toFixed(1) ?? '—'}</td>
+                            <td className="p-2 ui-td-num">{p.lag_order ?? '–'}</td>
+                            <td className="p-2 ui-td-num">{p.aic?.toFixed(1) ?? '–'}</td>
                             <td className="p-2">
                               {p.error ? (
                                 <span className="text-red-400">{p.error}</span>

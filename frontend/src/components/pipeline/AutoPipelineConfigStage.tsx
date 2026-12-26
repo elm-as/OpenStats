@@ -101,7 +101,7 @@ export function AutoPipelineConfigStage(props: AutoPipelineConfigStageProps) {
         >
           {props.isBuilding
             ? <><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />Construction…</>
-            : <>Construire le pipeline<ArrowRight className="w-4 h-4" aria-hidden="true" /></>}
+            : <>Voir les étapes<ArrowRight className="w-4 h-4" aria-hidden="true" /></>}
         </button>
       </div>
     </div>

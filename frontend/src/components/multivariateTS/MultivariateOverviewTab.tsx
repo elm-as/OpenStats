@@ -32,7 +32,7 @@ export function MultivariateOverviewTab(props: MultivariateOverviewTabProps) {
         <div className="flex items-center gap-2.5">
           <CheckCircle2 className="w-4 h-4 text-accent-400 shrink-0" />
           <div>
-            <span className="text-[11px] ui-t-muted tracking-wide mr-2">Modèle sélectionné :</span>
+            <span className="text-xs ui-t-muted tracking-wide mr-2">Modèle sélectionné :</span>
             <strong className="text-sm text-[var(--ui-text)]">
               {results.best_model?.toUpperCase() || 'Aucun'}
             </strong>
@@ -74,19 +74,19 @@ export function MultivariateOverviewTab(props: MultivariateOverviewTabProps) {
                 {results.ranking.map(model => (
                   <tr key={model.model}>
                     <td className="p-2 font-medium">{model.model.toUpperCase()}</td>
-                    <td className="p-2 ui-td-num">{model.aic?.toFixed(1) ?? '—'}</td>
-                    <td className="p-2 ui-td-num">{model.bic?.toFixed(1) ?? '—'}</td>
+                    <td className="p-2 ui-td-num">{model.aic?.toFixed(1) ?? '–'}</td>
+                    <td className="p-2 ui-td-num">{model.bic?.toFixed(1) ?? '–'}</td>
                     <td className="p-2 ui-td-num">
-                      {'hqic' in model ? (model as any).hqic?.toFixed(1) : '—'}
+                      {'hqic' in model ? (model as any).hqic?.toFixed(1) : '–'}
                     </td>
                     <td className="p-2 ui-td-num">
-                      {'lag_order' in model ? (model as any).lag_order : '—'}
+                      {'lag_order' in model ? (model as any).lag_order : '–'}
                     </td>
                     <td className="p-2 text-center">
                       {model.model === results.best_model ? (
                         <CheckCircle2 className="w-4 h-4 text-emerald-400 inline" />
                       ) : (
-                        <span className="ui-t-muted">—</span>
+                        <span className="ui-t-muted">–</span>
                       )}
                     </td>
                   </tr>

@@ -30,8 +30,8 @@
   --ui-text: #e7eaef;
   --ui-text-primary: var(--ui-text);
   --ui-text-secondary: #aeb7c2;
-  --ui-text-muted: #8b96a4;
-  --ui-text-faint: #7a8594;
+  --ui-text-muted: #98a3b1;
+  --ui-text-faint: #8f9aa8;
   --ui-text-inverse: #1a1f27;
 
   --ui-accent: #8ea3ff;
@@ -175,7 +175,7 @@
   --ui-text: #1b1f24;
   --ui-text-secondary: #4a525d;
   --ui-text-muted: #5f6772;
-  --ui-text-faint: #6b737d;
+  --ui-text-faint: #636b75;
   --ui-text-inverse: #fcfbf8;
 
   /* Encre bleue : 7,6:1 sur papier (WCAG AAA) */

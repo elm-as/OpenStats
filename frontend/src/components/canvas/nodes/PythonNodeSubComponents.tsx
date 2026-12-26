@@ -109,7 +109,7 @@ export function PythonSnippetsList({
 }) {
   return (
     <div className="space-y-2 nodrag nopan nowheel">
-      <span className="text-[10px] font-semibold text-surface-400 block">
+      <span className="text-xs font-semibold text-surface-400 block">
         Cliquez sur un modèle pour l'appliquer immédiatement :
       </span>
       <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
@@ -120,12 +120,12 @@ export function PythonSnippetsList({
           >
             <div className="flex items-center justify-between">
               <span className="font-semibold text-xs text-amber-300">{snip.title}</span>
-              <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 text-amber-300 font-medium">
+              <span className="text-xs px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 text-amber-300 font-medium">
                 {snip.category}
               </span>
             </div>
-            <p className="text-[10px] text-surface-400">{snip.description}</p>
-            <pre className="text-[10px] text-surface-200 bg-black/50 p-2 rounded-lg font-mono overflow-x-auto border border-white/[0.04]">
+            <p className="text-xs text-surface-400">{snip.description}</p>
+            <pre className="text-xs text-surface-200 bg-black/50 p-2 rounded-lg font-mono overflow-x-auto border border-white/[0.04]">
               {snip.code}
             </pre>
             <button

@@ -111,7 +111,7 @@ export function LogitSummaryView({ logitSummary }: { logitSummary: any }) {
                     className="ui-td-num p-2.5 font-bold"
                     style={{ color: or.p_value !== undefined && or.p_value < 0.05 ? 'var(--ui-text)' : 'var(--ui-text-muted)', fontWeight: or.p_value !== undefined && or.p_value < 0.05 ? 600 : 400 }}
                   >
-                    {or.p_value !== undefined ? (or.p_value < 0.0001 ? '< 0.0001' : or.p_value.toFixed(4)) : '—'}
+                    {or.p_value !== undefined ? (or.p_value < 0.0001 ? '< 0.0001' : or.p_value.toFixed(4)) : '–'}
                   </td>
                   <td className="p-2.5 text-left pl-4">{or.interpretation}</td>
                 </tr>
@@ -192,9 +192,9 @@ export function OlsSummaryView({ regSummary }: { regSummary: any }) {
                         <td className="ui-td-num p-2.5 font-bold ui-t-accent">
                           {c.coefficient > 0 ? `+${c.coefficient.toFixed(4)}` : c.coefficient.toFixed(4)}
                         </td>
-                        <td className="ui-td-num p-2.5 ui-t-muted">{c.std_error?.toFixed(4) ?? '—'}</td>
+                        <td className="ui-td-num p-2.5 ui-t-muted">{c.std_error?.toFixed(4) ?? '–'}</td>
                         <td className="ui-td-num p-2.5 font-semibold ui-t-accent">
-                          {c.robust_std_error !== undefined ? c.robust_std_error.toFixed(4) : (c.std_error?.toFixed(4) ?? '—')}
+                          {c.robust_std_error !== undefined ? c.robust_std_error.toFixed(4) : (c.std_error?.toFixed(4) ?? '–')}
                         </td>
                         <td className="ui-td-num p-2.5">
                           {c.robust_t_statistic !== undefined ? c.robust_t_statistic.toFixed(2) : c.t_statistic?.toFixed(2)}

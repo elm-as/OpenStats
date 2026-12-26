@@ -131,7 +131,7 @@ export function VisualizationNode({ id, data }: NodeProps<Node<CanvasNodeData>>)
       <div>
         <NodeLabel>Agregation</NodeLabel>
         <NodeSelect name="aggregation" value={(data.aggregation as string) || 'none'} onChange={handleChange}>
-          <option value="none">Aucune (donnees brutes)</option>
+          <option value="none">Aucune (données brutes)</option>
           <option value="mean">Moyenne</option>
           <option value="sum">Somme</option>
           <option value="count">Comptage</option>

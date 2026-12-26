@@ -152,7 +152,7 @@ export const FactorAnalysisResultView = ({
             headers={['Variable', ...compLabels.slice(0, 3)]}
             rows={Object.entries(contribVar).map(([v, comps]: [string, any]) => [
               v,
-              ...compLabels.slice(0, 3).map(c => comps[c] ?? '\u2014'),
+              ...compLabels.slice(0, 3).map(c => comps[c] ?? '–'),
             ])}
           />
         </Section>

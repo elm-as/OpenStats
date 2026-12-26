@@ -19,9 +19,9 @@ export const DatasetResultView = ({ resultData }: { resultData: any }) => {
       <Section title="Dataset chargé" icon={Database} color="#10b981">
         <SummaryStrip
           items={[
-            { label: 'Nom', value: resultData.name || '—' },
-            { label: 'Lignes', value: resultData.rows ?? '—' },
-            { label: 'Colonnes', value: resultData.columns ?? '—' },
+            { label: 'Nom', value: resultData.name || '–' },
+            { label: 'Lignes', value: resultData.rows ?? '–' },
+            { label: 'Colonnes', value: resultData.columns ?? '–' },
           ]}
         />
       </Section>
@@ -156,14 +156,14 @@ export const DescriptiveStatsResultView = ({ resultData }: { resultData: any }) 
                     {colStats.type && (
                       <>
                         {' '}
-                        <span className="ml-1 text-[9px] text-surface-500 bg-surface-900/50 px-1 py-0.5 rounded">
+                        <span className="ml-1 text-xs text-surface-500 bg-surface-900/50 px-1 py-0.5 rounded">
                           {colStats.type}
                         </span>
                       </>
                     )}
                   </td>
                   {metricsList.map(m => (
-                    <td key={m} className="p-3 text-surface-300 text-right font-mono text-[11px]">
+                    <td key={m} className="p-3 text-surface-300 text-right font-mono text-xs">
                       {colStats[m] !== undefined && colStats[m] !== null
                         ? typeof colStats[m] === 'object'
                           ? JSON.stringify(colStats[m])
@@ -239,7 +239,7 @@ export const CorrelationResultView = ({ resultData }: { resultData: any }) => {
                     return (
                       <td key={colKey} className="px-3 py-2.5 text-center font-mono" style={{ backgroundColor: bg }}>
                         <span className={diag ? 'text-surface-500' : 'text-surface-200'}>
-                          {bad ? '\u2014' : n.toFixed(2)}
+                          {bad ? '–' : n.toFixed(2)}
                         </span>
                       </td>
                     );

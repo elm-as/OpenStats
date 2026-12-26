@@ -15,7 +15,7 @@ const STAT_TYPES = ['continu', 'discret', 'temporel', 'catégoriel_nominal', 'bi
 
 function formatBound(value: unknown): string {
   const num = Number(value);
-  if (!Number.isFinite(num)) return '—';
+  if (!Number.isFinite(num)) return '–';
   if (Math.abs(num) >= 1000) return num.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
   return num.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
 }
@@ -34,7 +34,7 @@ function sameName(label: string, raw: string): boolean {
 
 function NullityBar({ rate }: { rate: number }) {
   const clamped = Math.max(0, Math.min(1, rate || 0));
-  const pct = (clamped * 100).toFixed(1);
+  const pct = (clamped * 100).toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const color = getNullityColor(clamped);
   const fillWidth = clamped > 0 ? Math.max(6, Math.round(clamped * 100)) : 0;
 
@@ -166,9 +166,9 @@ export default function DataProfile({ profile, datasetId }: Props) {
                 <th>Variable</th>
                 <th>Type statistique</th>
                 <th>Unité</th>
-                {datasetId && <th title="Connue avant l'événement à prédire, ou seulement après">Connue</th>}
+                {datasetId && <th title="Connue avant l'événement à prédire, ou seulement après">Connue d’avance ?</th>}
                 <th className="ui-th-num">Manquants</th>
-                <th className="ui-th-num">Cardinalité</th>
+                <th className="ui-th-num" title="Nombre de valeurs différentes dans la colonne (cardinalité)">Valeurs différentes</th>
                 <th className="ui-th-num">Distribution</th>
               </tr>
             </thead>
@@ -188,6 +188,7 @@ export default function DataProfile({ profile, datasetId }: Props) {
                           {col.nom_lisible}
                         </div>
                       )}
+                      {col.cardinalite === 1 && <div className="os-dico-note">Toujours la même valeur</div>}
                     </td>
 
                     <td className="py-2">
@@ -230,24 +231,19 @@ export default function DataProfile({ profile, datasetId }: Props) {
                           </button>
                         </div>
                       ) : (
-                        <div className="flex items-center gap-2">
+                        /* Toujours visible : au doigt, il n'y a pas de survol pour révéler un crayon. */
+                        <button
+                          type="button"
+                          onClick={() => handleEdit(col)}
+                          disabled={!datasetId}
+                          className="os-dico-type ui-focusable"
+                          title={`Modifier le type de ${col.nom_brut}`}
+                          aria-label={`${meta.shortLabel}. Modifier le type de ${col.nom_brut}`}
+                        >
                           <VariableTypeGlyph statType={col.type_statistique} size={13} />
-                          <span style={{ fontSize: 'var(--ui-fs-sm)', color: 'var(--ui-text-secondary)' }}>
-                            {meta.shortLabel}
-                          </span>
-                          {datasetId && (
-                            <button
-                              type="button"
-                              onClick={() => handleEdit(col)}
-                              className="ui-btn ui-btn-ghost ui-focusable opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-                              style={{ width: 24, height: 24, padding: 0 }}
-                              title={`Modifier le type de ${col.nom_brut}`}
-                              aria-label={`Modifier le type de ${col.nom_brut}`}
-                            >
-                              <Pencil className="w-3 h-3" />
-                            </button>
-                          )}
-                        </div>
+                          {meta.shortLabel}
+                          {datasetId && <Pencil aria-hidden="true" />}
+                        </button>
                       )}
                     </td>
 
@@ -257,7 +253,7 @@ export default function DataProfile({ profile, datasetId }: Props) {
                           {col.unite_mesure}
                         </span>
                       ) : (
-                        <span style={{ color: 'var(--ui-text-faint)' }}>—</span>
+                        <span style={{ color: 'var(--ui-text-faint)' }}>–</span>
                       )}
                     </td>
                     {datasetId && (
@@ -269,7 +265,7 @@ export default function DataProfile({ profile, datasetId }: Props) {
                     <td className="py-2 ui-td-num">
                       {col.taux_nullite > 0
                         ? <NullityBar rate={col.taux_nullite} />
-                        : <span style={{ color: 'var(--ui-text-faint)' }}>—</span>}
+                        : <span style={{ color: 'var(--ui-text-muted)' }}>0 %</span>}
                     </td>
 
                     <td className="py-2 ui-td-num">

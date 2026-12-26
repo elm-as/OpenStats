@@ -160,8 +160,8 @@ export default function ResultsWizard(props: Props) {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2 ui-num">
         <SummaryCell label="Étapes" value={`${stats.success}/${stepEntries.length}`} tone={stats.error > 0 ? 'warning' : 'success'} />
         <SummaryCell label="Durée" value={`${(stats.totalDuration / 1000).toFixed(1)} s`} />
-        <SummaryCell label="Cible" value={execution.target ?? '—'} />
-        <SummaryCell label="Problème" value={execution.problem_type?.replace(/_/g, ' ') ?? '—'} />
+        <SummaryCell label="Cible" value={execution.target ?? '–'} />
+        <SummaryCell label="Problème" value={execution.problem_type?.replace(/_/g, ' ') ?? '–'} />
       </div>
 
       <div className="os-auto-onglets ui-panel flex flex-wrap gap-1 p-1" role="tablist" aria-label="Résultats du pipeline">

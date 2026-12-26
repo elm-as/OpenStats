@@ -3,10 +3,10 @@ import React from 'react';
 export type BadgeTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'info';
 
 export const fmt = (v: unknown): string => {
-  if (v === null || v === undefined) return '\u2014';
+  if (v === null || v === undefined) return '–';
   if (typeof v === 'boolean') return v ? 'Oui' : 'Non';
   if (typeof v === 'number') {
-    if (Number.isNaN(v) || !Number.isFinite(v)) return '\u2014';
+    if (Number.isNaN(v) || !Number.isFinite(v)) return '–';
     if (Number.isInteger(v)) return v.toLocaleString('fr-FR');
     if (Math.abs(v) < 0.001 && v !== 0) return v.toExponential(3);
     return v.toFixed(4);
@@ -111,7 +111,7 @@ export const SummaryStrip = ({ items }: { items: SummaryStripItem[] }) => (
             {formatted}
           </div>
           {item.hint && (
-            <div className="ui-t-faint text-[11px] truncate" title={item.hint}>
+            <div className="ui-t-faint text-xs truncate" title={item.hint}>
               {item.hint}
             </div>
           )}
@@ -148,7 +148,7 @@ function isEmptyCell(value: unknown): boolean {
   if (typeof value === 'number') return !Number.isFinite(value);
   if (typeof value !== 'string') return false;
   const trimmed = value.trim();
-  return trimmed === '' || trimmed === '\u2014' || trimmed === '-' || trimmed === 'N/A';
+  return trimmed === '' || trimmed === '\u2014' || trimmed === '–' || trimmed === '-' || trimmed === 'N/A';
 }
 
 function isNumericCell(value: unknown): boolean {

@@ -73,16 +73,16 @@ export const TransformResultView = ({ resultData }: { resultData: any }) => {
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs font-black text-strong">{rec.column}</span>
                     <Badge color={col}>{rec.issue_label || rec.issue}</Badge>
-                    <span className="text-[10px] text-muted capitalize">({rec.category})</span>
+                    <span className="text-xs text-muted capitalize">({rec.category})</span>
                   </div>
                   <p className="text-xs text-default">{rec.detail}</p>
                   {Array.isArray(rec.suggested_transforms) && rec.suggested_transforms.length > 0 && (
                     <div className="flex items-center gap-1.5 flex-wrap mt-1">
-                      <span className="text-[10px] text-muted font-semibold">Transformations suggérées :</span>
+                      <span className="text-xs text-muted font-semibold">Transformations suggérées :</span>
                       {rec.suggested_transforms.map((t: string) => (
                         <span
                           key={t}
-                          className="text-[10px] font-mono font-bold bg-accent-500/10 text-accent-400 border border-accent-500/20 px-1.5 py-0.5 rounded"
+                          className="text-xs font-mono font-bold bg-accent-500/10 text-accent-400 border border-accent-500/20 px-1.5 py-0.5 rounded"
                         >
                           {t}
                         </span>
@@ -140,7 +140,7 @@ export const ComputeVariableResultView = ({ resultData }: { resultData: any }) =
         />
         {resultData.formula && (
           <div className="bg-black/20 p-3 rounded-lg border border-white/[0.06]">
-            <div className="text-[10px] text-muted font-bold mb-1">
+            <div className="text-xs text-muted font-bold mb-1">
               Formule appliquée
             </div>
             <code className="text-xs font-mono text-accent-300">{resultData.formula}</code>

@@ -85,13 +85,13 @@ export function TransformNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
 
       <div className="flex items-center justify-between">
         <NodeLabel>Operations</NodeLabel>
-        <span className="text-[9px] text-surface-600">
+        <span className="text-xs text-surface-600">
           {isAdvanced ? selectedCount + ' selectionnee(s)' : 'Auto'}
         </span>
       </div>
 
       {!isAdvanced && (
-        <p className="text-surface-400 text-[11px] leading-relaxed">
+        <p className="text-surface-400 text-xs leading-relaxed">
           Recommandations automatiques selon le profil des colonnes selectionnees.
         </p>
       )}
@@ -102,7 +102,7 @@ export function TransformNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
             const groupActions = TRANSFORM_ACTIONS.filter(a => a.group === group);
             return (
               <div key={group}>
-                <span className="text-[9px] text-surface-600 font-semibold">
+                <span className="text-xs text-surface-600 font-semibold">
                   {group}
                 </span>
                 <div className="space-y-0.5 mt-1">
@@ -114,7 +114,7 @@ export function TransformNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
                         onChange={() => toggleAction(act.key)}
                         className="w-3.5 h-3.5 rounded border-white/20 bg-white/5 accent-accent-500"
                       />
-                      <span className="text-[11px] text-surface-300">{act.label}</span>
+                      <span className="text-xs text-surface-300">{act.label}</span>
                     </label>
                   ))}
                 </div>
@@ -147,7 +147,7 @@ export function TransformNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
  }`}
             />
           </div>
-          <span className="text-[10px] font-semibold text-surface-400">
+          <span className="text-xs font-semibold text-surface-400">
             {isAdvanced ? 'Avance' : 'Auto'}
           </span>
         </label>

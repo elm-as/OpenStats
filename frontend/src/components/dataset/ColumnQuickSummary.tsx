@@ -11,7 +11,7 @@ interface Props {
 
 function formatMetric(value: unknown): string {
   const num = Number(value);
-  if (!Number.isFinite(num)) return '—';
+  if (!Number.isFinite(num)) return '–';
   if (Math.abs(num) >= 1000) return num.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
   return num.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
 }
@@ -38,7 +38,7 @@ function buildStatRows(column: ColumnProfile): StatRow[] {
   }
 
   const rows: StatRow[] = [
-    { label: 'Cardinalité', value: column.cardinalite.toLocaleString('fr-FR') },
+    { label: 'Valeurs différentes', value: column.cardinalite.toLocaleString('fr-FR') },
     { label: 'Manquantes', value: `${missingCount.toLocaleString('fr-FR')} (${missingPct} %)` },
   ];
 

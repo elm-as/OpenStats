@@ -44,7 +44,7 @@ export function TimeSeriesNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
       </div>
       <div className="flex items-center justify-between pt-1">
         <NodeToggle value={mode} onChange={handleChange} />
-        <span className="text-[9px] text-surface-600">
+        <span className="text-xs text-surface-600">
           {isAdvanced ? 'Paramétrable' : 'Défauts optimaux'}
         </span>
       </div>
@@ -89,7 +89,7 @@ export function MultivariateTimeSeriesNode({ id, data }: NodeProps<Node<CanvasNo
   
   return (
     <NodeShell id={id} data={data} color="#f59e0b" icon={Shuffle} title="Plusieurs séries (VAR)" hasInput>
-      <div className="text-surface-400 text-[11px] leading-relaxed mb-2">
+      <div className="text-surface-400 text-xs leading-relaxed mb-2">
         VAR / VECM / BVAR, causalité de Granger, cointégration, IRF, FEVD.
       </div>
       <div>
@@ -127,7 +127,7 @@ export function MultivariateTimeSeriesNode({ id, data }: NodeProps<Node<CanvasNo
       </div>
       <div className="flex items-center justify-between pt-1">
         <NodeToggle value={mode} onChange={handleChange} />
-        <span className="text-[9px] text-surface-600">
+        <span className="text-xs text-surface-600">
           {isAdvanced ? 'Paramétrable' : 'Défauts optimaux'}
         </span>
       </div>
@@ -190,7 +190,7 @@ export function GrangerNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
 
   return (
     <NodeShell id={id} data={data} color="#f59e0b" icon={Shuffle} title="Causalité de Granger" hasInput>
-      <div className="text-surface-400 text-[11px] leading-relaxed mb-2">
+      <div className="text-surface-400 text-xs leading-relaxed mb-2">
         Matrice de dépendances causales directionnelles entre séries temporelles.
       </div>
       <div>
@@ -211,7 +211,7 @@ export function CointegrationNode({ id, data }: NodeProps<Node<CanvasNodeData>>)
 
   return (
     <NodeShell id={id} data={data} color="#f59e0b" icon={Shuffle} title="Cointégration" hasInput>
-      <div className="text-surface-400 text-[11px] leading-relaxed mb-2">
+      <div className="text-surface-400 text-xs leading-relaxed mb-2">
         Détecte l'existence d'une relation d'équilibre à long terme entre plusieurs séries I(1).
       </div>
       <div>
@@ -228,7 +228,7 @@ export function TSDecompositionNode({ id, data }: NodeProps<Node<CanvasNodeData>
 
   return (
     <NodeShell id={id} data={data} color="#f59e0b" icon={LineChart} title="Saisonnalité (STL)" hasInput>
-      <div className="text-surface-400 text-[11px] leading-relaxed mb-2">
+      <div className="text-surface-400 text-xs leading-relaxed mb-2">
         Isoler la tendance, la saisonnalité et le bruit résiduel d'une série temporelle.
       </div>
       <div>
@@ -249,7 +249,7 @@ export function ChowTestNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
 
   return (
     <NodeShell id={id} data={data} color="#f59e0b" icon={Shuffle} title="Rupture (Chow)" hasInput>
-      <div className="text-surface-400 text-[11px] leading-relaxed mb-2">
+      <div className="text-surface-400 text-xs leading-relaxed mb-2">
         Test d'instabilité structurelle des coefficients avant/après un choc ou une date clé.
       </div>
       <div>

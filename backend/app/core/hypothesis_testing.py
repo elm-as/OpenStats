@@ -67,12 +67,12 @@ def _correlation_strength(r: float) -> str:
 
 def _interpret_p_value(p: float, test_name: str) -> str:
     if p < 0.001:
-        return f"Différence très hautement significative ({test_name}, p < 0.001)"
+        return f"Différence significative ({test_name}, p < 0,001)"
     if p < 0.01:
-        return f"Différence hautement significative ({test_name}, p < 0.01)"
+        return f"Différence significative ({test_name}, p < 0,01)"
     if p < 0.05:
-        return f"Différence significative ({test_name}, p < 0.05)"
-    return f"Différence non significative ({test_name}, p = {_sf(p)})"
+        return f"Différence significative ({test_name}, p < 0,05)"
+    return f"Différence non significative ({test_name}, p = {p:.2f})".replace(".", ",")
 
 
 def run_normality_test(series: pd.Series) -> dict:
@@ -116,7 +116,7 @@ def _compare_means(df: pd.DataFrame, group_col: str, value_col: str) -> dict:
     if n_groups == 2:
         if all_normal:
             stat, p_value = stats.ttest_ind(*group_list, equal_var=equal_var)
-            test_name = "T-test de Student" if equal_var else "T-test de Welch (variances inégales)"
+            test_name = "Test t de Student" if equal_var else "Test t de Welch (variances inégales)"
             d = _cohen_d(group_list[0], group_list[1])
             effect_size = {"d_cohen": _sf(d), "interpretation": _interpret_cohen_d(d)}
         else:

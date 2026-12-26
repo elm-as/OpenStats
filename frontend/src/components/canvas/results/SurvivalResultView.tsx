@@ -117,7 +117,7 @@ export const SurvivalResultView = ({ resultData }: { resultData: any }) => {
               r.n_events,
               r.n_censored,
               `${(r.survival_probability * 100).toFixed(1)}%`,
-              r.ci_lower !== undefined ? `[${(r.ci_lower * 100).toFixed(1)}% - ${(r.ci_upper * 100).toFixed(1)}%]` : '—',
+              r.ci_lower !== undefined ? `[${(r.ci_lower * 100).toFixed(1)}% - ${(r.ci_upper * 100).toFixed(1)}%]` : '–',
             ])}
           />
         </Section>

@@ -108,7 +108,7 @@ export function ExtensionSidebar(props: ExtensionSidebarProps) {
                 className="flex-1 text-left min-w-0"
               >
                 <p className="text-sm font-semibold text-surface-100 truncate">{ext.name}</p>
-                <p className="text-[11px] text-surface-400 truncate">
+                <p className="text-xs text-surface-400 truncate">
                   {ext.description || 'Script sauvegardé'}
                 </p>
               </button>

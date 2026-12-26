@@ -71,7 +71,7 @@ export function PlotlyToolbar({
           type="button"
           onClick={settingsState.onToggle}
           aria-pressed={settingsState.open}
-          className="px-2 py-1 rounded-[var(--ui-radius-sm)] transition-colors flex items-center gap-1 text-[11px] font-medium ui-focusable"
+          className="px-2 py-1 rounded-[var(--ui-radius-sm)] transition-colors flex items-center gap-1 text-xs font-medium ui-focusable"
           style={{
             color: settingsState.open ? 'var(--ui-accent-text)' : 'var(--ui-text-muted)',
             background: settingsState.open ? 'var(--ui-accent-soft)' : 'transparent',
@@ -88,7 +88,7 @@ export function PlotlyToolbar({
             onClick={() => setMenuOpen(o => !o)}
             aria-expanded={menuOpen}
             aria-haspopup="menu"
-            className="px-2 py-1 rounded-[var(--ui-radius-sm)] transition-colors flex items-center gap-1 text-[11px] font-medium ui-focusable"
+            className="px-2 py-1 rounded-[var(--ui-radius-sm)] transition-colors flex items-center gap-1 text-xs font-medium ui-focusable"
             style={{
               color: menuOpen ? 'var(--ui-accent-text)' : 'var(--ui-text-muted)',
               background: menuOpen ? 'var(--ui-accent-soft)' : 'transparent',
@@ -113,7 +113,7 @@ export function PlotlyToolbar({
                 type="button"
                 role="menuitem"
                 onClick={() => runAndClose(exportHandlers.onPng)}
-                className="w-full text-left px-2.5 py-1.5 rounded-[var(--ui-radius-sm)] text-[11px] flex items-center gap-2 hover:bg-[var(--ui-accent-soft)] ui-focusable"
+                className="w-full text-left px-2.5 py-1.5 rounded-[var(--ui-radius-sm)] text-xs flex items-center gap-2 hover:bg-[var(--ui-accent-soft)] ui-focusable"
                 style={{ color: 'var(--ui-text-secondary)' }}
               >
                 <ImageIcon className="w-3.5 h-3.5" style={{ color: 'var(--ui-accent)' }} />
@@ -123,7 +123,7 @@ export function PlotlyToolbar({
                 type="button"
                 role="menuitem"
                 onClick={() => runAndClose(exportHandlers.onSvg)}
-                className="w-full text-left px-2.5 py-1.5 rounded-[var(--ui-radius-sm)] text-[11px] flex items-center gap-2 hover:bg-[var(--ui-accent-soft)] ui-focusable"
+                className="w-full text-left px-2.5 py-1.5 rounded-[var(--ui-radius-sm)] text-xs flex items-center gap-2 hover:bg-[var(--ui-accent-soft)] ui-focusable"
                 style={{ color: 'var(--ui-text-secondary)' }}
               >
                 <FileImage className="w-3.5 h-3.5" style={{ color: 'var(--ui-info)' }} />
@@ -134,7 +134,7 @@ export function PlotlyToolbar({
                 type="button"
                 role="menuitem"
                 onClick={() => runAndClose(exportHandlers.onCsv)}
-                className="w-full text-left px-2.5 py-1.5 rounded-[var(--ui-radius-sm)] text-[11px] flex items-center gap-2 hover:bg-[var(--ui-accent-soft)] ui-focusable"
+                className="w-full text-left px-2.5 py-1.5 rounded-[var(--ui-radius-sm)] text-xs flex items-center gap-2 hover:bg-[var(--ui-accent-soft)] ui-focusable"
                 style={{ color: 'var(--ui-text-secondary)' }}
               >
                 <FileSpreadsheet className="w-3.5 h-3.5" style={{ color: 'var(--ui-success)' }} />
@@ -144,7 +144,7 @@ export function PlotlyToolbar({
                 type="button"
                 role="menuitem"
                 onClick={() => runAndClose(exportHandlers.onJson)}
-                className="w-full text-left px-2.5 py-1.5 rounded-[var(--ui-radius-sm)] text-[11px] flex items-center gap-2 hover:bg-[var(--ui-accent-soft)] ui-focusable"
+                className="w-full text-left px-2.5 py-1.5 rounded-[var(--ui-radius-sm)] text-xs flex items-center gap-2 hover:bg-[var(--ui-accent-soft)] ui-focusable"
                 style={{ color: 'var(--ui-text-secondary)' }}
               >
                 <FileCode className="w-3.5 h-3.5" style={{ color: 'var(--ui-warning)' }} />

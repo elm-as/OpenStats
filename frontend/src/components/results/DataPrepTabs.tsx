@@ -113,13 +113,13 @@ export function DescriptiveTab({ result }: { result?: any }) {
                 <tr key={col}>
                   <td className="font-semibold" style={{ color: 'var(--ui-text)' }}>{col}</td>
                   <td><TypeBadge type={s.type || 'numeric'} /></td>
-                  <td className="ui-td-num">{s.count ?? s.n ?? '—'}</td>
+                  <td className="ui-td-num">{s.count ?? s.n ?? '–'}</td>
                   <td className="ui-td-num font-semibold">{formatNumber(s.mean)}</td>
                   <td className="ui-td-num ui-t-accent">
-                    {s.std_error != null ? formatNumber(s.std_error) : '—'}
+                    {s.std_error != null ? formatNumber(s.std_error) : '–'}
                   </td>
                   <td className="ui-td-num ui-t-muted">
-                    {s.ci_95 ? `[${formatNumber(s.ci_95.lower)}, ${formatNumber(s.ci_95.upper)}]` : '—'}
+                    {s.ci_95 ? `[${formatNumber(s.ci_95.lower)}, ${formatNumber(s.ci_95.upper)}]` : '–'}
                   </td>
                   <td className="ui-td-num">{formatNumber(s.median)}</td>
                   <td className="ui-td-num">{formatNumber(s.std)}</td>
@@ -173,12 +173,12 @@ export function TransformsTab(props: { recommendations?: any; applied?: any }) {
                     <td className="ui-td-num">
                       {log.before && log.after
                         ? `${log.before.mean?.toFixed(2)} → ${log.after.mean?.toFixed(2)}`
-                        : '—'}
+                        : '–'}
                     </td>
                     <td className="ui-td-num">
                       {log.before && log.after
                         ? `${log.before.std?.toFixed(2)} → ${log.after.std?.toFixed(2)}`
-                        : '—'}
+                        : '–'}
                     </td>
                   </tr>
                 ))}

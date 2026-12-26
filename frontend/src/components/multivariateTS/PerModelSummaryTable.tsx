@@ -70,18 +70,18 @@ export function PerModelSummaryTable({
                       onClick={() => onSelectModelTab(key)}
                     >
                       <td className="p-2 font-medium">{label}</td>
-                      <td className="p-2 ui-td-num">{modelData?.aic?.toFixed(1) ?? '—'}</td>
-                      <td className="p-2 ui-td-num">{modelData?.bic?.toFixed(1) ?? '—'}</td>
-                      <td className="p-2 ui-td-num">{modelData?.hqic?.toFixed(1) ?? '—'}</td>
-                      <td className="p-2 ui-td-num">{modelData?.lag_order ?? '—'}</td>
-                      <td className="p-2 text-center">{modelData?.data_regime ?? '—'}</td>
+                      <td className="p-2 ui-td-num">{modelData?.aic?.toFixed(1) ?? '–'}</td>
+                      <td className="p-2 ui-td-num">{modelData?.bic?.toFixed(1) ?? '–'}</td>
+                      <td className="p-2 ui-td-num">{modelData?.hqic?.toFixed(1) ?? '–'}</td>
+                      <td className="p-2 ui-td-num">{modelData?.lag_order ?? '–'}</td>
+                      <td className="p-2 text-center">{modelData?.data_regime ?? '–'}</td>
                       <td className="p-2 text-center">
                         {modelData?.error ? (
                           <AlertTriangle className="w-4 h-4 text-red-400 inline" />
                         ) : modelData ? (
                           <CheckCircle2 className="w-4 h-4 text-emerald-500 inline" />
                         ) : (
-                          <span className="ui-t-muted">—</span>
+                          <span className="ui-t-muted">–</span>
                         )}
                       </td>
                     </tr>

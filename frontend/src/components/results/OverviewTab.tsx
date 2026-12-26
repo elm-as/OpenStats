@@ -44,10 +44,10 @@ export function OverviewTab(props: {
                   <td className="font-semibold" style={{ color: 'var(--ui-text)' }}>
                     {step.label || key}
                   </td>
-                  <td className="ui-t-muted">{step.operation || step.rationale || '—'}</td>
+                  <td className="ui-t-muted">{step.operation || step.rationale || '–'}</td>
                   <td><StepStatusBadge status={step.status} /></td>
                   <td className="ui-td-num ui-t-muted">
-                    {step.duration_ms ? `${step.duration_ms} ms` : '—'}
+                    {step.duration_ms ? `${step.duration_ms} ms` : '–'}
                   </td>
                 </tr>
               ))}

@@ -49,7 +49,7 @@ export default function CodeViewerModal(props: CodeViewerModalProps) {
             <FileCode size={16} className="text-accent-400" />
             <div>
               <h3 className="text-sm font-bold text-[var(--ui-text)]">{title}</h3>
-              <p className="text-[11px] ui-t-muted">Script reproductible (Python &amp; R)</p>
+              <p className="text-xs ui-t-muted">Script reproductible (Python &amp; R)</p>
             </div>
           </div>
           <button type="button" onClick={onClose} className="ui-btn ui-btn-ghost p-1">

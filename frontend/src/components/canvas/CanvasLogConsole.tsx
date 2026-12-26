@@ -44,11 +44,11 @@ export default function CanvasLogConsole(props: CanvasLogConsoleProps) {
           <Terminal size={14} className="text-accent-400" />
           <span>Logs d'exécution</span>
           {isRunning ? (
-            <span className="flex items-center gap-1 text-[11px] font-semibold text-accent-400">
+            <span className="flex items-center gap-1 text-xs font-semibold text-accent-400">
               <Loader2 size={11} className="animate-spin" /> En cours...
             </span>
           ) : (
-            <span className="text-[10px] ui-t-muted">({logs.length})</span>
+            <span className="text-xs ui-t-muted">({logs.length})</span>
           )}
         </div>
         <div className="flex items-center gap-1">
@@ -70,13 +70,13 @@ export default function CanvasLogConsole(props: CanvasLogConsoleProps) {
 
       {/* Log Body */}
       {isExpanded && (
-        <div ref={scrollRef} className="p-3 h-[188px] overflow-y-auto space-y-1 font-mono text-[11px] leading-relaxed ui-num ui-scroll">
+        <div ref={scrollRef} className="p-3 h-[188px] overflow-y-auto space-y-1 font-mono text-xs leading-relaxed ui-num ui-scroll">
           {logs.length === 0 ? (
             <div className="ui-t-muted text-center pt-8 text-xs italic">En attente des logs...</div>
           ) : (
             logs.map((log) => (
               <div key={log.id} className="flex items-start gap-2">
-                <span className="ui-t-muted shrink-0 text-[10px]">{log.time}</span>
+                <span className="ui-t-muted shrink-0 text-xs">{log.time}</span>
                 {log.level === 'success' && <CheckCircle2 size={12} className="text-emerald-400 shrink-0 mt-0.5" />}
                 {log.level === 'error' && <XCircle size={12} className="text-red-400 shrink-0 mt-0.5" />}
                 {log.level === 'info' && <Info size={12} className="text-accent-400 shrink-0 mt-0.5" />}

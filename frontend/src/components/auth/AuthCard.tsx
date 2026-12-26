@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { BarChart3, Check, FileCode, Lock } from 'lucide-react';
+import { BarChart3, Check, Eye, EyeOff, FileCode, Lock } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { Field, Input } from '../ui/Field';
 import { resolveApiV1Url } from '../../lib/apiBase';
@@ -43,6 +43,7 @@ export function AuthCard({ etapeInitiale = 'inscription', accroche, onSession }:
   const [etape, setEtape] = useState<EtapeCompte>(etapeInitiale);
   const [email, setEmail] = useState('');
   const [motDePasse, setMotDePasse] = useState('');
+  const [visible, setVisible] = useState(false);
   const [code, setCode] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -148,9 +149,15 @@ export function AuthCard({ etapeInitiale = 'inscription', accroche, onSession }:
         {avecOnglets && (
           <Field label="Mot de passe" hint={etape === 'inscription' ? 'Au moins 8 caractères.' : undefined}>
             {ids => (
-              <Input {...ids} type="password" required minLength={etape === 'inscription' ? 8 : undefined}
-                autoComplete={etape === 'inscription' ? 'new-password' : 'current-password'}
-                value={motDePasse} onChange={e => setMotDePasse(e.target.value)} />
+              <span className="os-auth-secret">
+                <Input {...ids} type={visible ? 'text' : 'password'} required minLength={etape === 'inscription' ? 8 : undefined}
+                  autoComplete={etape === 'inscription' ? 'new-password' : 'current-password'}
+                  value={motDePasse} onChange={e => setMotDePasse(e.target.value)} />
+                <button type="button" className="ui-focusable" onClick={() => setVisible(v => !v)}
+                  aria-label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} aria-pressed={visible}>
+                  {visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                </button>
+              </span>
             )}
           </Field>
         )}

@@ -130,7 +130,7 @@ export default function FileUpload({ onUploaded }: Props) {
               : 'var(--ui-border-strong)',
         }}
       >
-        <input {...getInputProps()} />
+        <input {...getInputProps({ 'aria-label': 'Choisir un fichier de données' })} />
 
         {isLoading ? (
           <div className="space-y-2 py-2">
@@ -170,7 +170,7 @@ export default function FileUpload({ onUploaded }: Props) {
                 style={{ fontSize: 'var(--ui-fs-xs)', color: 'var(--ui-text-muted)' }}
               >
                 <FileSpreadsheet className="w-3.5 h-3.5 ui-t-faint" />
-                <span>Jusqu’à {maxMo} Mo{formule ? ` (formule ${formule})` : ''} · sélection multi-feuilles Excel</span>
+                <span>Jusqu’à {maxMo} Mo{formule ? ` (formule ${formule})` : ''} · choix de la feuille pour Excel</span>
               </p>
             </div>
             <p className="ui-mono" style={{ color: 'var(--ui-text-faint)' }}>
@@ -193,7 +193,7 @@ export default function FileUpload({ onUploaded }: Props) {
       {quickDatasets.length > 0 && (
         <section className="space-y-2.5 pt-1">
           <div className="flex items-center justify-between gap-2">
-            <span className="ui-label">Jeux d’exemple et sessions locales</span>
+            <span className="ui-label">Reprendre un jeu déjà importé</span>
             <span className="ui-mono ui-num" style={{ color: 'var(--ui-text-faint)' }}>
               {quickDatasets.length} disponible{quickDatasets.length > 1 ? 's' : ''}
             </span>

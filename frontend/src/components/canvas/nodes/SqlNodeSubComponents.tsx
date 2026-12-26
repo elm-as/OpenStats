@@ -71,7 +71,7 @@ export function SqlSnippetsList({
 }) {
   return (
     <div className="space-y-2 nodrag nopan nowheel">
-      <span className="text-[10px] font-semibold text-surface-400 block">
+      <span className="text-xs font-semibold text-surface-400 block">
         Modèles Prêts à l'emploi (DuckDB) :
       </span>
       <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
@@ -82,12 +82,12 @@ export function SqlSnippetsList({
           >
             <div className="flex items-center justify-between">
               <span className="font-semibold text-xs text-blue-300">{snip.title}</span>
-              <span className="text-[9px] px-1.5 py-0.5 rounded bg-blue-500/10 border border-blue-500/20 text-blue-300 font-medium">
+              <span className="text-xs px-1.5 py-0.5 rounded bg-blue-500/10 border border-blue-500/20 text-blue-300 font-medium">
                 {snip.category}
               </span>
             </div>
-            <p className="text-[10px] text-surface-400">{snip.description}</p>
-            <pre className="text-[10px] text-surface-200 bg-black/50 p-2 rounded-lg font-mono overflow-x-auto border border-white/[0.04]">
+            <p className="text-xs text-surface-400">{snip.description}</p>
+            <pre className="text-xs text-surface-200 bg-black/50 p-2 rounded-lg font-mono overflow-x-auto border border-white/[0.04]">
               {snip.code}
             </pre>
             <button

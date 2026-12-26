@@ -104,7 +104,7 @@ export default function AutoPipelinePanel({ datasetId, datasetName, preset = 're
 
   const structureLabel = profile.is_timeseries
     ? 'série temporelle'
-    : profile.is_panel ? 'données de panel' : 'coupe transversale';
+    : profile.is_panel ? 'données de panel' : 'une ligne par individu';
 
   return (
     <div className="os-auto">
@@ -179,7 +179,7 @@ export default function AutoPipelinePanel({ datasetId, datasetName, preset = 're
                 className="ui-btn text-xs"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Modifier le pipeline</span>
+                <span>Modifier les étapes</span>
               </button>
 
               <button
@@ -208,7 +208,7 @@ export default function AutoPipelinePanel({ datasetId, datasetName, preset = 're
       <CodeViewerModal
         isOpen={showAutoCodeModal}
         onClose={() => setShowAutoCodeModal(false)}
-        title={`Code du pipeline : ${pipelineTitle}`}
+        title={`Code de l’analyse : ${pipelineTitle}`}
         pythonCode={pyCode}
         rCode={rCode}
       />

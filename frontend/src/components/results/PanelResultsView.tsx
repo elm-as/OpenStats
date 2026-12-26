@@ -113,7 +113,7 @@ export function PanelResultsView({ result }: PanelResultsViewProps) {
               <span className="font-bold text-sm ui-num">
                 Test de Spécification de Hausman (Stat χ² = {hausman_test.statistic.toFixed(3)}, p = {hausman_test.p_value < 0.001 ? '< 0.001' : hausman_test.p_value.toFixed(4)})
               </span>
-              <span className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
+              <span className={`px-2 py-0.5 rounded text-xs font-semibold ${
                 isFE ? 'bg-sky-500/20 text-sky-400' : 'bg-emerald-500/20 text-emerald-400'
               }`}>
                 {isFE ? 'Modèle recommandé : Fixed effects (Within)' : 'Modèle recommandé : Random effects (GLS)'}
@@ -137,13 +137,13 @@ export function PanelResultsView({ result }: PanelResultsViewProps) {
               <tr>
                 <th className="p-3">Variable</th>
                 <th className="p-3 text-right">
-                  (1) Pooled OLS <span className="text-[10px] text-surface-400 block font-normal">(Cluster SE)</span>
+                  (1) Pooled OLS <span className="text-xs text-surface-400 block font-normal">(Cluster SE)</span>
                 </th>
                 <th className={`p-3 text-right ${isFE ? 'bg-sky-500/15 text-sky-400 font-bold' : ''}`}>
-                  (2) Fixed Effects <span className="text-[10px] text-surface-400 block font-normal">(Within OLS) {isFE ? '★ Optimal' : ''}</span>
+                  (2) Fixed Effects <span className="text-xs text-surface-400 block font-normal">(Within OLS) {isFE ? '★ Optimal' : ''}</span>
                 </th>
                 <th className={`p-3 text-right ${!isFE ? 'bg-emerald-500/15 text-emerald-400 font-bold' : ''}`}>
-                  (3) Random Effects <span className="text-[10px] text-surface-400 block font-normal">(GLS FGLS) {!isFE ? '★ Optimal' : ''}</span>
+                  (3) Random Effects <span className="text-xs text-surface-400 block font-normal">(GLS FGLS) {!isFE ? '★ Optimal' : ''}</span>
                 </th>
               </tr>
             </thead>
@@ -157,7 +157,7 @@ export function PanelResultsView({ result }: PanelResultsViewProps) {
                     <tr className="hover:bg-white/[0.03]">
                       <td className="p-2.5 font-sans font-medium text-surface-100">{feCoef.variable}</td>
                       <td className="p-2.5 text-right">
-                        {pooled ? (pooled.coefficient > 0 ? `+${pooled.coefficient.toFixed(4)}` : pooled.coefficient.toFixed(4)) : '—'}
+                        {pooled ? (pooled.coefficient > 0 ? `+${pooled.coefficient.toFixed(4)}` : pooled.coefficient.toFixed(4)) : '–'}
                         {pooled?.significant && <span className="text-emerald-400 ml-1">***</span>}
                       </td>
                       <td className={`p-2.5 text-right font-bold ${isFE ? 'text-sky-400' : 'text-surface-200'}`}>
@@ -165,15 +165,15 @@ export function PanelResultsView({ result }: PanelResultsViewProps) {
                         {feCoef.significant && <span className="text-emerald-400 ml-1">***</span>}
                       </td>
                       <td className={`p-2.5 text-right ${!isFE ? 'text-emerald-400 font-bold' : 'text-surface-200'}`}>
-                        {re ? (re.coefficient > 0 ? `+${re.coefficient.toFixed(4)}` : re.coefficient.toFixed(4)) : '—'}
+                        {re ? (re.coefficient > 0 ? `+${re.coefficient.toFixed(4)}` : re.coefficient.toFixed(4)) : '–'}
                         {re?.significant && <span className="text-emerald-400 ml-1">***</span>}
                       </td>
                     </tr>
-                    <tr className="text-[11px] text-surface-400 bg-surface-900/30">
+                    <tr className="text-xs text-surface-400 bg-surface-900/30">
                       <td className="py-1 px-2.5 pl-6 font-sans text-surface-500 italic">Écart-type (SE)</td>
-                      <td className="py-1 px-2.5 text-right">({pooled?.std_error?.toFixed(4) ?? '—'})</td>
+                      <td className="py-1 px-2.5 text-right">({pooled?.std_error?.toFixed(4) ?? '–'})</td>
                       <td className="py-1 px-2.5 text-right">({feCoef.std_error.toFixed(4)})</td>
-                      <td className="py-1 px-2.5 text-right">({re?.std_error?.toFixed(4) ?? '—'})</td>
+                      <td className="py-1 px-2.5 text-right">({re?.std_error?.toFixed(4) ?? '–'})</td>
                     </tr>
                   </React.Fragment>
                 );
@@ -182,15 +182,15 @@ export function PanelResultsView({ result }: PanelResultsViewProps) {
               {/* Ligne R² et Diagnostics */}
               <tr className="border-t-2 border-white/15 bg-surface-700/40 font-sans">
                 <td className="p-2.5 font-semibold text-surface-300">R² / R² Within</td>
-                <td className="p-2.5 text-right font-mono font-bold text-surface-200">{result.pooled_ols.r2?.toFixed(4) ?? '—'}</td>
-                <td className="p-2.5 text-right font-mono font-bold text-sky-400">{result.fixed_effects.r2_within?.toFixed(4) ?? '—'}</td>
-                <td className="p-2.5 text-right font-mono font-bold text-emerald-400">{result.random_effects.r2_overall?.toFixed(4) ?? '—'}</td>
+                <td className="p-2.5 text-right font-mono font-bold text-surface-200">{result.pooled_ols.r2?.toFixed(4) ?? '–'}</td>
+                <td className="p-2.5 text-right font-mono font-bold text-sky-400">{result.fixed_effects.r2_within?.toFixed(4) ?? '–'}</td>
+                <td className="p-2.5 text-right font-mono font-bold text-emerald-400">{result.random_effects.r2_overall?.toFixed(4) ?? '–'}</td>
               </tr>
               <tr className="hover:bg-white/5 font-sans">
                 <td className="p-2.5 font-semibold text-surface-300">Paramètre θ (Poids GLS)</td>
-                <td className="p-2.5 text-right font-mono text-surface-500">—</td>
-                <td className="p-2.5 text-right font-mono text-surface-500">—</td>
-                <td className="p-2.5 text-right font-mono text-emerald-400 font-bold">{result.random_effects.theta_weight?.toFixed(4) ?? '—'}</td>
+                <td className="p-2.5 text-right font-mono text-surface-500">–</td>
+                <td className="p-2.5 text-right font-mono text-surface-500">–</td>
+                <td className="p-2.5 text-right font-mono text-emerald-400 font-bold">{result.random_effects.theta_weight?.toFixed(4) ?? '–'}</td>
               </tr>
             </tbody>
           </table>

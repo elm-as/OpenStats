@@ -11,6 +11,8 @@ import {
 } from '../../store/api';
 import type { DatasetVersion, AnalysisHistoryEntry, AuditLogEntry } from '../../types';
 import { PoigneeLargeur } from '../ui/PoigneeLargeur';
+import { formatDuration, summarizeHistoryEntry } from './analysis-history-summary';
+import { historyLabel, historyValue } from './history-labels';
 
 interface Props {
   datasetId: string;
@@ -105,43 +107,40 @@ function HistoryTab(props: {
   expandedId: string | null;
   onToggle: (id: string | null) => void;
 }) {
-  if (props.entries.length === 0) return <EmptyState message="Aucune analyse exécutée." />;
+  if (props.entries.length === 0) return <EmptyState message="Aucune analyse pour l’instant. Elles s’ajouteront ici au fur et à mesure." />;
 
   return (
     <div className="flex flex-col gap-2">
       {props.entries.map(e => {
         const expanded = props.expandedId === e.id;
+        const { subject, finding } = summarizeHistoryEntry(e);
         return (
           <div key={e.id} className="ui-panel overflow-hidden">
             <button
+              type="button"
+              aria-expanded={expanded}
               onClick={() => props.onToggle(expanded ? null : e.id)}
-              className="w-full flex items-center gap-2.5 px-3 py-2 text-left hover:bg-white/[0.02]"
+              className="os-histo-ligne ui-focusable"
             >
               <StatusIcon status={e.status} />
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-semibold truncate" style={{ color: 'var(--ui-text)' }}>
+                <p className="os-histo-titre">
                   {ANALYSIS_LABELS[e.analysis_type] ?? e.analysis_type}
+                  {subject && <span className="os-histo-sujet"> : {subject}</span>}
                 </p>
-                <p className="text-[11px] ui-t-muted ui-num">
+                {finding && <p className="os-histo-constat">{finding}</p>}
+                <p className="os-histo-date ui-num">
                   {formatDate(e.created_at)}
                   {e.duration_ms != null && ` · ${formatDuration(e.duration_ms)}`}
-                  {` · v${e.dataset_version}`}
+                  {` · version ${e.dataset_version}`}
                 </p>
               </div>
               {expanded ? <ChevronDown size={14} className="ui-t-faint" /> : <ChevronRight size={14} className="ui-t-faint" />}
             </button>
             {expanded && (
               <div className="px-3 pb-2.5 pt-2 space-y-2" style={{ borderTop: '1px solid var(--ui-border)' }}>
-                {e.parameters && Object.keys(e.parameters).length > 0 && (
-                  <pre className="text-[11px] p-2 rounded-[var(--ui-radius-sm)] overflow-x-auto ui-mono" style={{ background: 'var(--ui-bg-sunken)', border: '1px solid var(--ui-border)' }}>
-                    {JSON.stringify(e.parameters, null, 2)}
-                  </pre>
-                )}
-                {e.result_summary && (
-                  <pre className="text-[11px] p-2 rounded-[var(--ui-radius-sm)] overflow-x-auto ui-mono" style={{ background: 'var(--ui-bg-sunken)', border: '1px solid var(--ui-border)' }}>
-                    {JSON.stringify(e.result_summary, null, 2)}
-                  </pre>
-                )}
+                <HistoryValues title="Réglages" values={e.parameters} />
+                <HistoryValues title="Résultat" values={e.result_summary} />
                 {e.error_message && <p className="text-xs ui-t-danger">{e.error_message}</p>}
               </div>
             )}
@@ -149,6 +148,25 @@ function HistoryTab(props: {
         );
       })}
     </div>
+  );
+}
+
+/** Paires nom et valeur, sans les champs laissés vides. */
+function HistoryValues({ title, values }: { title: string; values?: object | null }) {
+  const filled = Object.entries(values ?? {}).filter(([, v]) => v !== null && v !== undefined && v !== '');
+  if (filled.length === 0) return null;
+  return (
+    <section>
+      <h4 className="os-histo-bloc">{title}</h4>
+      <dl className="os-histo-valeurs">
+        {filled.map(([name, v]) => (
+          <div key={name}>
+            <dt>{historyLabel(name)}</dt>
+            <dd className="ui-num">{historyValue(v, name)}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 
@@ -177,10 +195,10 @@ function VersionsTab(props: {
                 : v.label}
               {i === 0 && <span className="ml-1.5 ui-t-accent">(actuelle)</span>}
             </p>
-            <p className="text-[11px] ui-t-muted ui-num">
+            <p className="text-xs ui-t-muted ui-num">
               {v.rows.toLocaleString('fr-FR')} × {v.columns} · {formatDate(v.created_at)}
             </p>
-            {v.description && <p className="text-[11px] ui-t-faint mt-0.5">{v.description}</p>}
+            {v.description && <p className="text-xs ui-t-faint mt-0.5">{v.description}</p>}
           </div>
           {i > 0 && (
             <button
@@ -212,14 +230,14 @@ function AuditTab({ entries }: { entries: AuditLogEntry[] }) {
             {e.version_before != null && e.version_after != null && (
               <span className="ui-tag ui-num">v{e.version_before} → v{e.version_after}</span>
             )}
-            <span className="ml-auto text-[11px] ui-t-muted ui-num">{formatDate(e.created_at)}</span>
+            <span className="ml-auto text-xs ui-t-muted ui-num">{formatDate(e.created_at)}</span>
           </div>
           {e.parameters && Object.keys(e.parameters).length > 0 && (
-            <div className="mt-1 text-[11px] ui-t-muted flex flex-wrap gap-x-3 gap-y-0.5">
+            <div className="mt-1 text-xs ui-t-muted flex flex-wrap gap-x-3 gap-y-0.5">
               {Object.entries(e.parameters).map(([k, v]) => (
                 <span key={k}>
-                  <span className="ui-t-faint">{k}:</span>{' '}
-                  {typeof v === 'object' ? JSON.stringify(v) : String(v)}
+                  <span className="ui-t-faint">{historyLabel(k)} :</span>{' '}
+                  {historyValue(v, k)}
                 </span>
               ))}
             </div>
@@ -247,7 +265,3 @@ function formatDate(iso: string): string {
   });
 }
 
-function formatDuration(ms: number): string {
-  if (ms < 1000) return `${ms}ms`;
-  return `${(ms / 1000).toFixed(1)}s`;
-}

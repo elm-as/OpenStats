@@ -76,7 +76,7 @@ export function StationarityBadge(props: {
                       <StatusDot tone={tone} label={`I(${info.order})`} />
                     </td>
                     <td className="ui-td-num">
-                      {info.adf_p !== null ? (info.adf_p < 0.001 ? '< 0.001' : info.adf_p.toFixed(3)) : '—'}
+                      {info.adf_p !== null ? (info.adf_p < 0.001 ? '< 0.001' : info.adf_p.toFixed(3)) : '–'}
                     </td>
                   </tr>
                 );
@@ -111,7 +111,7 @@ function TestResultRow(props: {
   h0: string;
   nObs: number;
 }) {
-  const fmtVal = (v: number | undefined) => (v !== undefined ? v.toFixed(4) : '—');
+  const fmtVal = (v: number | undefined) => (v !== undefined ? v.toFixed(4) : '–');
   const { name, data, h0, nObs } = props;
   if (!data || data.error) {
     return (
@@ -134,7 +134,7 @@ function TestResultRow(props: {
       >
         {data.p_value < 0.0001 ? '< 0.0001' : fmtVal(data.p_value)}
       </td>
-      <td className="ui-td-num">{data.lags_used ?? '—'}</td>
+      <td className="ui-td-num">{data.lags_used ?? '–'}</td>
       <td className="ui-td-num">{data.n_obs ?? nObs}</td>
       <td>
         <StatusDot tone={data.is_stationary ? 'success' : 'warning'} label={data.interpretation} />

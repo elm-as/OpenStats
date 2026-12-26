@@ -44,7 +44,7 @@ export const PanelResultView = ({ resultData }: { resultData: any }) => {
             { label: 'R² within', value: fe.r2_within },
           ]}
         />
-        <p className="text-[11px] ui-t-muted mt-2.5 leading-relaxed">
+        <p className="text-xs ui-t-muted mt-2.5 leading-relaxed">
           Entité : <span className="font-medium text-[var(--ui-text)]">{resultData.entity_column}</span> · Période :{' '}
           <span className="font-medium text-[var(--ui-text)]">{resultData.time_column}</span>
         </p>
@@ -59,7 +59,7 @@ export const PanelResultView = ({ resultData }: { resultData: any }) => {
           ]}
         />
         {hausman.conclusion && (
-          <p className="text-[11px] text-[var(--ui-text-secondary)] mt-3 leading-relaxed">{hausman.conclusion}</p>
+          <p className="text-xs text-[var(--ui-text-secondary)] mt-3 leading-relaxed">{hausman.conclusion}</p>
         )}
       </Section>
 
@@ -116,7 +116,7 @@ export const PanelResultView = ({ resultData }: { resultData: any }) => {
         {lignesCoefficients.length > 0 ? (
           <DataTable headers={entetes} rows={lignesCoefficients} />
         ) : (
-          <p className="text-[11px] text-[var(--ui-text-muted)]">Aucun coefficient estimé.</p>
+          <p className="text-xs text-[var(--ui-text-muted)]">Aucun coefficient estimé.</p>
         )}
       </Section>
     </div>

@@ -100,7 +100,7 @@ export function SimulationNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
       </div>
       <div className="flex items-center justify-between pt-1">
         <NodeToggle value={mode} onChange={handleChange} />
-        <span className="text-[9px] text-surface-600">
+        <span className="text-xs text-surface-600">
           {isAdvanced ? 'Paramétrable' : 'Défauts optimaux'}
         </span>
       </div>
@@ -147,26 +147,26 @@ export function SimulationNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
       {simType === 'prediction' && (
         <NodeCollapsible title="Prédiction unitaire" defaultOpen>
           {!dsId ? (
-            <div className="text-[10px] text-amber-400/80 bg-amber-500/10 p-2 rounded-lg border border-amber-500/15">
+            <div className="text-xs text-amber-400/80 bg-amber-500/10 p-2 rounded-lg border border-amber-500/15">
               Connectez ce bloc à une source de données via une arête.
             </div>
           ) : !featureRanges ? (
-            <div className="text-[10px] text-surface-400 bg-white/5 p-2 rounded-lg">
+            <div className="text-xs text-surface-400 bg-white/5 p-2 rounded-lg">
               <div className="w-3 h-3 border-2 border-accent-400 border-t-transparent rounded-full animate-spin inline-block mr-2 align-middle" />
               Chargement des features...
             </div>
           ) : Object.keys(featureRanges).length === 0 ? (
-            <div className="text-[10px] text-amber-400/80 bg-amber-500/10 p-2 rounded-lg border border-amber-500/15">
+            <div className="text-xs text-amber-400/80 bg-amber-500/10 p-2 rounded-lg border border-amber-500/15">
               Aucun modèle disponible. Entraînez d'abord un modèle.
             </div>
           ) : (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] text-surface-500">{activeCount}/{Object.keys(featureRanges).length} features</span>
+                <span className="text-xs text-surface-500">{activeCount}/{Object.keys(featureRanges).length} features</span>
                 <button
                   type="button"
                   onClick={handleInitializeMeans}
-                  className="text-[9px] text-accent-400 hover:text-accent-300 font-medium"
+                  className="text-xs text-accent-400 hover:text-accent-300 font-medium"
                 >
                   Remplir moyennes
                 </button>
@@ -184,7 +184,7 @@ export function SimulationNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
                             onChange={() => toggleFeature(fname)}
                             className="w-3 h-3 rounded border-white/20 bg-white/5 accent-accent-500"
                           />
-                          <span className="text-[11px] text-surface-300 font-medium">{fname}</span>
+                          <span className="text-xs text-surface-300 font-medium">{fname}</span>
                         </label>
                       </div>
                       <input
@@ -193,7 +193,7 @@ export function SimulationNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
                         onChange={(e) => setFeatureValues(prev => ({ ...prev, [fname]: e.target.value }))}
                         disabled={isExcluded}
                         step="any"
-                        className="w-full px-2 py-1 rounded bg-black/30 border border-white/[0.08] text-surface-100 text-[11px] placeholder:text-surface-600 focus:outline-none focus:border-accent-500/50 disabled:opacity-40 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                        className="w-full px-2 py-1 rounded bg-black/30 border border-white/[0.08] text-surface-100 text-xs placeholder:text-surface-600 focus:outline-none focus:border-accent-500/50 disabled:opacity-40 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                         placeholder={`${range.min.toFixed(2)} à ${range.max.toFixed(2)}`}
                       />
                       {!isExcluded && (
@@ -209,21 +209,21 @@ export function SimulationNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
               </div>
 
               {predictError && (
-                <div className="text-[10px] text-red-400 bg-red-500/10 p-2 rounded-lg border border-red-500/15">{predictError}</div>
+                <div className="text-xs text-red-400 bg-red-500/10 p-2 rounded-lg border border-red-500/15">{predictError}</div>
               )}
 
               <button
                 type="button"
                 onClick={handlePredict}
                 disabled={loadingPrediction || activeCount === 0}
-                className="w-full py-2 px-3 rounded-lg bg-accent-500/20 hover:bg-accent-500/30 border border-accent-500/30 text-accent-300 text-[11px] font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className="w-full py-2 px-3 rounded-lg bg-accent-500/20 hover:bg-accent-500/30 border border-accent-500/30 text-accent-300 text-xs font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {loadingPrediction ? 'Prédiction...' : 'Prédire'}
               </button>
 
               {predictResult && (
                 <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-3 space-y-1.5">
-                  <div className="text-[10px] text-emerald-400 font-semibold">Résultat</div>
+                  <div className="text-xs text-emerald-400 font-semibold">Résultat</div>
                   {predictResult.predictions?.map((pred: any, i: number) => (
                     <div key={i} className="text-center">
                       <div className="text-lg font-bold text-emerald-300">
@@ -233,11 +233,11 @@ export function SimulationNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
                         <div className="mt-2 space-y-1">
                           {Object.entries(predictResult.probabilities[i] as Record<string, number>).slice(0, 5).map(([cls, prob]) => (
                             <div key={cls} className="flex items-center gap-1.5">
-                              <span className="text-[9px] text-surface-400 w-14 truncate">{cls}</span>
+                              <span className="text-xs text-surface-400 w-14 truncate">{cls}</span>
                               <div className="flex-1 h-1.5 bg-surface-700 rounded-full overflow-hidden">
                                 <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${(prob as number) * 100}%` }} />
                               </div>
-                              <span className="text-[9px] text-surface-500 w-10 text-right">{((prob as number) * 100).toFixed(0)}%</span>
+                              <span className="text-xs text-surface-500 w-10 text-right">{((prob as number) * 100).toFixed(0)}%</span>
                             </div>
                           ))}
                         </div>

@@ -146,7 +146,7 @@ def get_capabilities(dataset_id):
     can_compare_means = has_grouping and has_numeric
     analyses.append({
         "key": "test_compare_means",
-        "label": "Comparaison de moyennes (T-test / Mann-Whitney / ANOVA / Kruskal-Wallis)",
+        "label": "Comparaison de moyennes (test t / Mann-Whitney / ANOVA / Kruskal-Wallis)",
         "description": "Compare la moyenne d'une variable numérique entre les groupes. Sélection automatique du test.",
         "category": "hypothesis", "icon": "git_compare", "available": can_compare_means,
         "requires": "1 variable de groupement + 1 variable numérique",

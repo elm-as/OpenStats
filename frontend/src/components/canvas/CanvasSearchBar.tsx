@@ -76,7 +76,7 @@ export function CanvasSearchBar(props: CanvasSearchBarProps) {
                 <span className="font-semibold truncate">
                   {(n.data?.title as string) || n.type || n.id}
                 </span>
-                <div className="flex items-center gap-2 text-surface-500 group-hover:text-accent-400 text-[10px]">
+                <div className="flex items-center gap-2 text-surface-500 group-hover:text-accent-400 text-xs">
                   <span>{n.type}</span>
                   <Crosshair size={12} />
                 </div>

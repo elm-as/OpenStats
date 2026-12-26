@@ -68,7 +68,7 @@ export function useAutoPipeline(datasetId: string, onComplete?: (execution?: any
       setWorkflowStage('results');
       onComplete?.(result.execution);
     } catch (err: any) {
-      setExecError(err?.data?.error ?? err?.message ?? "Erreur lors de l'exécution du pipeline");
+      setExecError(err?.data?.error ?? err?.message ?? "L’analyse a échoué. Réessayez.");
       setExecuted(true);
     }
   };

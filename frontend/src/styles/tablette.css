@@ -1,0 +1,42 @@
+/* ═══════════════════════════════════════════════════════════════════
+   TABLETTE ET ÉCRANS TACTILES. Au-dessus de `telephone.css` (720 px),
+   qui garde le dernier mot. La taille des cibles dépend du doigt
+   (pointer: coarse), pas de la largeur : une tablette large se touche aussi.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── Guide : la liste, puis la fiche, tant que les deux ne tiennent pas côte à côte ── */
+@media (min-width: 1024px) {
+  .os-guide-retour.os-guide-retour { display: none; }
+}
+@media (max-width: 1023px) {
+  .os-guide:not(.is-fiche) .os-guide-fiche, .os-guide.is-fiche .os-guide-liste { display: none; }
+  .os-guide .os-guide-liste { max-height: none !important; }
+  .os-guide-retour { margin-bottom: 12px; }
+}
+
+/* ── Les quatre onglets de Données restent entiers à côté des actions ── */
+@media (max-width: 960px) {
+  .os-mod-tab svg { display: none; }
+}
+
+/* ── Flux : la barre d'outils tient sur une ligne ── */
+@media (max-width: 1100px) {
+  .os-flux-barre .os-large { display: none; }
+}
+
+@media (min-width: 721px) and (pointer: coarse) {
+  :root:root { --ui-control-h: 40px; --ui-menu-item-h: 44px; --ui-topbar-h: 52px; --ui-module-h: 54px; }
+  .os-app .ui-btn, .os-app .ui-select:not([multiple]), .os-app .ui-input:not(textarea) { min-height: 40px; }
+  .os-app .ui-btn-icon { min-width: 40px; }
+  .os-app .ui-segmented-item, .os-app .ui-segmented-btn { height: 36px; padding: 0 12px; }
+  .os-dataset-trigger, .os-search, .os-notes, .os-compteur, .os-titlebar-icon, .os-visite-lien, .os-visite-cta { height: 40px; min-width: 40px; }
+  .os-activity-item { height: 56px; }
+  .os-dico-type, .os-timing-select { min-height: 40px; }
+  .os-table-delete { display: grid; place-items: center; min-width: 40px; min-height: 40px; }
+  .os-famlist > *, .os-guide-liste li > button { min-height: 44px; }
+  .os-blocks-family, .os-blocks-item { height: 40px; }
+  .os-var-chip, .os-target-chip { height: 38px; padding: 0 12px; }
+  .os-flux .react-flow__handle { width: 16px; height: 16px; }
+  .os-flux .react-flow__handle::after { content: ''; position: absolute; inset: -14px; }
+  .os-app input:not([type='checkbox']):not([type='radio']), .os-app select, .os-app textarea { font-size: 16px; }
+}

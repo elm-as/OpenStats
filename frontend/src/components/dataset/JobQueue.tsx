@@ -55,22 +55,22 @@ function JobProgressBar({ job }: { job: JobStatus }) {
               style={{ width: `${current.progress}%`, background: 'var(--ui-accent)' }}
             />
           </div>
-          <span className="text-[11px] ui-num ui-t-muted">{current.progress}%</span>
+          <span className="text-xs ui-num ui-t-muted">{current.progress}%</span>
         </div>
       )}
 
       {current.progress_message && (
-        <p className="text-[11px] ui-t-muted">{current.progress_message}</p>
+        <p className="text-xs ui-t-muted">{current.progress_message}</p>
       )}
 
       {current.status === 'failed' && current.error_message && (
-        <p className="text-[11px] ui-t-danger truncate" title={current.error_message}>
+        <p className="text-xs ui-t-danger truncate" title={current.error_message}>
           {current.error_message}
         </p>
       )}
 
       {current.completed_at && (
-        <p className="text-[11px] ui-t-faint ui-num">
+        <p className="text-xs ui-t-faint ui-num">
           {new Date(current.completed_at).toLocaleString('fr-FR')}
         </p>
       )}

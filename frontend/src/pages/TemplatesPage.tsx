@@ -17,8 +17,8 @@ type FilterMode = 'all' | 'featured' | 'template' | 'extension';
 
 const FILTER_OPTIONS = [
   { value: 'all' as const, label: 'Tous' },
-  { value: 'featured' as const, label: 'Vedettes', icon: <Star className="w-3 h-3" aria-hidden="true" /> },
-  { value: 'template' as const, label: 'Pipelines', icon: <Grid3X3 className="w-3 h-3" aria-hidden="true" /> },
+  { value: 'featured' as const, label: 'Conseillés', icon: <Star className="w-3 h-3" aria-hidden="true" /> },
+  { value: 'template' as const, label: 'Gabarits', icon: <Grid3X3 className="w-3 h-3" aria-hidden="true" /> },
   { value: 'extension' as const, label: 'Extensions', icon: <Zap className="w-3 h-3" aria-hidden="true" /> },
 ];
 

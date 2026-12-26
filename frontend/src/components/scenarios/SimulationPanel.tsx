@@ -174,7 +174,7 @@ export default function SimulationPanel({ datasetId, onBack }: Props) {
                 )}
 
                 {range?.type === 'numeric' && !isExcluded && (
-                  <div className="text-[11px] ui-t-muted mt-1 flex justify-between ui-num">
+                  <div className="text-xs ui-t-muted mt-1 flex justify-between ui-num">
                     <span>Min: {range.min.toFixed(2)}</span>
                     <span>Moy: {range.mean.toFixed(2)}</span>
                     <span>Max: {range.max.toFixed(2)}</span>
@@ -182,7 +182,7 @@ export default function SimulationPanel({ datasetId, onBack }: Props) {
                 )}
 
                 {range?.type === 'categorical' && !isExcluded && (
-                  <div className="text-[11px] ui-t-muted mt-1 flex justify-between ui-num">
+                  <div className="text-xs ui-t-muted mt-1 flex justify-between ui-num">
                     <span>Mode: {range.mode}</span>
                     <span>{range.categories.length} mod.</span>
                   </div>
@@ -244,7 +244,7 @@ export default function SimulationPanel({ datasetId, onBack }: Props) {
             ))}
           </div>
 
-          <div className="text-[11px] ui-t-muted border-t border-white/10 pt-2">
+          <div className="text-xs ui-t-muted border-t border-white/10 pt-2">
             Modèle : <strong>{predictions.model_used}</strong>, Variables : {predictions.features_used.join(', ')}
           </div>
         </div>

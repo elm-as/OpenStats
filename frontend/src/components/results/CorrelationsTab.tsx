@@ -133,7 +133,7 @@ export function CorrelationsTab({ result }: { result?: any }) {
                             color: isDiag ? 'var(--ui-text-faint)' : undefined,
                           }}
                         >
-                          {v !== null ? v.toFixed(2) : '—'}
+                          {v !== null ? v.toFixed(2) : '–'}
                         </td>
                       );
                     })}
@@ -176,7 +176,7 @@ export function CorrelationsTab({ result }: { result?: any }) {
                         ? pair.p_value < 0.0001
                           ? '< 0.0001'
                           : pair.p_value.toFixed(4)
-                        : '—'}
+                        : '–'}
                     </td>
                     <td className="ui-t-muted">{pair.strength}</td>
                   </tr>

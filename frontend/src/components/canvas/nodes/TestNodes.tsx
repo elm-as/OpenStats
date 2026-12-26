@@ -22,10 +22,10 @@ export function TestCompareMeansNode({ id, data }: NodeProps<Node<CanvasNodeData
   
   return (
     <NodeShell id={id} data={data} color="#ef4444" icon={GitCompare} title="Comparer des moyennes" hasInput>
-      <div className="text-surface-400 text-[11px] leading-relaxed mb-2">
-        T-test / Mann-Whitney / ANOVA / Kruskal-Wallis (sélection automatique).
+      <div className="text-surface-400 text-xs leading-relaxed mb-2">
+        Test t / Mann-Whitney / ANOVA / Kruskal-Wallis (sélection automatique).
       </div>
-      <div className="text-[9px] text-surface-600 bg-black/20 rounded px-2 py-1 mb-3">
+      <div className="text-xs text-surface-600 bg-black/20 rounded px-2 py-1 mb-3">
         Prérequis : 1 variable de groupement + 1 variable numérique
       </div>
       <div>
@@ -47,10 +47,10 @@ export function TestCorrelationNode({ id, data }: NodeProps<Node<CanvasNodeData>
   
   return (
     <NodeShell id={id} data={data} color="#ef4444" icon={Link2} title="Test de corrélation" hasInput>
-      <div className="text-surface-400 text-[11px] leading-relaxed mb-2">
+      <div className="text-surface-400 text-xs leading-relaxed mb-2">
         Significativité Pearson / Spearman (p-value).
       </div>
-      <div className="text-[9px] text-surface-600 bg-black/20 rounded px-2 py-1 mb-3">
+      <div className="text-xs text-surface-600 bg-black/20 rounded px-2 py-1 mb-3">
         Prérequis : 2 variables numériques
       </div>
       <div>
@@ -72,10 +72,10 @@ export function TestIndependenceNode({ id, data }: NodeProps<Node<CanvasNodeData
   
   return (
     <NodeShell id={id} data={data} color="#ef4444" icon={Grid3X3} title="Test d’indépendance" hasInput>
-      <div className="text-surface-400 text-[11px] leading-relaxed mb-2">
+      <div className="text-surface-400 text-xs leading-relaxed mb-2">
         Chi-carré / Fisher (variables catégorielles).
       </div>
-      <div className="text-[9px] text-surface-600 bg-black/20 rounded px-2 py-1 mb-3">
+      <div className="text-xs text-surface-600 bg-black/20 rounded px-2 py-1 mb-3">
         Prérequis : 2 variables catégorielles ou discrètes
       </div>
       <div>
@@ -97,10 +97,10 @@ export function TestStationarityNode({ id, data }: NodeProps<Node<CanvasNodeData
   
   return (
     <NodeShell id={id} data={data} color="#ef4444" icon={Activity} title="Stationnarité" hasInput>
-      <div className="text-surface-400 text-[11px] leading-relaxed mb-2">
+      <div className="text-surface-400 text-xs leading-relaxed mb-2">
         ADF + KPSS combinés. Conclusion automatique sur l'ordre d'intégration.
       </div>
-      <div className="text-[9px] text-surface-600 bg-black/20 rounded px-2 py-1 mb-3">
+      <div className="text-xs text-surface-600 bg-black/20 rounded px-2 py-1 mb-3">
         Prérequis : 1 variable numérique
       </div>
       <div>
@@ -118,7 +118,7 @@ export function TestNormalityNode({ id, data }: NodeProps<Node<CanvasNodeData>>)
 
   return (
     <NodeShell id={id} data={data} color="#ef4444" icon={Activity} title="Normalité" hasInput>
-      <div className="text-surface-400 text-[11px] leading-relaxed mb-2">
+      <div className="text-surface-400 text-xs leading-relaxed mb-2">
         Shapiro-Wilk (p-value). Évalue si la distribution suit une loi Normale (Gaussienne).
       </div>
       <div>
@@ -136,7 +136,7 @@ export function TestAnovaNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
 
   return (
     <NodeShell id={id} data={data} color="#ef4444" icon={GitCompare} title="ANOVA, Kruskal-Wallis" hasInput>
-      <div className="text-surface-400 text-[11px] leading-relaxed mb-2">
+      <div className="text-surface-400 text-xs leading-relaxed mb-2">
         Analyse de variance paramétrique (F-test) et non-paramétrique (Kruskal-Wallis) sur 2+ groupes.
       </div>
       <div>
