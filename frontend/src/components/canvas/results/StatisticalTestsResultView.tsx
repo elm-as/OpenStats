@@ -101,7 +101,7 @@ export const StatisticalTestsResultView = ({
                       </span>
                     </div>
                     <div
-                      className={`text-[10px] mt-2 pt-2 border-t border-white/[0.04] ${
+                      className={`text-xs mt-2 pt-2 border-t border-white/[0.04] ${
  testResult.adf.is_stationary ? 'text-emerald-400' : 'text-amber-400'
  }`}
                     >
@@ -129,7 +129,7 @@ export const StatisticalTestsResultView = ({
                       </span>
                     </div>
                     <div
-                      className={`text-[10px] mt-2 pt-2 border-t border-white/[0.04] ${
+                      className={`text-xs mt-2 pt-2 border-t border-white/[0.04] ${
  testResult.kpss.is_stationary ? 'text-emerald-400' : 'text-amber-400'
  }`}
                     >
@@ -196,7 +196,7 @@ export const StatisticalTestsResultView = ({
         <div className="grid grid-cols-2 gap-2">
           {Object.entries(effectSize).map(([k, v]) => (
             <div key={k} className="bg-surface-800/30 rounded-lg px-3 py-2 border border-white/[0.03]">
-              <div className="text-[9px] text-surface-500 font-bold">
+              <div className="text-xs text-surface-500 font-bold">
                 {k.replace(/_/g, ' ')}
               </div>
               <div className="text-xs text-surface-200 font-mono mt-0.5">{fmt(v)}</div>
@@ -243,7 +243,7 @@ export const CausalResultView = ({ resultData }: { resultData: any }) => {
           items={[
             { label: 'Traitement (X)', value: resultData.treatment_column },
             { label: 'Résultat (Y)', value: resultData.outcome_column },
-            { label: isPsm ? 'Effet traitement (ATT)' : 'Effet causal / Coef', value: effect !== undefined ? Number(effect).toFixed(4) : '—' },
+            { label: isPsm ? 'Effet traitement (ATT)' : 'Effet causal / Coef', value: effect !== undefined ? Number(effect).toFixed(4) : '–' },
             {
               label: 'p-value',
               value: resultData.p_value,
@@ -319,8 +319,8 @@ export const CausalResultView = ({ resultData }: { resultData: any }) => {
             headers={['Covariable', 'SMD Avant (Non apparié)', 'SMD Après (Apparié)', 'Équilibre']}
             rows={lovePlot.map((l: any) => [
               l.covariate,
-              l.smd_before?.toFixed(3) ?? '—',
-              l.smd_after?.toFixed(3) ?? '—',
+              l.smd_before?.toFixed(3) ?? '–',
+              l.smd_after?.toFixed(3) ?? '–',
               l.balanced ? 'Équilibré (|SMD| < 0.1)' : 'Déséquilibre persistant',
             ])}
           />

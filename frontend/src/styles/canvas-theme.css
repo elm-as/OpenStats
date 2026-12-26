@@ -117,9 +117,19 @@
 .os-blocks-item span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .os-blocks-empty { padding: 8px; font-size: 12.5px; color: var(--ui-text-muted); }
 .os-blocks-group ul { display: flex; flex-direction: column; gap: 1px; margin: 0 0 4px; padding: 0 0 0 8px; list-style: none; border-left: 2px solid color-mix(in srgb, var(--family) 35%, transparent); margin-left: 9px; }
-.os-blocks-family { display: flex; align-items: center; gap: 6px; width: 100%; height: 28px; flex-shrink: 0; padding: 0 6px; border: 0; border-radius: var(--ui-radius-sm); background: transparent; color: var(--ui-text); font: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; }
+.os-blocks-family { display: flex; align-items: center; gap: 6px; width: 100%; height: 28px; flex-shrink: 0; padding: 0 6px; border: 0; border-radius: var(--ui-radius-sm); background: transparent; color: var(--ui-text); font: inherit; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; }
 .os-blocks-family:hover:not(:disabled) { background: var(--ui-bg-hover); }
 .os-blocks-family:disabled { cursor: default; }
 .os-blocks-family svg { width: 13px; height: 13px; color: var(--family); transition: transform 0.15s; }
 .os-blocks-family[aria-expanded='true'] svg { transform: rotate(90deg); }
-.os-blocks-family span { margin-left: auto; font-family: var(--ui-font-mono); font-size: 10.5px; font-weight: 500; color: var(--ui-text-faint); }
+.os-blocks-family span { margin-left: auto; font-family: var(--ui-font-mono); font-size: 12px; font-weight: 500; color: var(--ui-text-faint); }
+
+/* ── Plan vide : par où commencer ── */
+.os-flux-vide { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 20px; pointer-events: none; }
+.os-flux-vide-carte { width: min(460px, 100%); padding: 24px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-lg); background: var(--ui-bg-panel); pointer-events: auto; }
+.os-flux-vide h2 { margin: 0 0 14px; font-size: var(--ui-fs-lg); font-weight: 600; line-height: 1.3; color: var(--ui-text); }
+.os-flux-vide ol { margin: 0 0 20px; padding: 0; list-style: none; counter-reset: etape; }
+.os-flux-vide li { display: flex; gap: 12px; padding: 7px 0; font-size: var(--ui-fs-base); line-height: 1.45; color: var(--ui-text-secondary); counter-increment: etape; }
+.os-flux-vide li::before { content: counter(etape); flex: none; width: 1ch; font-family: var(--ui-font-mono); font-weight: 600; color: var(--ui-accent-text); }
+.os-flux-vide-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.react-flow .os-flux-controles { border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius); background: var(--ui-bg-panel); }

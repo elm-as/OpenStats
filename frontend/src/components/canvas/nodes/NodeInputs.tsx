@@ -136,7 +136,7 @@ export function NodeMultiColumnInput(props: {
                 key={col}
                 type="button"
                 onClick={() => toggleColumn(col)}
-                className={`ui-tag text-[10px] transition-colors ${active ? 'ui-tag-accent' : ''}`}
+                className={`ui-tag text-xs transition-colors ${active ? 'ui-tag-accent' : ''}`}
                 style={active ? undefined : { cursor: 'pointer' }}
               >
                 {col}
@@ -203,7 +203,7 @@ export function NodeToggle(props: {
           />
         </div>
       </div>
-      <span className="text-[10px] font-semibold" style={{ color: 'var(--ui-text-secondary)' }}>
+      <span className="text-xs font-semibold" style={{ color: 'var(--ui-text-secondary)' }}>
         {isAdvanced ? 'Avancé' : 'Auto'}
       </span>
     </label>
@@ -221,7 +221,7 @@ export function NodeCollapsible(props: {
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center gap-1.5 text-[10px] font-semibold py-1 transition-colors"
+        className="w-full flex items-center gap-1.5 text-xs font-semibold py-1 transition-colors"
         style={{ color: 'var(--ui-text-muted)' }}
       >
         {open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
@@ -249,7 +249,7 @@ export function NodeSeedInput(props: {
           max={99999}
         />
         <span
-          className="text-[10px] shrink-0 ui-num"
+          className="text-xs shrink-0 ui-num"
           style={{ color: props.value ? 'var(--ui-accent-text)' : 'var(--ui-text-faint)' }}
         >
           {props.value ? 'fixe' : 'aléatoire'}

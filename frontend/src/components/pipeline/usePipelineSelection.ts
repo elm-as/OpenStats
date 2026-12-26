@@ -94,7 +94,7 @@ export function usePipelineSelection(profile: any) {
 
     if (isTemp) {
       setSelectedTaskType('forecast');
-      setSmartFeedback(`La colonne '${col}' est temporelle. Elle servira d'axe temporel pour vos prévisions.`);
+      setSmartFeedback(`« ${col} » est une date : elle servira d’axe du temps pour vos prévisions.`);
     } else if (isBin || isCat) {
       setSelectedTaskType('classification');
       setSelectedAnalyses(
@@ -110,7 +110,7 @@ export function usePipelineSelection(profile: any) {
         ])
       );
       setSmartFeedback(
-        `Cible catégorielle détectée ('${col}'). Activation automatique du pipeline de Classification supervisée.`
+        `« ${col} » est une catégorie : OpenStats cherchera ce qui permet de la prévoir.`
       );
     } else if (isPanel) {
       // Empiler les entites sur les memes dates pour un ARIMA n'a pas de sens :
@@ -155,7 +155,7 @@ export function usePipelineSelection(profile: any) {
         ])
       );
       setSmartFeedback(
-        `Structure temporelle détectée avec '${profile?.temporal_cols?.[0]}'. Intégration de stationnarité, Cointégration, ARIMA et VAR/VECM.`
+        `Vos données suivent le temps (« ${profile?.temporal_cols?.[0]} ») : les prévisions sont activées.`
       );
     } else {
       setSelectedTaskType('regression');
@@ -174,7 +174,7 @@ export function usePipelineSelection(profile: any) {
         ])
       );
       setSmartFeedback(
-        `Cible continue ('${col}') en coupe transversale. Configuration de la Régression ML, VIF et SHAP.`
+        `« ${col} » est un nombre : OpenStats cherchera ce qui le fait varier.`
       );
     }
   };
@@ -201,7 +201,7 @@ export function usePipelineSelection(profile: any) {
           'report',
         ])
       );
-      setSmartFeedback('Mode séries temporelles sélectionné : stationnarité, cointégration et prévisions activées.');
+      setSmartFeedback('Séries temporelles : tendance, saisons et prévisions activées.');
     } else if (mode === 'classification') {
       setSelectedAnalyses(
         new Set([
@@ -215,7 +215,7 @@ export function usePipelineSelection(profile: any) {
           'report',
         ])
       );
-      setSmartFeedback('Mode classification sélectionné : modèles logistiques, arbres et ROC/AUC.');
+      setSmartFeedback('Prédire une catégorie : plusieurs modèles seront comparés.');
     } else if (mode === 'regression') {
       setSelectedAnalyses(
         new Set([
@@ -231,12 +231,12 @@ export function usePipelineSelection(profile: any) {
           'report',
         ])
       );
-      setSmartFeedback('Mode régression sélectionné : régularisation Ridge/Lasso, Random Forest, VIF et résidus.');
+      setSmartFeedback('Prédire un nombre : plusieurs modèles seront comparés et vérifiés.');
     } else if (mode === 'exploration') {
       setSelectedAnalyses(
         new Set(['clean', 'descriptive', 'correlations', 'pca', 'manifold', 'insights', 'report'])
       );
-      setSmartFeedback('Mode exploration sans cible : réduction de dimensions (ACP) et clustering.');
+      setSmartFeedback('Sans cible : OpenStats cherche les liens et les groupes dans vos données.');
     }
   };
 
@@ -272,13 +272,13 @@ export function usePipelineSelection(profile: any) {
   const applyPreset = (preset: 'all' | 'recommended' | 'minimal') => {
     if (preset === 'all') {
       setSelectedAnalyses(new Set(availableAnalyses.map(a => a.key)));
-      setSmartFeedback('Tous les modules activés pour une analyse exhaustive.');
+      setSmartFeedback('Tous les modules sont activés.');
     } else if (preset === 'recommended') {
       setSelectedAnalyses(new Set(availableAnalyses.filter(a => a.recommended).map(a => a.key)));
-      setSmartFeedback('Preset optimal recommandé par le moteur statistique appliqué.');
+      setSmartFeedback('Modules conseillés pour vos données.');
     } else if (preset === 'minimal') {
       setSelectedAnalyses(new Set(['clean', 'descriptive', 'model', 'insights']));
-      setSmartFeedback('Pipeline minimal appliqué pour une exécution ultra-rapide.');
+      setSmartFeedback('Le strict nécessaire, pour un résultat rapide.');
     }
   };
 

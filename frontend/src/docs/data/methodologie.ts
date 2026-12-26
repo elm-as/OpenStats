@@ -62,7 +62,7 @@ export const METHODOLOGIE_ANALYSES: AnalysisDoc[] = [
       context:
         'Exploration d\'un jeu de 12 variables économiques, cible « PIB ». Le moteur exécute 10 sondes et produit 8 tests d\'hypothèse.',
       sampleResult:
-        '8 hypothèses testées — 4 survivent à un FDR de 5 %. Une corrélation à r = +0,28 (p = 0,041) obtient q = 0,082 et n\'est pas retenue.',
+        '8 hypothèses testées, dont 4 survivent à un FDR de 5 %. Une corrélation à r = +0,28 (p = 0,041) obtient q = 0,082 et n\'est pas retenue.',
       conclusion:
         'Isolément, cette corrélation serait déclarée significative. Compte tenu des 8 regards portés sur les données, elle est compatible avec le hasard : on ne la retient pas.',
     },
@@ -76,7 +76,7 @@ export const METHODOLOGIE_ANALYSES: AnalysisDoc[] = [
     summary:
       'Évalue une prévision en respectant l\'ordre du temps : le modèle est entraîné sur le début de la série, prédit l\'horizon suivant, puis l\'origine avance. Seule méthode honnête pour juger un prévisionniste.',
     useCase:
-      'Toute comparaison de modèles de prévision. Une validation croisée classique mélange les périodes et entraîne le modèle sur des dates postérieures à celles qu\'il prédit — le score obtenu est alors sans rapport avec sa performance réelle.',
+      'Toute comparaison de modèles de prévision. Une validation croisée classique mélange les périodes et entraîne le modèle sur des dates postérieures à celles qu\'il prédit : le score obtenu est alors sans rapport avec sa performance réelle.',
     assumptions: [
       'Les observations sont ordonnées chronologiquement',
       'L\'horizon d\'évaluation correspond à l\'usage visé',
@@ -150,7 +150,7 @@ export const METHODOLOGIE_ANALYSES: AnalysisDoc[] = [
       {
         metric: 'Gain vs référence',
         thresholds: 'gain > 0,02',
-        decisionRule: 'Le modèle apporte quelque chose. En dessous, les variables disponibles n\'expliquent pas la cible — c\'est une conclusion, pas un échec technique.',
+        decisionRule: 'Le modèle apporte quelque chose. En dessous, les variables disponibles n\'expliquent pas la cible : c\'est une conclusion, pas un échec technique.',
       },
       {
         metric: 'Exactitude équilibrée',

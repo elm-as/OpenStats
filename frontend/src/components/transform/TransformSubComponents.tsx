@@ -128,7 +128,7 @@ export function AppliedLogsView(props: { logs: any[]; onClose: () => void }) {
               </span>
             </div>
             {log.success && log.before && log.after && (
-              <div className="mt-1.5 grid grid-cols-2 gap-3 text-[11px] ui-num ui-t-muted">
+              <div className="mt-1.5 grid grid-cols-2 gap-3 text-xs ui-num ui-t-muted">
                 <div>
                   Avant : asymétrie {formatStatNumber(log.before.skewness)} · moyenne {formatStatNumber(log.before.mean)}
                 </div>

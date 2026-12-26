@@ -48,7 +48,7 @@ function estTableau(valeur: unknown): valeur is Record<string, unknown>[] {
 
 function formater(valeur: unknown): string {
   if (typeof valeur === 'boolean') return valeur ? 'oui' : 'non';
-  if (valeur === null || valeur === undefined) return '—';
+  if (valeur === null || valeur === undefined) return '–';
   return String(valeur);
 }
 

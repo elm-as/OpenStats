@@ -17,8 +17,8 @@ export function ProtocolTable({ comparison }: { comparison: ProtocolComparison }
         {comparison.protocols.map(p => (
           <tr key={p.key} className={p.score == null ? 'os-row-weak' : undefined}>
             <td>{p.label}</td>
-            <td className="ui-td-num">{p.score == null ? '—' : fmtMetric(p.score)}</td>
-            <td className="ui-td-num">{p.std == null ? '—' : fmtMetric(p.std)}</td>
+            <td className="ui-td-num">{p.score == null ? '–' : fmtMetric(p.score)}</td>
+            <td className="ui-td-num">{p.std == null ? '–' : fmtMetric(p.std)}</td>
             <td>{p.reason}</td>
           </tr>
         ))}

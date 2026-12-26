@@ -98,7 +98,7 @@ export default function ReportWorkbench({ datasetId, datasetName }: Props) {
           <section className="os-role">
             <h3>Graphiques joints <span>{figures.length || ''}</span></h3>
             {figures.length === 0 ? (
-              <p className="os-report-hint">Aucun. Dans Analyser › Décrire › Constructeur de graphiques, utilisez « Ajouter au rapport ».</p>
+              <p className="os-report-hint">Aucun. Dans Analyser › Décrire › Créer un graphique, utilisez « Ajouter au rapport ».</p>
             ) : (
               <ul className="os-report-figs">
                 {figures.map(f => (

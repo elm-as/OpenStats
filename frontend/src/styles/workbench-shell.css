@@ -154,7 +154,7 @@
   border-radius: var(--ui-radius-sm);
   background: var(--ui-bg-panel);
   font-family: var(--ui-font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ui-text-muted);
 }
 
@@ -200,7 +200,7 @@
   border-radius: 9px;
   background: var(--ui-accent);
   color: var(--ui-on-accent);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 18px;
   text-align: center;
@@ -282,65 +282,8 @@
   .os-brand-name { display: none; }
   .os-brand { padding-left: 24px; }
   .os-titlebar [role='menubar'] { display: none; }
-  .os-activity { width: 56px; }
-  .os-activity-label { display: none; }
-  .os-activity-item { height: 46px; }
   .os-dataset-trigger { max-width: 200px; }
 }
-
-/* ── Mes projets ─────────────────────────────────────────── */
-.os-projets { max-width: 880px; margin: 0 auto; padding: 20px 24px 40px; display: flex; flex-direction: column; gap: 14px; }
-.os-projets-aide { margin: 0; font-size: 13px; color: var(--ui-text-muted); }
-.os-projets-liste { list-style: none; margin: 0; padding: 0; border: 1px solid var(--ui-border); border-radius: 6px; background: var(--ui-bg-panel); }
-.os-projet { display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-height: 64px; }
-.os-projet + .os-projet { border-top: 1px solid var(--ui-border); }
-.os-projet-icone { width: 18px; height: 18px; flex-shrink: 0; color: var(--ui-chart-1); }
-.os-projet-corps { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.os-projet-nom { all: unset; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ui-text); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.os-projet-nom:hover { color: var(--ui-accent-text); text-decoration: underline; }
-.os-projet-nom-saisie { max-width: 420px; height: 28px; }
-.os-projet-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12px; color: var(--ui-text-muted); }
-.os-projet-badge { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, var(--ui-chart-6) 14%, transparent); color: var(--ui-text-secondary); }
-.os-projet-actions { display: flex; align-items: center; gap: 4px; }
-.os-projet-confirmer { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ui-text); }
-.os-projet-danger { background: var(--ui-danger); border-color: var(--ui-danger); color: #fff; }
-
-/* ── Compteur de formule (en ligne) ─────────────────────── */
-.os-compteur { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 1px solid var(--ui-border); border-radius: 6px; font-size: 12.5px; color: var(--ui-text-secondary); text-decoration: none; white-space: nowrap; }
-.os-compteur:hover { background: var(--ui-bg-hover); color: var(--ui-text); }
-.os-compteur svg { width: 14px; height: 14px; }
-.os-compteur-formule { font-weight: 600; color: var(--ui-text); }
-.os-compteur.is-presque { border-color: var(--ui-warning); }
-.os-compteur.is-presque svg { color: var(--ui-warning); }
-.os-compteur.is-plein { border-color: var(--ui-danger); }
-.os-compteur.is-plein svg, .os-compteur.is-plein .os-compteur-val { color: var(--ui-danger); }
-@media (max-width: 1100px) { .os-compteur-val { display: none; } }
-
-/* ── Formules et paiement (réglages, en ligne) ──────────── */
-.os-formules { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
-.os-formule { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--ui-border); border-radius: 8px; }
-.os-formule.is-actuelle { border-color: var(--ui-accent); }
-.os-formule-tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.os-formule-tete h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--ui-text); }
-.os-formule-atouts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--ui-text-secondary); }
-.os-formule-atouts li { display: flex; align-items: center; gap: 6px; }
-.os-formule-atouts svg { width: 13px; height: 13px; color: var(--ui-success); flex-shrink: 0; }
-.os-formule-passes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: auto; }
-.os-pass { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 6px; border: 1px solid var(--ui-border); border-radius: 6px; text-align: center; }
-.os-pass:hover:not(:disabled) { border-color: var(--ui-accent); background: var(--ui-accent-soft); }
-.os-pass:disabled { opacity: 0.5; cursor: not-allowed; }
-.os-pass svg { width: 14px; height: 14px; }
-.os-pass-duree { font-size: 12px; color: var(--ui-text-muted); }
-.os-pass-prix { font-size: 13.5px; font-weight: 600; color: var(--ui-text); }
-.os-pass-mois { font-size: 11px; color: var(--ui-text-faint); }
-.os-retour-paiement { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid var(--ui-accent); border-radius: 8px; font-size: 13px; }
-.os-retour-paiement > div { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.os-retour-paiement p { margin: 0; }
-.os-retour-paiement > svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--ui-accent); }
-.os-retour-paiement > svg.is-ok { color: var(--ui-success); }
-.os-recus { list-style: none; margin: 0; padding: 0; border: 1px solid var(--ui-border); border-radius: 6px; font-size: 12.5px; }
-.os-recus li { display: grid; grid-template-columns: 130px 1fr auto auto auto auto; align-items: center; gap: 10px; padding: 8px 10px; }
-.os-recus li + li { border-top: 1px solid var(--ui-border); }
 
 /* ── Suites proposées après un import ───────────────────────────── */
 .os-next {
@@ -384,39 +327,3 @@
 .os-table-delete { all: unset; cursor: pointer; display: inline-flex; padding: 4px; border-radius: 4px; color: var(--ui-text-faint); }
 .os-table-delete svg { width: 14px; height: 14px; }
 .os-table-delete:hover { color: var(--ui-danger); background: var(--ui-bg-hover); }
-
-/* Visite sans compte : accès au compte dans la barre de titre */
-.os-visite { display: flex; align-items: center; gap: 6px; }
-.os-visite-lien, .os-visite-cta {
-  height: 28px; padding: 0 12px; border-radius: var(--ui-radius-sm); cursor: pointer;
-  font-size: var(--ui-fs-xs); font-weight: 600; white-space: nowrap;
-}
-.os-visite-lien { border: 1px solid var(--ui-border); background: transparent; color: var(--ui-text-secondary); }
-.os-visite-lien:hover { background: var(--ui-bg-hover); color: var(--ui-text); }
-.os-visite-cta { border: 0; background: var(--ui-accent); color: var(--ui-on-accent); }
-.os-visite-cta:hover { background: var(--ui-accent-hover); }
-
-/* Jeux d'exemple sous la zone d'import */
-.os-exemples { margin-top: 28px; }
-.os-exemples-titre { margin: 0 0 12px; font-size: var(--ui-fs-sm); font-weight: 600; color: var(--ui-text-secondary); }
-.os-exemples-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
-.os-exemple {
-  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; row-gap: 2px;
-  padding: 12px 14px; text-align: left; cursor: pointer;
-  background: var(--ui-bg-panel); border: 1px solid var(--ui-border); border-radius: var(--ui-radius);
-  transition: border-color var(--ui-dur-fast) var(--ui-ease), background var(--ui-dur-fast) var(--ui-ease);
-}
-.os-exemple:hover:not(:disabled) { border-color: var(--ui-accent); background: var(--ui-bg-hover); }
-.os-exemple:disabled { opacity: 0.6; cursor: progress; }
-.os-exemple-icone {
-  grid-row: 1 / span 2; display: grid; place-items: center; width: 32px; height: 32px;
-  border-radius: 8px; background: var(--ui-accent-soft); color: var(--ui-accent-text);
-}
-.os-exemple-icone svg { width: 16px; height: 16px; }
-.os-exemple-titre { font-size: var(--ui-fs-sm); font-weight: 600; color: var(--ui-text); }
-.os-exemple-texte { font-size: var(--ui-fs-xs); color: var(--ui-text-muted); line-height: 1.4; }
-.os-exemples-erreur { margin: 8px 0 0; color: var(--ui-danger); font-size: var(--ui-fs-sm); }
-.os-exemples-note { margin: 8px 0 0; font-size: var(--ui-fs-xs); color: var(--ui-text-faint); }
-
-.os-report-formule { margin: 6px 0 0; font-size: var(--ui-fs-xs); color: var(--ui-text-muted); line-height: 1.45; }
-.os-report-formule a { color: var(--ui-accent-text); text-decoration: underline; }

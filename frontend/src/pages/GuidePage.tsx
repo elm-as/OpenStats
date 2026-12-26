@@ -22,7 +22,7 @@ const ORDONNEES = [...ANALYSES_DATA].sort(
 export default function GuidePage() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedId, setSelectedId] = useState<string>(ORDONNEES[0]?.id ?? '');
-  // Sur téléphone, la liste et la fiche se montrent l'une après l'autre.
+  // Sur téléphone et tablette, la liste et la fiche se montrent l'une après l'autre.
   const [ficheOuverte, setFicheOuverte] = useState(false);
 
   const filteredAnalyses = useMemo(() => {
@@ -74,7 +74,7 @@ export default function GuidePage() {
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Chercher une méthode : Student, ANOVA, ARIMA…"
+                placeholder="Student, ANOVA, ARIMA…"
                 className="ui-input w-full"
                 style={{ paddingLeft: 30, fontSize: 'var(--ui-fs-xs)' }}
                 aria-label="Rechercher une fiche statistique"
@@ -100,7 +100,6 @@ export default function GuidePage() {
                     }}
                   >
                     <div
-                      className="truncate"
                       style={{
                         fontSize: 'var(--ui-fs-sm)',
                         fontWeight: isSelected ? 600 : 500,
@@ -124,7 +123,7 @@ export default function GuidePage() {
         </aside>
 
         <section className="os-guide-fiche min-w-0">
-          <button type="button" className="os-guide-retour ui-btn ui-focusable os-telephone" onClick={() => setFicheOuverte(false)}>
+          <button type="button" className="os-guide-retour ui-btn ui-focusable" onClick={() => setFicheOuverte(false)}>
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             Toutes les méthodes
           </button>

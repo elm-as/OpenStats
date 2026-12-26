@@ -9,6 +9,7 @@ import { extractErrorMessage } from '../ui/errorMessage';
 import VariableDockList from './VariableDockList';
 import ColumnQuickSummary from './ColumnQuickSummary';
 import SpreadsheetWorkbench from './SpreadsheetWorkbench';
+import { formatFileSize } from './file-size';
 import { PoigneeLargeur } from '../ui/PoigneeLargeur';
 
 interface Props {
@@ -35,7 +36,7 @@ export default function DataTableView({ active }: Props) {
   useEffect(() => { setSelectedColumn(null); }, [active.id]);
 
   const dictionary = useMemo(() => datasetDetail?.profile?.dictionary ?? [], [datasetDetail]);
-  const memoryMb = datasetDetail?.profile?.memory_usage_mb;
+  const fileSize = active.file_size;
   const sheetName = datasetDetail?.profile?.selected_sheet;
 
   useEffect(() => {
@@ -99,7 +100,7 @@ export default function DataTableView({ active }: Props) {
             </button>
             <span className="ui-num ui-t-muted shrink-0">
               {active.shape.rows.toLocaleString('fr-FR')} lignes · {active.shape.columns} variables
-              {memoryMb != null ? ` · ${memoryMb.toFixed(1).replace('.', ',')} Mo` : ''}
+              {fileSize ? ` · ${formatFileSize(fileSize)}` : ''}
               {sheetName ? ` · feuille ${sheetName}` : ''}
             </span>
           </div>

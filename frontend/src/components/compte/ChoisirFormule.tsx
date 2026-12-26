@@ -105,6 +105,11 @@ export function ChoisirFormule() {
           Paiement d’avance par mobile money ou carte, sans engagement : le pass s’arrête seul à la fin.
           Un nouveau pass s’ajoute à la suite des jours qui restent.
         </p>
+        {!offres.paiement_ouvert && (
+          <p className="os-formules-avis" role="status">
+            Le paiement en ligne n’est pas encore ouvert. Les prix sont donnés pour information.
+          </p>
+        )}
       </div>
 
       {retour && <RetourPaiement reference={retour} onFini={() => { params.delete('paiement'); setParams(params, { replace: true }); }} />}
@@ -142,11 +147,6 @@ export function ChoisirFormule() {
         })}
       </div>
 
-      {!offres.paiement_ouvert && (
-        <p className="ui-t-muted" style={{ fontSize: 'var(--ui-fs-sm)' }}>
-          Le paiement en ligne n’est pas encore ouvert.
-        </p>
-      )}
       {erreur && <p role="alert" style={{ color: 'var(--ui-danger)', fontSize: 'var(--ui-fs-sm)' }}>{erreur}</p>}
 
       {historique && historique.paiements.length > 0 && (

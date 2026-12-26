@@ -33,12 +33,12 @@ export interface CategoryMeta {
  */
 export const FAMILY_META: Record<string, CategoryMeta> = {
   decrire: { label: 'Décrire', icon: BarChart3, tone: 'var(--ui-fam-decrire)', blurb: 'Résumer chaque variable et construire des graphiques.', glyph: 'histogram' },
-  relier: { label: 'Relier', icon: TrendingUp, tone: 'var(--ui-fam-relier)', blurb: 'Mesurer la force des liaisons entre variables.', glyph: 'linear' },
-  comparer: { label: 'Comparer', icon: GitCompare, tone: 'var(--ui-fam-comparer)', blurb: 'Comparer des groupes, tester l’indépendance ou l’équivalence.', glyph: 'boxplots' },
+  relier: { label: 'Relier', icon: TrendingUp, tone: 'var(--ui-fam-relier)', blurb: 'Voir quelles variables évoluent ensemble.', glyph: 'linear' },
+  comparer: { label: 'Comparer', icon: GitCompare, tone: 'var(--ui-fam-comparer)', blurb: 'Un écart entre groupes est-il réel, ou dû au hasard ?', glyph: 'boxplots' },
   modeliser: { label: 'Modéliser', icon: Brain, tone: 'var(--ui-fam-modeliser)', blurb: 'Expliquer ou prédire une variable, puis contrôler le modèle.', glyph: 'regression' },
-  reduire: { label: 'Réduire et grouper', icon: Layers, tone: 'var(--ui-fam-reduire)', blurb: 'Résumer beaucoup de variables en quelques axes : ACP, AFC, ACM.', glyph: 'biplot' },
-  temps: { label: 'Temps', icon: LineChartIcon, tone: 'var(--ui-fam-temps)', blurb: 'Tendance, saisonnalité, prévision ARIMA et VAR.', glyph: 'forecast' },
-  simuler: { label: 'Simuler', icon: Target, tone: 'var(--ui-fam-simuler)', blurb: 'Scénarios, Monte Carlo et prédiction contrefactuelle.', glyph: 'tornado' },
+  reduire: { label: 'Réduire et grouper', icon: Layers, tone: 'var(--ui-fam-reduire)', blurb: 'Résumer beaucoup de variables, ou regrouper les lignes qui se ressemblent.', glyph: 'biplot' },
+  temps: { label: 'Temps', icon: LineChartIcon, tone: 'var(--ui-fam-temps)', blurb: 'Suivre une évolution et prévoir la suite.', glyph: 'forecast' },
+  simuler: { label: 'Simuler', icon: Target, tone: 'var(--ui-fam-simuler)', blurb: 'Changer une valeur et voir ce que le modèle prédit.', glyph: 'tornado' },
   code: { label: 'Scripts et extensions', icon: Sparkles, tone: 'var(--ui-fam-code)', blurb: 'Scripts Python ou R et extensions assistées.', glyph: 'code' },
 };
 
@@ -81,7 +81,7 @@ export function fmt(val: number | undefined): string {
 
 /** Métrique lisible : milliers groupés sans décimales, petites valeurs à 3 décimales. */
 export function fmtMetric(val: number | undefined | null): string {
-  if (val == null || !Number.isFinite(val)) return '—';
+  if (val == null || !Number.isFinite(val)) return '–';
   const abs = Math.abs(val);
   if (abs >= 1000) return val.toLocaleString('fr-FR', { maximumFractionDigits: 0 });
   if (abs >= 100) return val.toLocaleString('fr-FR', { maximumFractionDigits: 1 });

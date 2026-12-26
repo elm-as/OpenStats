@@ -221,7 +221,7 @@ export default function TimeSeriesPanel(props: Props) {
                       </span>
                     </div>
                     <div className="flex items-center gap-3 text-xs ui-num">
-                      <span className="text-muted">AIC <span className="text-default">{r.aic != null ? r.aic.toFixed(1) : '—'}</span></span>
+                      <span className="text-muted">AIC <span className="text-default">{r.aic != null ? r.aic.toFixed(1) : '–'}</span></span>
                       {r.bic != null && <span className="text-muted">BIC <span className="text-default">{r.bic.toFixed(1)}</span></span>}
                     </div>
                   </div>

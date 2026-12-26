@@ -84,13 +84,13 @@ export function ModelingTab(props: {
                         {r.model_name || r.model_key}
                       </td>
                       <td className="ui-td-num ui-t-muted">
-                        {metrics.rmse !== undefined ? metrics.rmse.toFixed(3) : '—'}
+                        {metrics.rmse !== undefined ? metrics.rmse.toFixed(3) : '–'}
                       </td>
                       <td className="ui-td-num ui-t-muted">
-                        {metrics.mae !== undefined ? metrics.mae.toFixed(3) : '—'}
+                        {metrics.mae !== undefined ? metrics.mae.toFixed(3) : '–'}
                       </td>
                       <td className="ui-td-num ui-t-muted">
-                        {r.cv_scores?.mean != null ? r.cv_scores.mean.toFixed(3) : '—'}
+                        {r.cv_scores?.mean != null ? r.cv_scores.mean.toFixed(3) : '–'}
                       </td>
                       <td
                         className="ui-td-num font-bold"
@@ -102,7 +102,7 @@ export function ModelingTab(props: {
                           ? label === 'R²'
                             ? `R² ${primary.toFixed(3)}`
                             : `${label} ${(primary * 100).toFixed(1)}%`
-                          : '—'}
+                          : '–'}
                       </td>
                     </tr>
                   );

@@ -60,7 +60,7 @@ export function SummaryCell({
       <div className="ui-num text-sm font-bold truncate" style={{ color: SUMMARY_TONE[tone] }}>
         {value}
       </div>
-      {hint && <div className="ui-t-faint text-[11px] truncate">{hint}</div>}
+      {hint && <div className="ui-t-faint text-xs truncate">{hint}</div>}
     </div>
   );
 }
@@ -125,7 +125,7 @@ export function MetricBox({
 }
 
 export function formatNumber(val: number | undefined | null): string {
-  if (val === undefined || val === null || !Number.isFinite(val)) return '—';
+  if (val === undefined || val === null || !Number.isFinite(val)) return '–';
   if (Math.abs(val) >= 1000000) return (val / 1000000).toFixed(2) + 'M';
   if (Math.abs(val) >= 1000) return (val / 1000).toFixed(2) + 'k';
   if (Math.abs(val) >= 1) return val.toFixed(2);

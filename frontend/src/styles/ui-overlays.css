@@ -157,7 +157,7 @@
 
 .ui-menu-item-shortcut {
   font-family: var(--ui-font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ui-text-muted);
 }
 
@@ -169,7 +169,7 @@
 
 .ui-menu-label {
   padding: 6px var(--ui-gap-2) 2px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ui-text-muted);
 }

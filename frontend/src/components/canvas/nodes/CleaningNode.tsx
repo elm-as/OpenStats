@@ -90,13 +90,13 @@ export function CleaningNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
     >
       <div className="flex items-center justify-between">
         <NodeLabel>Mode</NodeLabel>
-        <span className="text-[9px] text-surface-600">
+        <span className="text-xs text-surface-600">
           {isAdvanced ? selectedActions.size + ' action(s)' : 'Auto'}
         </span>
       </div>
 
       {!isAdvanced && (
-        <p className="text-surface-400 text-[11px] leading-relaxed">
+        <p className="text-surface-400 text-xs leading-relaxed">
           Nettoyage automatique : doublons, imputation mediane & ecretage des outliers
           (1%-99%).
         </p>
@@ -105,7 +105,7 @@ export function CleaningNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
       {isAdvanced && (
         <>
           <div className="space-y-1.5">
-            <span className="text-[10px] text-surface-500">
+            <span className="text-xs text-surface-500">
               Operations
             </span>
             {CLEANING_ACTIONS.map(act => (
@@ -116,13 +116,13 @@ export function CleaningNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
                   onChange={() => toggleAction(act.key)}
                   className="w-3.5 h-3.5 rounded border-white/20 bg-white/5 accent-accent-500"
                 />
-                <span className="text-[11px] text-surface-300">{act.label}</span>
+                <span className="text-xs text-surface-300">{act.label}</span>
               </label>
             ))}
           </div>
 
           <div className="space-y-1.5 pt-1 border-t border-white/[0.06]">
-            <span className="text-[10px] text-surface-500">
+            <span className="text-xs text-surface-500">
               Valeurs manquantes
             </span>
             {NA_FILL_ACTIONS.map(act => (
@@ -153,13 +153,13 @@ export function CleaningNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
                   }}
                   className="w-3.5 h-3.5 rounded border-white/20 bg-white/5 accent-accent-500"
                 />
-                <span className="text-[11px] text-surface-300">{act.label}</span>
+                <span className="text-xs text-surface-300">{act.label}</span>
               </label>
             ))}
           </div>
 
           <div className="space-y-1.5 pt-1 border-t border-white/[0.06]">
-            <span className="text-[10px] text-surface-500">
+            <span className="text-xs text-surface-500">
               Outliers (Valeurs aberrantes)
             </span>
             {OUTLIER_ACTIONS.map(act => (
@@ -190,7 +190,7 @@ export function CleaningNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
                   }}
                   className="w-3.5 h-3.5 rounded border-white/20 bg-white/5 accent-accent-500"
                 />
-                <span className="text-[11px] text-surface-300">{act.label}</span>
+                <span className="text-xs text-surface-300">{act.label}</span>
               </label>
             ))}
           </div>
@@ -228,7 +228,7 @@ export function CleaningNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
  }`}
             />
           </div>
-          <span className="text-[10px] font-semibold text-surface-400">
+          <span className="text-xs font-semibold text-surface-400">
             {isAdvanced ? 'Avance' : 'Auto'}
           </span>
         </label>

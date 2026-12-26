@@ -32,7 +32,7 @@ function MotDePasse({ aMotDePasse }: { aMotDePasse: boolean }) {
   if (!ouvert) {
     return (
       <div className="flex items-center gap-3">
-        <button type="button" className="ui-btn ui-btn-ghost ui-focusable" onClick={() => { setOuvert(true); setMessage(null); }}>
+        <button type="button" className="ui-btn ui-focusable" onClick={() => { setOuvert(true); setMessage(null); }}>
           {aMotDePasse ? 'Changer de mot de passe' : 'Créer un mot de passe'}
         </button>
         {message && <span style={{ fontSize: 'var(--ui-fs-sm)', color: message.ok ? 'var(--ui-success)' : 'var(--ui-danger)' }}>{message.texte}</span>}
@@ -193,7 +193,7 @@ export function CompteEnLigne() {
       {!ouvert ? (
         <button
           type="button"
-          className="ui-btn ui-btn-ghost ui-focusable"
+          className="ui-btn ui-focusable"
           style={{ color: 'var(--ui-danger)' }}
           onClick={() => setOuvert(true)}
         >

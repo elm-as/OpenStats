@@ -1,11 +1,5 @@
 import React, { useCallback, useState, useEffect } from 'react';
-import {
-  ReactFlow,
-  ReactFlowProvider,
-  Controls,
-  Background,
-  MiniMap,
-} from '@xyflow/react';
+import { ReactFlow, ReactFlowProvider, Controls, Background, MiniMap } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { Plus } from 'lucide-react';
 
@@ -25,6 +19,7 @@ import { useCanvasWorkspace } from './useCanvasWorkspace';
 import { CanvasActionToolbar } from './CanvasActionToolbar';
 import { CanvasPipelineResultsPanel } from './CanvasPipelineResultsPanel';
 import { CanvasShareModal } from './CanvasShareModal';
+import { CanvasEmptyState } from './CanvasEmptyState';
 import { useCurrentTheme } from '../viz/PlotlyBase';
 import { getCanvasSessionSnapshot, saveCanvasLogs } from './canvasSessionStore';
 
@@ -77,6 +72,12 @@ function DnDFlow() {
     setEdges: graph.setEdges,
   });
 
+  const addBlock = (type: string) => {
+    history.takeSnapshot();
+    graph.addBlock(type);
+    setPaletteOpen(false);
+  };
+
   const { computeAutoLayout } = useCanvasLayout();
 
   const handleAutoLayout = useCallback(() => {
@@ -88,7 +89,7 @@ function DnDFlow() {
     }, 50);
   }, [graph.nodes, graph.edges, graph.setNodes, graph.reactFlowInstance, computeAutoLayout, history]);
 
-  // Raccourci clavier Ctrl+F pour la recherche de nœuds
+  // Ctrl+F : recherche d'un bloc
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
@@ -149,11 +150,7 @@ function DnDFlow() {
       <Sidebar
         isOpen={paletteOpen}
         onClose={() => setPaletteOpen(false)}
-        onAdd={type => {
-          history.takeSnapshot();
-          graph.addBlock(type);
-          setPaletteOpen(false);
-        }}
+        onAdd={addBlock}
       />
       <div className="flex-1 h-full flex flex-col min-w-0 relative" ref={graph.reactFlowWrapper}>
         <div
@@ -214,6 +211,7 @@ function DnDFlow() {
             onClose={() => setIsSearchOpen(false)}
             onSelectNode={handleSelectSearchNode}
           />
+          {graph.nodes.length === 0 && <CanvasEmptyState onAddDataset={() => addBlock('dataset')} />}
 
           <ReactFlow
             nodes={graph.nodes}
@@ -255,14 +253,8 @@ function DnDFlow() {
             }}
           >
             <Background color={isLight ? '#d1ccc2' : '#33312d'} gap={24} size={1.1} />
-            <Controls
-              className="!rounded-[var(--ui-radius)]"
-              style={{
-                background: 'var(--ui-bg-panel)',
-                border: '1px solid var(--ui-border-strong)',
-              }}
-            />
-            {showMiniMap && (
+            {graph.nodes.length > 0 && <Controls className="os-flux-controles" />}
+            {showMiniMap && graph.nodes.length > 0 && (
               <MiniMap
                 nodeStrokeColor={isLight ? '#6b675e' : '#969188'}
                 nodeColor={isLight ? '#eae7e0' : '#2a2825'}
@@ -296,7 +288,7 @@ function DnDFlow() {
             setSelectedResultNode({
               id: 'global_report',
               type: 'global',
-              title: 'Rapport global du pipeline',
+              title: 'Rapport du flux complet',
               result: pipeline.pipelineResults,
             })
           }
@@ -330,7 +322,7 @@ function DnDFlow() {
         <CodeViewerModal
           isOpen={exporter.showGlobalCodeModal}
           onClose={() => exporter.setShowGlobalCodeModal(false)}
-          title="Script pipeline Canvas complet (Python & R)"
+          title="Script du flux complet (Python et R)"
           pythonCode={exporter.pythonCode}
           rCode={exporter.rCode}
           onExportNotebook={exporter.handleExportNotebook}

@@ -96,7 +96,7 @@ export default function FactorAnalysisPanel(props: Props) {
                 <Icon className="w-4 h-4 text-accent-400 shrink-0" />
                 <div className="min-w-0">
                   <span className="font-semibold text-xs text-[var(--ui-text)] block">{m.label}</span>
-                  {!available && <span className="text-[11px] text-red-400">Variables insuffisantes</span>}
+                  {!available && <span className="text-xs text-red-400">Variables insuffisantes</span>}
                 </div>
               </button>
             );

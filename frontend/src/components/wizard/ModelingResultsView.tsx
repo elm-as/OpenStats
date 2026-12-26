@@ -89,7 +89,7 @@ export function ModelingResults({ results }: { results: ModelResults }) {
                     {fmtMetric(r.cv_scores.mean)}
                   </span>
                 ) : (
-                  '—'
+                  '–'
                 )}
               </td>
             </tr>

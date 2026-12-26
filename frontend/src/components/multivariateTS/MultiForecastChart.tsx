@@ -209,7 +209,7 @@ export function MultiForecastChart({
                 onChange={e =>
                   setAxisByVar(prev => ({ ...prev, [v]: e.target.value as 'left' | 'right' }))
                 }
-                className="text-[11px] py-0.5"
+                className="text-xs py-0.5"
               >
                 <option value="left">Gauche (Y1)</option>
                 <option value="right">Droite (Y2)</option>

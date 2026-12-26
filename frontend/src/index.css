@@ -8,6 +8,7 @@
 @import './styles/ui-overlays.css';
 @import './styles/ui-controls.css';
 @import './styles/workbench-shell.css';
+@import './styles/compte-projets.css';
 @import './styles/module-frame.css';
 @import './styles/analysis-catalog.css';
 @import './styles/auto-pipeline.css';
@@ -20,6 +21,7 @@
 @import './styles/theme-light.css';
 @import './styles/canvas-theme.css';
 @import './styles/animations.css';
+@import './styles/tablette.css';
 @import './styles/telephone.css';
 
 @tailwind base;

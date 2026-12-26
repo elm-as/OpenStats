@@ -44,7 +44,7 @@ export function SharedResultsPanel(props: SharedResultsPanelProps) {
                     result: res.result,
                   })
                 }
-                className="ui-btn text-[11px] h-7 shrink-0"
+                className="ui-btn text-xs h-7 shrink-0"
               >
                 Voir
               </button>

@@ -80,6 +80,7 @@
   .os-app kbd { display: none !important; }
 
   /* ── Analyser : réglages repliés au-dessus du résultat ── */
+  .os-ws-title p { white-space: normal; line-height: 1.4; }
   .os-ws-body.is-rail { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .os-ws-rail { position: static; flex-direction: row; }
   .os-ws-rail-btn { width: 44px; height: 44px; }
@@ -117,17 +118,12 @@
   .os-chain-text > span:not(.os-chain-params) { white-space: normal; line-height: 1.4; }
   .os-chain-tool { width: 40px; height: 40px; }
   .os-guide-liste li > button { min-height: 44px; }
-  .os-guide-liste li > button > div { white-space: normal; }
 
   /* ── Rapport : réglages, puis aperçu en dessous ── */
   .os-ws-body.os-report { grid-template-columns: minmax(0, 1fr); }
   .os-report .os-ws-settings { height: auto; }
   .os-report .os-report-preview { height: 75dvh; }
 
-  /* ── Guide : la liste, puis la fiche ── */
-  .os-guide:not(.is-fiche) .os-guide-fiche, .os-guide.is-fiche .os-guide-liste { display: none; }
-  .os-guide .os-guide-liste { max-height: none !important; }
-  .os-guide-retour { margin-bottom: 12px; }
 
   /* ── Flux : la palette s'ouvre par-dessus le plan ── */
   .os-flux .os-blocks { display: none; }

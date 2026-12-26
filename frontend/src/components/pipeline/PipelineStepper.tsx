@@ -17,7 +17,7 @@ interface PipelineStepperProps {
 
 const STAGES: readonly { id: Stage; label: string }[] = [
   { id: 'configure', label: 'Configurer' },
-  { id: 'pipeline', label: 'Pipeline' },
+  { id: 'pipeline', label: 'Étapes' },
   { id: 'results', label: 'Résultats' },
 ];
 
@@ -33,7 +33,7 @@ export function PipelineStepper(props: PipelineStepperProps) {
 
   return (
     <div className="os-auto-steps">
-      <ol className="os-stepper" aria-label="Étapes du pipeline automatique">
+      <ol className="os-stepper" aria-label="Avancement de l’analyse automatique">
         {STAGES.map((stage, index) => {
           const isDone = index < currentIndex;
           const isCurrent = index === currentIndex;
@@ -64,7 +64,7 @@ export function PipelineStepper(props: PipelineStepperProps) {
       <p className="os-problem" style={{ '--family': problem.tone } as CSSProperties}>
         <StatGlyph name={problem.glyph} className="os-problem-glyph" />
         <span>
-          Problème détecté : <strong>{problem.label}</strong> · {props.structureLabel}
+          Analyse conseillée : <strong>{problem.label}</strong> · {props.structureLabel}
         </span>
       </p>
     </div>

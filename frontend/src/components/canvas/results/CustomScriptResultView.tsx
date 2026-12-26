@@ -68,7 +68,7 @@ export const OutputReportResultView = ({ resultData }: { resultData: any }) => {
           <div className="pt-2 flex items-center justify-between bg-black/20 p-4 rounded-xl border border-white/[0.06]">
             <div>
               <p className="text-xs font-bold text-surface-100">{filename}</p>
-              <p className="text-[10px] text-surface-400 mt-0.5">
+              <p className="text-xs text-surface-400 mt-0.5">
                 Le fichier de rapport est disponible pour consultation et archivage.
               </p>
             </div>
@@ -167,7 +167,7 @@ export const ScriptAndCustomResultView = ({
           />
           {resultData.stdout && (
             <div className="bg-black/40 p-3 rounded-lg border border-white/[0.06]">
-              <div className="text-[10px] text-surface-400 font-bold mb-1">
+              <div className="text-xs text-surface-400 font-bold mb-1">
                 Sortie Console (stdout)
               </div>
               <pre className="text-xs font-mono text-emerald-400 whitespace-pre-wrap break-all">
@@ -197,7 +197,7 @@ export const ScriptAndCustomResultView = ({
           />
           {(resultData.query || resultData.code) && (
             <div className="bg-black/20 p-3 rounded-lg border border-white/[0.06]">
-              <div className="text-[10px] text-surface-400 font-bold mb-1">
+              <div className="text-xs text-surface-400 font-bold mb-1">
                 {isSql ? 'Requête exécutée' : 'Code exécuté'}
               </div>
               <pre

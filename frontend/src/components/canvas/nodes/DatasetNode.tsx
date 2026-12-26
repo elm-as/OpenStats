@@ -1,6 +1,8 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { NodeProps, Node } from '@xyflow/react';
 import { Database, Upload, Link, Server, Loader2, CheckCircle2, XCircle, FileText } from 'lucide-react';
+import type { RootState } from '../../../store';
 import { useListDatasetsQuery, useUploadDatasetMutation } from '../../../store/api';
 import { CanvasNodeData, NodeShell, NodeLabel, NodeSelect, NodeInput, useNodeUpdate } from './_shared';
 
@@ -22,6 +24,16 @@ export function DatasetNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
 
   const importMode = (data.importMode as string) || 'existing';
 
+  // Un bloc neuf part du jeu déjà ouvert : c'est presque toujours celui qu'on veut.
+  const openedId = useSelector((state: RootState) => state.dataset.currentDatasetId);
+  const opened = datasets.find(d => d.id === openedId);
+  const isNew = data.file === undefined && importMode === 'existing';
+  useEffect(() => {
+    if (!isNew || !opened || !data.onChange) return;
+    data.onChange(id, 'file', opened.id);
+    data.onChange(id, 'fileName', opened.name);
+  }, [isNew, opened, data, id]);
+
   const handleModeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setUploadStatus('idle');
     setUploadError('');
@@ -40,7 +52,7 @@ export function DatasetNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
     const ext = '.' + file.name.split('.').pop()?.toLowerCase();
     if (!ALLOWED_EXT.split(',').includes(ext)) {
       setUploadStatus('error');
-      setUploadError(`Format non supporte : ${ext}. Formats acceptes : ${EXT_LABELS}`);
+      setUploadError(`Format non reconnu : ${ext}. Formats acceptés : ${EXT_LABELS}`);
       return;
     }
 
@@ -64,7 +76,7 @@ export function DatasetNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
       setUploadStatus('success');
       setTimeout(() => setUploadStatus('idle'), 3000);
     } catch (err: any) {
-      const message = err?.data?.error || err?.message || 'Echec de l\'upload';
+      const message = err?.data?.error || err?.message || 'L’envoi du fichier a échoué. Réessayez.';
       setUploadStatus('error');
       setUploadError(message);
     } finally {
@@ -97,25 +109,26 @@ export function DatasetNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
   return (
     <NodeShell id={id} data={data} color="#10b981" icon={Database} title="Source de données" hasInput={false}>
       <div>
-        <NodeLabel>Mode d'import</NodeLabel>
+        <NodeLabel>D’où viennent les données ?</NodeLabel>
         <NodeSelect name="importMode" value={importMode} onChange={handleModeChange}>
-          <option value="existing">Dataset existant (OpenStats)</option>
-          <option value="csv">Fichier local</option>
-          <option value="url">URL distante</option>
-          <option value="sql">Base de donnees SQL</option>
+          <option value="existing">Un jeu déjà importé</option>
+          <option value="csv">Un fichier de mon appareil</option>
+          <option value="url">Une adresse web</option>
+          <option value="sql">Une base PostgreSQL</option>
         </NodeSelect>
       </div>
 
       {importMode === 'existing' && (
         <div>
-          <NodeLabel>Dataset</NodeLabel>
+          <NodeLabel>Jeu de données</NodeLabel>
           {datasets.length === 0 ? (
-            <div className="text-[10px] text-surface-500 bg-black/20 rounded-lg p-3 text-center border border-white/[0.04]">
-              Aucun dataset disponible. Importez un fichier ci-dessous.
+            <div className="text-xs text-surface-500 bg-black/20 rounded-lg p-3 text-center border border-white/[0.04]">
+              Aucun jeu importé. Choisissez « Un fichier de mon appareil » au-dessus.
             </div>
           ) : (
-            <NodeSelect name="file" value={(data.file as string) || ''} onChange={handleDatasetSelect}>
-              <option value="">-- Choisir un dataset --</option>
+            // La liste ne lit sa valeur qu'au montage : la clé la remonte quand le jeu ouvert est présélectionné.
+            <NodeSelect key={isNew ? 'neuf' : 'choisi'} name="file" value={(data.file as string) || ''} onChange={handleDatasetSelect}>
+              <option value="">Choisir un jeu de données</option>
               {datasets.map((ds: any) => (
                 <option key={ds.id} value={ds.id}>{ds.name}</option>
               ))}
@@ -148,20 +161,20 @@ export function DatasetNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
             {uploadStatus === 'uploading' ? (
               <div className="flex flex-col items-center gap-1.5 py-1">
                 <Loader2 size={22} className="text-accent-400 animate-spin" />
-                <span className="text-[11px] text-accent-300 font-medium">Upload en cours...</span>
-                <span className="text-[9px] text-surface-500 truncate max-w-[180px]">{previewFileName}</span>
+                <span className="text-xs text-accent-300 font-medium">Envoi du fichier...</span>
+                <span className="text-xs text-surface-500 truncate max-w-[180px]">{previewFileName}</span>
               </div>
             ) : uploadStatus === 'success' ? (
               <div className="flex flex-col items-center gap-1 py-1">
                 <CheckCircle2 size={22} className="text-emerald-400" />
-                <span className="text-[11px] text-emerald-300 font-medium">Importe avec succes</span>
-                <span className="text-[9px] text-surface-500 truncate max-w-[180px]">{previewFileName}</span>
+                <span className="text-xs text-emerald-300 font-medium">Fichier importé</span>
+                <span className="text-xs text-surface-500 truncate max-w-[180px]">{previewFileName}</span>
               </div>
             ) : uploadStatus === 'error' ? (
               <div className="flex flex-col items-center gap-1 py-1 w-full px-2">
                 <XCircle size={22} className="text-red-400" />
-                <span className="text-[10px] text-red-300 font-medium">Echec de l'import</span>
-                <span className="text-[9px] text-red-400/70 text-center leading-tight">{uploadError}</span>
+                <span className="text-xs text-red-300 font-medium">L’import a échoué</span>
+                <span className="text-xs text-red-400/70 text-center leading-tight">{uploadError}</span>
               </div>
             ) : (
               <div className="flex flex-col items-center gap-1.5 py-1">
@@ -169,7 +182,7 @@ export function DatasetNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
                   <Upload size={18} className="text-accent-400" />
                 </div>
                 <span className="text-[12px] text-surface-300 font-medium">Cliquer pour parcourir</span>
-                <span className="text-[9px] text-surface-600">{EXT_LABELS}</span>
+                <span className="text-xs text-surface-600">{EXT_LABELS}</span>
               </div>
             )}
           </button>
@@ -178,7 +191,7 @@ export function DatasetNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
 
       {importMode === 'url' && (
         <div className="space-y-2">
-          <NodeLabel>URL du fichier</NodeLabel>
+          <NodeLabel>Adresse du fichier</NodeLabel>
           <div className="flex gap-1.5">
             <input
               type="text"
@@ -191,20 +204,20 @@ export function DatasetNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
             <button
               type="button"
               onClick={handleUrlFetch}
-              className="px-3 py-2 rounded-lg bg-accent-500/10 hover:bg-accent-500/20 border border-accent-500/20 text-accent-300 text-[11px] font-semibold transition-colors shrink-0"
+              className="px-3 py-2 rounded-lg bg-accent-500/10 hover:bg-accent-500/20 border border-accent-500/20 text-accent-300 text-xs font-semibold transition-colors shrink-0"
             >
               Ok
             </button>
           </div>
-          <p className="text-[9px] text-surface-600 leading-relaxed">
-            Collez l'URL directe d'un fichier CSV, XLSX, JSON ou Parquet accessible publiquement.
+          <p className="text-xs text-surface-600 leading-relaxed">
+            Collez l’adresse directe d’un fichier CSV, XLSX, JSON ou Parquet ouvert à tous.
           </p>
         </div>
       )}
 
       {importMode === 'sql' && (
         <div className="space-y-2">
-          <NodeLabel>Chaine de connexion</NodeLabel>
+          <NodeLabel>Chaîne de connexion</NodeLabel>
           <NodeInput
             name="file"
             placeholder="postgresql://user:password@host:5432/dbname"
@@ -220,13 +233,13 @@ export function DatasetNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
             />
             <NodeInput
               name="sqlQuery"
-              placeholder="Requete SQL (optionnel)"
+              placeholder="Requête SQL (facultatif)"
               value={(data.sqlQuery as string) || ''}
               onChange={handleChange}
             />
           </div>
-          <p className="text-[9px] text-surface-600 leading-relaxed">
-            Connexion directe a PostgreSQL. La table ou la requete sera chargee en DataFrame.
+          <p className="text-xs text-surface-600 leading-relaxed">
+            OpenStats lit la table indiquée, ou le résultat de la requête.
           </p>
         </div>
       )}
@@ -240,10 +253,10 @@ export function DatasetNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
                 data.onChange(id, 'importMode', 'existing');
               }
             }}
-            className="w-full py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.06] text-surface-400 hover:text-surface-200 text-[10px] font-medium transition-colors flex items-center justify-center gap-1.5"
+            className="w-full py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.06] text-surface-400 hover:text-surface-200 text-xs font-medium transition-colors flex items-center justify-center gap-1.5"
           >
             <Database size={12} />
-            Revenir a la selection d'un dataset existant
+            Revenir à un jeu déjà importé
           </button>
         </div>
       )}

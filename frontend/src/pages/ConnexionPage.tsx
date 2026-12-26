@@ -1,4 +1,4 @@
-import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AuthCard } from '../components/auth/AuthCard';
 import { setAuthToken } from '../lib/apiBase';
 import { isLoggedIn } from '../lib/saas';
@@ -21,6 +21,7 @@ export default function ConnexionPage() {
           navigate(retour, { replace: true });
         }}
       />
+      <Link to="/" className="os-auth-visite ui-focusable">Continuer sans compte</Link>
     </main>
   );
 }

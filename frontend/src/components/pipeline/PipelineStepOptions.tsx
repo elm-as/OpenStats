@@ -23,7 +23,7 @@ export function PipelineStepOptions({
       {step.operation === 'model' && (
         <div className="space-y-3">
           <div>
-            <label className="text-[10px] font-bold text-surface-400 block mb-1.5">
+            <label className="text-xs font-bold text-surface-400 block mb-1.5">
               Algorithmes en compétition
             </label>
             <div className="flex flex-wrap gap-2">
@@ -63,7 +63,7 @@ export function PipelineStepOptions({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div>
-              <label className="text-[10px] font-bold text-surface-400 block mb-1">
+              <label className="text-xs font-bold text-surface-400 block mb-1">
                 Stratégie de validation
               </label>
               <div className="flex gap-2">
@@ -93,7 +93,7 @@ export function PipelineStepOptions({
             </div>
 
             <div>
-              <label className="text-[10px] font-bold text-surface-400 block mb-1">
+              <label className="text-xs font-bold text-surface-400 block mb-1">
                 Nombre de folds
               </label>
               <div className="flex gap-2">
@@ -120,7 +120,7 @@ export function PipelineStepOptions({
       {step.operation === 'timeseries' && (
         <div className="space-y-3">
           <div>
-            <label className="text-[10px] font-bold text-surface-400 block mb-1">
+            <label className="text-xs font-bold text-surface-400 block mb-1">
               Horizon de prévision futur
             </label>
             <div className="flex gap-2">
@@ -146,7 +146,7 @@ export function PipelineStepOptions({
       {step.operation === 'timeseries_multivariate' && (
         <div className="space-y-3">
           <div>
-            <label className="text-[10px] font-bold text-surface-400 block mb-1">
+            <label className="text-xs font-bold text-surface-400 block mb-1">
               Architecture du modèle multivarié
             </label>
             <div className="flex flex-wrap gap-2">
@@ -178,7 +178,7 @@ export function PipelineStepOptions({
 
       {step.operation === 'correlation' && (
         <div>
-          <label className="text-[10px] font-bold text-surface-400 block mb-1">
+          <label className="text-xs font-bold text-surface-400 block mb-1">
             Type de coefficient
           </label>
           <div className="flex gap-2">
@@ -206,7 +206,7 @@ export function PipelineStepOptions({
 
       {step.operation === 'report' && (
         <div>
-          <label className="text-[10px] font-bold text-surface-400 block mb-1">
+          <label className="text-xs font-bold text-surface-400 block mb-1">
             Format du document
           </label>
           <div className="flex gap-2">

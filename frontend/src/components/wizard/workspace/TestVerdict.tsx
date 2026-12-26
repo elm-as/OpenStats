@@ -3,6 +3,7 @@ import { useDispatch } from 'react-redux';
 import { Bookmark, Check, Minus } from 'lucide-react';
 import type { TestResult } from '../../../types';
 import { addPinnedItem } from '../../../store/slices/pinnedNotesSlice';
+import { verdictSentence } from './verdict-sentence';
 
 interface Props {
   analysisKey: string;
@@ -22,7 +23,7 @@ const EFFECT_NAMES: Record<string, string> = {
 const EFFECT_LEVEL: Record<string, number> = { négligeable: 0, faible: 1, modéré: 2, grand: 3, fort: 3 };
 
 const fmt = (value: number, digits = 3) =>
-  Number.isFinite(value) ? value.toLocaleString('fr-FR', { maximumFractionDigits: digits }) : '—';
+  Number.isFinite(value) ? value.toLocaleString('fr-FR', { maximumFractionDigits: digits }) : '–';
 
 const formatP = (p: number) => (p < 0.0001 ? '< 0,0001' : fmt(p, 4));
 
@@ -52,13 +53,14 @@ export function TestVerdict({ analysisKey, result, config }: Props) {
   const effectLabel = String(result.effect_size?.interpretation ?? '');
   const level = EFFECT_LEVEL[effectLabel] ?? -1;
   const title = verdictTitle(analysisKey, result.significant, config);
+  const sentence = verdictSentence(analysisKey, result);
 
   const pin = () => {
     dispatch(addPinnedItem({
       title,
       category: 'test',
       badge: `p ${formatP(result.p_value)} · ${result.significant ? 'H₀ rejetée' : 'H₀ non rejetée'}`,
-      details: `${result.test} · statistique ${fmt(result.statistic, 4)}${result.interpretation ? ` · ${result.interpretation}` : ''}`,
+      details: `${result.test} · statistique ${fmt(result.statistic, 4)} · ${sentence}`,
     }));
     setPinned(true);
     window.setTimeout(() => setPinned(false), 2000);
@@ -70,7 +72,7 @@ export function TestVerdict({ analysisKey, result, config }: Props) {
         <span className="os-verdict-mark" aria-hidden="true">{result.significant ? <Check /> : <Minus />}</span>
         <div>
           <h3>{title}</h3>
-          <p>{result.interpretation}{effectLabel ? ` · effet ${effectLabel}` : ''}</p>
+          <p>{sentence}</p>
         </div>
         <button type="button" className="ui-btn ui-focusable os-verdict-pin" onClick={pin}>
           {pinned ? <Check className="w-4 h-4" aria-hidden="true" /> : <Bookmark className="w-4 h-4" aria-hidden="true" />}
@@ -80,11 +82,11 @@ export function TestVerdict({ analysisKey, result, config }: Props) {
 
       <dl className="os-kpis ui-num">
         <div><dt>Test</dt><dd className="is-text">{result.test}</dd>
-          {result.normality_assumed != null && <small>{result.normality_assumed ? 'normalité acceptable' : 'test non paramétrique'}</small>}</div>
+          {result.normality_assumed != null && <small>{result.normality_assumed ? 'choisi pour vous' : 'choisi pour vous, sur les rangs'}</small>}</div>
         <div><dt>Statistique</dt><dd>{fmt(result.statistic)}</dd></div>
-        <div><dt>p-value</dt><dd>{formatP(result.p_value)}</dd><small>seuil α = 0,05</small></div>
+        <div><dt>Valeur p</dt><dd>{formatP(result.p_value)}</dd><small>net sous 0,05</small></div>
         <div>
-          <dt>{effectKey ? EFFECT_NAMES[effectKey] : 'Taille d’effet'}</dt><dd>{fmt(effectValue)}</dd>
+          <dt className="is-symbol">{effectKey ? EFFECT_NAMES[effectKey] : 'Taille d’effet'}</dt><dd>{fmt(effectValue)}</dd>
           {level >= 0 && (
             <span className="os-kpi-gauge" aria-label={`Effet ${effectLabel}`}>
               {[1, 2, 3].map(step => <i key={step} className={level >= step ? 'is-on' : ''} />)}
@@ -118,7 +120,7 @@ function GroupMeans({ groups, valueLabel }: { groups: NonNullable<TestResult['gr
               )}
               <span className="os-groups-mean" style={{ left: pct(group.mean) }} />
             </span>
-            <span className="os-groups-value ui-num">{fmt(group.mean, 1)} <small>n = {group.n.toLocaleString('fr-FR')}</small></span>
+            <span className="os-groups-value ui-num">{fmt(group.mean, Math.abs(group.mean) < 10 ? 2 : 1)} <small>n = {group.n.toLocaleString('fr-FR')}</small></span>
           </li>
         ))}
       </ul>

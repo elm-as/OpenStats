@@ -61,7 +61,7 @@ export function ModelComparisonTable({ ranking }: ModelComparisonTableProps) {
       const coefLine = linearModels.map(m => {
         const summary = m.regression_summary || m.model_summary;
         const c = summary?.coefficients?.find((item: any) => item.variable === v);
-        if (!c) return '—';
+        if (!c) return '–';
         const p = useRobustSE && c.robust_p_value !== undefined ? c.robust_p_value : c.p_value;
         return `${c.coefficient.toFixed(4)}${formatStars(p)}`;
       });
@@ -82,7 +82,7 @@ export function ModelComparisonTable({ ranking }: ModelComparisonTableProps) {
     const constCoef = linearModels.map(m => {
       const summary = m.regression_summary || m.model_summary;
       const c = summary?.coefficients?.find((item: any) => item.variable?.includes('Constante') || item.variable?.includes('β₀'));
-      if (!c) return '—';
+      if (!c) return '–';
       const p = useRobustSE && c.robust_p_value !== undefined ? c.robust_p_value : c.p_value;
       return `${c.coefficient.toFixed(4)}${formatStars(p)}`;
     });
@@ -98,10 +98,10 @@ export function ModelComparisonTable({ ranking }: ModelComparisonTableProps) {
     tex += `      & ${constSe.join(' & ')} \\\\\n`;
 
     tex += '    \\hline\n';
-    tex += `    Observations & ${linearModels.map(m => (m.regression_summary || m.model_summary)?.n_observations ?? '—').join(' & ')} \\\\\n`;
-    tex += `    $R^2$ & ${linearModels.map(m => m.metrics?.r2 !== undefined ? m.metrics.r2.toFixed(4) : '—').join(' & ')} \\\\\n`;
-    tex += `    $R^2$ Ajusté & ${linearModels.map(m => (m.regression_summary || m.model_summary)?.r2_adjusted !== undefined ? (m.regression_summary || m.model_summary).r2_adjusted.toFixed(4) : '—').join(' & ')} \\\\\n`;
-    tex += `    AIC & ${linearModels.map(m => (m.regression_summary || m.model_summary)?.aic !== undefined ? (m.regression_summary || m.model_summary).aic.toFixed(1) : '—').join(' & ')} \\\\\n`;
+    tex += `    Observations & ${linearModels.map(m => (m.regression_summary || m.model_summary)?.n_observations ?? '–').join(' & ')} \\\\\n`;
+    tex += `    $R^2$ & ${linearModels.map(m => m.metrics?.r2 !== undefined ? m.metrics.r2.toFixed(4) : '–').join(' & ')} \\\\\n`;
+    tex += `    $R^2$ Ajusté & ${linearModels.map(m => (m.regression_summary || m.model_summary)?.r2_adjusted !== undefined ? (m.regression_summary || m.model_summary).r2_adjusted.toFixed(4) : '–').join(' & ')} \\\\\n`;
+    tex += `    AIC & ${linearModels.map(m => (m.regression_summary || m.model_summary)?.aic !== undefined ? (m.regression_summary || m.model_summary).aic.toFixed(1) : '–').join(' & ')} \\\\\n`;
     tex += '    \\hline\\hline\n';
     tex += `    \\multicolumn{${linearModels.length + 1}}{l}{\\textit{Note:} $^{*}p<0.05$; $^{**}p<0.01$; $^{***}p<0.001$. Erreurs-types ${useRobustSE ? 'robustes (White HC1)' : 'classiques'} entre parenthèses.} \\\\\n`;
     tex += '\\end{tabular}\n\\end{table}\n';
@@ -120,14 +120,14 @@ export function ModelComparisonTable({ ranking }: ModelComparisonTableProps) {
         const coefs = linearModels.map(m => {
           const summary = m.regression_summary || m.model_summary;
           const c = summary?.coefficients?.find((item: any) => item.variable === v);
-          if (!c) return '—';
+          if (!c) return '–';
           const p = useRobustSE && c.robust_p_value !== undefined ? c.robust_p_value : c.p_value;
           const se = useRobustSE && c.robust_std_error !== undefined ? c.robust_std_error : c.std_error;
-          return `${c.coefficient.toFixed(4)}${formatStars(p)} (${se?.toFixed(4) ?? '—'})`;
+          return `${c.coefficient.toFixed(4)}${formatStars(p)} (${se?.toFixed(4) ?? '–'})`;
         });
         content += `| **${v}** | ${coefs.join(' | ')} |\n`;
       });
-      content += `| **$R^2$** | ${linearModels.map(m => m.metrics?.r2?.toFixed(4) ?? '—').join(' | ')} |\n`;
+      content += `| **$R^2$** | ${linearModels.map(m => m.metrics?.r2?.toFixed(4) ?? '–').join(' | ')} |\n`;
     }
 
     navigator.clipboard.writeText(content);
@@ -198,7 +198,7 @@ export function ModelComparisonTable({ ranking }: ModelComparisonTableProps) {
                   {linearModels.map((m, idx) => {
                     const summary = m.regression_summary || m.model_summary;
                     const c = summary?.coefficients?.find((item: any) => item.variable === v);
-                    if (!c) return <td key={idx} className="p-2.5 text-right text-surface-500">—</td>;
+                    if (!c) return <td key={idx} className="p-2.5 text-right text-surface-500">–</td>;
                     const p = useRobustSE && c.robust_p_value !== undefined ? c.robust_p_value : c.p_value;
                     const isSig = p !== undefined && p < 0.05;
                     return (
@@ -209,7 +209,7 @@ export function ModelComparisonTable({ ranking }: ModelComparisonTableProps) {
                     );
                   })}
                 </tr>
-                <tr className="text-[11px] text-surface-400 bg-surface-900/30">
+                <tr className="text-xs text-surface-400 bg-surface-900/30">
                   <td className="py-1 px-2.5 pl-6 font-sans text-surface-500 italic">Écart-type ({useRobustSE ? 'Robuste' : 'Standard'})</td>
                   {linearModels.map((m, idx) => {
                     const summary = m.regression_summary || m.model_summary;
@@ -232,7 +232,7 @@ export function ModelComparisonTable({ ranking }: ModelComparisonTableProps) {
               {linearModels.map((m, idx) => {
                 const summary = m.regression_summary || m.model_summary;
                 const c = summary?.coefficients?.find((item: any) => item.variable?.includes('Constante') || item.variable?.includes('β₀'));
-                if (!c) return <td key={idx} className="p-2.5 text-right text-surface-500">—</td>;
+                if (!c) return <td key={idx} className="p-2.5 text-right text-surface-500">–</td>;
                 const p = useRobustSE && c.robust_p_value !== undefined ? c.robust_p_value : c.p_value;
                 return (
                   <td key={idx} className="p-2.5 text-right font-bold text-cyan-300">
@@ -242,7 +242,7 @@ export function ModelComparisonTable({ ranking }: ModelComparisonTableProps) {
                 );
               })}
             </tr>
-            <tr className="text-[11px] text-surface-400 bg-surface-900/30">
+            <tr className="text-xs text-surface-400 bg-surface-900/30">
               <td className="py-1 px-2.5 pl-6 font-sans text-surface-500 italic">Écart-type Constante</td>
               {linearModels.map((m, idx) => {
                 const summary = m.regression_summary || m.model_summary;
@@ -262,7 +262,7 @@ export function ModelComparisonTable({ ranking }: ModelComparisonTableProps) {
               <td className="p-2.5 font-sans font-semibold text-surface-300">Observations (N)</td>
               {linearModels.map((m, idx) => (
                 <td key={idx} className="p-2.5 text-right font-bold text-surface-200">
-                  {(m.regression_summary || m.model_summary)?.n_observations ?? '—'}
+                  {(m.regression_summary || m.model_summary)?.n_observations ?? '–'}
                 </td>
               ))}
             </tr>
@@ -270,7 +270,7 @@ export function ModelComparisonTable({ ranking }: ModelComparisonTableProps) {
               <td className="p-2.5 font-sans font-semibold text-surface-300">R²</td>
               {linearModels.map((m, idx) => (
                 <td key={idx} className="p-2.5 text-right font-bold text-emerald-300">
-                  {m.metrics?.r2 !== undefined ? m.metrics.r2.toFixed(4) : '—'}
+                  {m.metrics?.r2 !== undefined ? m.metrics.r2.toFixed(4) : '–'}
                 </td>
               ))}
             </tr>
@@ -280,7 +280,7 @@ export function ModelComparisonTable({ ranking }: ModelComparisonTableProps) {
                 const r2adj = (m.regression_summary || m.model_summary)?.r2_adjusted;
                 return (
                   <td key={idx} className="p-2.5 text-right text-surface-300">
-                    {r2adj !== undefined ? r2adj.toFixed(4) : '—'}
+                    {r2adj !== undefined ? r2adj.toFixed(4) : '–'}
                   </td>
                 );
               })}
@@ -291,7 +291,7 @@ export function ModelComparisonTable({ ranking }: ModelComparisonTableProps) {
                 const fstat = (m.regression_summary || m.model_summary)?.f_statistic;
                 return (
                   <td key={idx} className="p-2.5 text-right text-surface-400">
-                    {fstat !== null && fstat !== undefined ? fstat.toFixed(2) : '—'}
+                    {fstat !== null && fstat !== undefined ? fstat.toFixed(2) : '–'}
                   </td>
                 );
               })}
@@ -302,7 +302,7 @@ export function ModelComparisonTable({ ranking }: ModelComparisonTableProps) {
                 const s = m.regression_summary || m.model_summary;
                 return (
                   <td key={idx} className="p-2.5 text-right text-surface-400">
-                    {s?.aic !== undefined ? `${s.aic.toFixed(1)} / ${s.bic?.toFixed(1) ?? '—'}` : '—'}
+                    {s?.aic !== undefined ? `${s.aic.toFixed(1)} / ${s.bic?.toFixed(1) ?? '–'}` : '–'}
                   </td>
                 );
               })}

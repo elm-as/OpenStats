@@ -15,14 +15,14 @@ function isNumericValue(value: unknown): boolean {
 function isNumericColumn(rows: unknown[][], colIndex: number): boolean {
   for (const row of rows) {
     const cell = row[colIndex];
-    if (cell === null || cell === undefined || cell === '' || cell === '—') continue;
+    if (cell === null || cell === undefined || cell === '' || cell === '\u2014') continue;
     return isNumericValue(cell);
   }
   return false;
 }
 
 function formatTableCell(cell: unknown, columnName: string): string {
-  if (cell === null || cell === undefined) return '—';
+  if (cell === null || cell === undefined) return '–';
   if (typeof cell !== 'number') return String(cell);
   const isPValue = /^p(-?val(ue)?)?$/i.test(columnName.trim());
   if (isPValue && cell >= 0 && cell < 0.0001) return '< 0.0001';

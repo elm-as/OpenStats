@@ -75,7 +75,7 @@ export default function CanvasResultModal(props: CanvasResultModalProps) {
           <div>
             <p className="text-sm text-red-200 font-medium">{data.error}</p>
             {data.traceback && (
-              <pre className="text-[10px] text-red-300/60 mt-2 font-mono whitespace-pre-wrap max-h-40 overflow-auto">
+              <pre className="text-xs text-red-300/60 mt-2 font-mono whitespace-pre-wrap max-h-40 overflow-auto">
                 {data.traceback}
               </pre>
             )}
@@ -283,7 +283,7 @@ export default function CanvasResultModal(props: CanvasResultModalProps) {
               <BarChart2 className="text-accent-400" size={16} />
               <div>
                 <h2 className="text-sm font-bold text-[var(--ui-text)]">{nodeTitle}</h2>
-                <p className="text-[11px] ui-t-muted">Résultats du bloc</p>
+                <p className="text-xs ui-t-muted">Résultats du bloc</p>
               </div>
             </div>
             <div className="flex items-center gap-2">

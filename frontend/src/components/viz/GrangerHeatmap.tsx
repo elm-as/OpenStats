@@ -21,7 +21,7 @@ export default function GrangerHeatmap({ pvalues, alpha = 0.05, height = 460, ti
       effects.map(e => (c === e ? null : pvalues[c]?.[e] ?? null))
     );
 
-    const text: string[][] = z.map(row => row.map(v => (v === null ? '—' : v < 0.001 ? '< 0.001' : v.toFixed(3))));
+    const text: string[][] = z.map(row => row.map(v => (v === null ? '–' : v < 0.001 ? '< 0.001' : v.toFixed(3))));
     const fontColors = z.map(row =>
       row.map(v => {
         if (v === null) return isLight ? '#64748b' : '#94a3b8';

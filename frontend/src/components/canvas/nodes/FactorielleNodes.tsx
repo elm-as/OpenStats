@@ -9,7 +9,7 @@ export function PCANode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
   const handleChange = useNodeUpdate(id, data);
   return (
     <NodeShell id={id} data={data} color="#4e96e3" icon={Layers} title="ACP" hasInput>
-      <div className="text-surface-400 text-[11px] leading-relaxed mb-2">
+      <div className="text-surface-400 text-xs leading-relaxed mb-2">
         Analyse en composantes principales : valeurs propres, cercle des corrélations, biplot.
       </div>
       <div>
@@ -31,7 +31,7 @@ export function CANode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
   
   return (
     <NodeShell id={id} data={data} color="#4e96e3" icon={Grid3X3} title="AFC" hasInput>
-      <div className="text-surface-400 text-[11px] leading-relaxed mb-2">
+      <div className="text-surface-400 text-xs leading-relaxed mb-2">
         Analyse Factorielle des Correspondances (tableau de contingence).
       </div>
       <div>
@@ -49,7 +49,7 @@ export function CANode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
 export function MCANode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
   return (
     <NodeShell id={id} data={data} color="#4e96e3" icon={Layers} title="ACM" hasInput>
-      <div className="text-surface-400 text-[11px] leading-relaxed">
+      <div className="text-surface-400 text-xs leading-relaxed">
         Analyse des correspondances multiples. Nuage des modalités, η², contributions.
       </div>
     </NodeShell>
@@ -78,7 +78,7 @@ export function HierarchicalClusteringNode({ id, data }: NodeProps<Node<CanvasNo
 
   return (
     <NodeShell id={id} data={data} color="#0ea5e9" icon={Radar} title="Groupes (CAH)" hasInput>
-      <div className="text-surface-400 text-[11px] leading-relaxed mb-2">
+      <div className="text-surface-400 text-xs leading-relaxed mb-2">
         Construction de la matrice de liaison, tracé du dendrogramme et découpage en clusters.
       </div>
       <div>

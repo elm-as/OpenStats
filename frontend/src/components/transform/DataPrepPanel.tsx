@@ -84,7 +84,7 @@ export default function DataPrepPanel({ datasetId }: Props) {
           <Settings2 className="w-5 h-5 text-accent-400" />
           <div>
             <h3 className="text-sm font-bold text-surface-100">Préparation des données</h3>
-            <p className="text-xs text-surface-400 mt-0.5">Configurez les transformations à appliquer sur une copie du dataset.</p>
+            <p className="text-xs text-surface-400 mt-0.5">Configurez les transformations à appliquer sur une copie du jeu de données.</p>
           </div>
         </div>
       </div>
@@ -185,7 +185,7 @@ export default function DataPrepPanel({ datasetId }: Props) {
           
           <div className="flex flex-col sm:flex-row items-end gap-3">
             <div className="flex-1 w-full">
-              <label className="block text-xs text-surface-400 mb-1">Nom du nouveau dataset (optionnel)</label>
+              <label className="block text-xs text-surface-400 mb-1">Nom du nouveau jeu (facultatif)</label>
               <input 
                 type="text"
                 placeholder={`${datasetDetails?.name || 'Dataset'}-cp`}

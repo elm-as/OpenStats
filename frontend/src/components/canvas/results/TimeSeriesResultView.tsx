@@ -43,14 +43,14 @@ export const TimeSeriesResultView = ({
                     <td className="p-2 font-semibold text-surface-200">{cause}</td>
                     {cols.map((effect: string) => {
                       if (cause === effect) {
-                        return <td key={effect} className="p-2 text-center text-surface-600">—</td>;
+                        return <td key={effect} className="p-2 text-center text-surface-600">–</td>;
                       }
                       const p = matrix[cause]?.[effect];
                       const isSig = typeof p === 'number' && p < 0.05;
                       return (
                         <td key={effect} className="p-2 text-center">
                           {p !== null && p !== undefined ? (
-                            <span className={`px-1.5 py-0.5 rounded text-[11px] font-semibold ${
+                            <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${
                               isSig
                                 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                                 : 'text-surface-400'
@@ -75,7 +75,7 @@ export const TimeSeriesResultView = ({
               {details.filter((d: any) => d.significant).map((d: any, idx: number) => (
                 <div key={idx} className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-200 flex items-center justify-between">
                   <span className="font-semibold">{d.cause} → {d.effect}</span>
-                  <span className="text-[11px] opacity-80">p = {d.p_value}</span>
+                  <span className="text-xs opacity-80">p = {d.p_value}</span>
                 </div>
               ))}
             </div>
@@ -131,19 +131,19 @@ export const TimeSeriesResultView = ({
               <div className="text-xs text-surface-400">
                 Période saisonnière : <span className="font-semibold text-surface-200">{resultData.period}</span> observations
               </div>
-              <div className="grid grid-cols-4 gap-2 text-[11px] py-1 border-b border-white/10 font-medium text-surface-400">
+              <div className="grid grid-cols-4 gap-2 text-xs py-1 border-b border-white/10 font-medium text-surface-400">
                 <span>Date</span>
                 <span className="text-right text-cyan-400">Observé</span>
                 <span className="text-right text-amber-400">Tendance</span>
                 <span className="text-right text-sky-400">Saison</span>
               </div>
-              <div className="max-h-56 overflow-y-auto space-y-1 pr-1 font-mono ui-num text-[11px]">
+              <div className="max-h-56 overflow-y-auto space-y-1 pr-1 font-mono ui-num text-xs">
                 {resultData.dates.slice(0, 30).map((d: string, i: number) => (
                   <div key={i} className="grid grid-cols-4 gap-2 py-0.5 border-b border-white/5 text-surface-300">
                     <span className="truncate">{d}</span>
-                    <span className="text-right text-cyan-400">{resultData.observed[i]?.toFixed(2) ?? '—'}</span>
-                    <span className="text-right text-amber-400">{resultData.trend[i]?.toFixed(2) ?? '—'}</span>
-                    <span className="text-right text-sky-400">{resultData.seasonal[i]?.toFixed(2) ?? '—'}</span>
+                    <span className="text-right text-cyan-400">{resultData.observed[i]?.toFixed(2) ?? '–'}</span>
+                    <span className="text-right text-amber-400">{resultData.trend[i]?.toFixed(2) ?? '–'}</span>
+                    <span className="text-right text-sky-400">{resultData.seasonal[i]?.toFixed(2) ?? '–'}</span>
                   </div>
                 ))}
               </div>
@@ -245,8 +245,8 @@ export const TimeSeriesResultView = ({
               rows={forecast.map((row: any, i: number) => [
                 row.step ?? i + 1,
                 row.forecast ?? row.yhat ?? row.value ?? row,
-                row.lower_95 ?? row.yhat_lower ?? '\u2014',
-                row.upper_95 ?? row.yhat_upper ?? '\u2014',
+                row.lower_95 ?? row.yhat_lower ?? '–',
+                row.upper_95 ?? row.yhat_upper ?? '–',
               ])}
             />
           </Section>

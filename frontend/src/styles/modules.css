@@ -16,7 +16,9 @@
   background: var(--ui-bg-sunken);
   border-right: 1px solid var(--ui-border);
 }
-@media (min-width: 768px) { .os-side-panel { display: flex; } }
+/* En dessous de 960 px, la liste des variables prendrait le tiers du tableur, qui les montre déjà. */
+@media (min-width: 960px) { .os-side-panel { display: flex; } }
+.os-side-panel-right { display: flex; }
 .os-side-panel-right { width: var(--os-w-fiche, 300px); overflow-y: auto; border-right: none; border-left: 1px solid var(--ui-border); }
 
 .os-table-main { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
@@ -152,7 +154,7 @@ body.os-redim-en-cours .os-poignee::after { background: var(--ui-accent); }
 .os-tf-col { font-size: 13px; font-weight: 600; color: var(--ui-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .os-tf-pb { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ui-text-secondary); }
 .os-tf-point { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-.os-tf-detail { font-size: 11.5px; color: var(--ui-text-faint); }
+.os-tf-detail { font-size: 12px; color: var(--ui-text-faint); }
 .os-tf-choix { width: 100%; }
 .os-tf-rangee .ui-btn svg, .os-tf-libre .ui-btn svg, .os-tf-barre .ui-btn svg { width: 14px; height: 14px; }
 .os-tf-apercu { padding: 0 12px 12px 40px; }
@@ -165,7 +167,7 @@ body.os-redim-en-cours .os-poignee::after { background: var(--ui-accent); }
 @media (max-width: 900px) { .os-tf-rangee { grid-template-columns: auto minmax(0, 1fr); } .os-tf-libre { grid-template-columns: 1fr; } }
 
 /* ── Guide ────────────────────────────────────────────────────────── */
-.os-guide-groupe { padding: 10px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ui-text-faint); }
+.os-guide-groupe { padding: 10px 10px 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ui-text-faint); }
 .os-doc-formule { border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); padding: 10px 14px; }
 .os-doc-formule > summary { cursor: pointer; }
 .os-doc-formule[open] > summary { margin-bottom: 10px; }

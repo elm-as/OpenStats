@@ -93,7 +93,7 @@ export default function TemplateSelector({ onSelect }: TemplateSelectorProps) {
                         <ChevronRight size={14} style={{ color: 'var(--ui-accent-text)' }} />
                       </div>
                     </div>
-                    <p className="text-[11px] ui-t-muted mt-0.5 leading-snug">
+                    <p className="text-xs ui-t-muted mt-0.5 leading-snug">
                       {template.description}
                     </p>
                   </div>

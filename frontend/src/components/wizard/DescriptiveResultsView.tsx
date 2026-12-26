@@ -61,7 +61,7 @@ export function DescriptiveResults({ stats, type }: { stats: DescriptiveStats; t
                   </>
                 ) : (
                   <>
-                    <th className="text-right py-2 px-3 font-medium">Cardinalité</th>
+                    <th className="text-right py-2 px-3 font-medium">Valeurs différentes</th>
                     <th className="text-left py-2 px-3 font-medium">Mode</th>
                     {hasMissing && <th className="text-right py-2 px-3 font-medium">Manquants</th>}
                     <th className="text-left py-2 px-3 font-medium">Top valeurs</th>
@@ -84,8 +84,8 @@ export function DescriptiveResults({ stats, type }: { stats: DescriptiveStats; t
                     </>
                   ) : (
                     <>
-                      <td className="py-2 px-3 ui-td-num text-xs">{s.cardinality ?? '—'}</td>
-                      <td className="py-2 px-3 text-xs">{s.top_values ? Object.keys(s.top_values)[0] : '—'}</td>
+                      <td className="py-2 px-3 ui-td-num text-xs">{s.cardinality ?? '–'}</td>
+                      <td className="py-2 px-3 text-xs">{s.top_values ? Object.keys(s.top_values)[0] : '–'}</td>
                       {hasMissing && <td className="py-2 px-3 ui-td-num text-xs">{fmtPercent(s.null_rate)}</td>}
                       <td className="py-2 px-3 text-xs">
                         {s.top_values && (
@@ -163,9 +163,9 @@ export function DescriptiveResults({ stats, type }: { stats: DescriptiveStats; t
                 {temporalEntries.map(([col, s]) => (
                   <tr key={col}>
                     <td className="py-2 px-3 font-medium" style={{ color: 'var(--ui-accent-text)' }}>{col}</td>
-                    <td className="py-2 px-3 text-right ui-num text-xs">{s.min ?? '—'}</td>
-                    <td className="py-2 px-3 text-right ui-num text-xs">{s.max ?? '—'}</td>
-                    <td className="py-2 px-3 text-right ui-num text-xs">{(s as any).periods_count ?? '—'}</td>
+                    <td className="py-2 px-3 text-right ui-num text-xs">{s.min ?? '–'}</td>
+                    <td className="py-2 px-3 text-right ui-num text-xs">{s.max ?? '–'}</td>
+                    <td className="py-2 px-3 text-right ui-num text-xs">{(s as any).periods_count ?? '–'}</td>
                     <td className="py-2 px-3 text-right ui-num text-xs">{(s.null_rate * 100).toFixed(1)}%</td>
                   </tr>
                 ))}
@@ -187,7 +187,7 @@ export function DescriptiveResults({ stats, type }: { stats: DescriptiveStats; t
               <thead>
                 <tr>
                   <th className="text-left py-2 px-3 font-medium">Variable</th>
-                  <th className="text-right py-2 px-3 font-medium">Cardinalité</th>
+                  <th className="text-right py-2 px-3 font-medium">Valeurs différentes</th>
                   <th className="text-right py-2 px-3 font-medium">Taux d'unicité</th>
                   <th className="text-right py-2 px-3 font-medium">Nullité</th>
                 </tr>
@@ -196,7 +196,7 @@ export function DescriptiveResults({ stats, type }: { stats: DescriptiveStats; t
                 {idEntries.map(([col, s]) => (
                   <tr key={col}>
                     <td className="py-2 px-3 font-medium" style={{ color: 'var(--ui-warning)' }}>{col}</td>
-                    <td className="py-2 px-3 text-right ui-num text-xs">{s.cardinality ?? s.count ?? '—'}</td>
+                    <td className="py-2 px-3 text-right ui-num text-xs">{s.cardinality ?? s.count ?? '–'}</td>
                     <td className="py-2 px-3 text-right ui-num text-xs">{(((s as any).uniqueness_rate ?? 1) * 100).toFixed(1)}%</td>
                     <td className="py-2 px-3 text-right ui-num text-xs">{(s.null_rate * 100).toFixed(1)}%</td>
                   </tr>

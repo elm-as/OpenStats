@@ -7,7 +7,7 @@ describe('ResultAtoms fmt()', () => {
   });
 
   it('formats integers, floats, booleans and nulls cleanly', () => {
-    expect(fmt(null)).toBe('—');
+    expect(fmt(null)).toBe('–');
     expect(fmt(true)).toBe('Oui');
     expect(fmt(103905)).toBe((103905).toLocaleString('fr-FR'));
   });

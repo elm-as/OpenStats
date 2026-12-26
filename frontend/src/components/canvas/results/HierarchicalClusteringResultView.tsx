@@ -87,7 +87,7 @@ export const HierarchicalClusteringResultView: React.FC<HierarchicalClusteringRe
   const rows = summary.map((s: any) => {
     const r = [s.cluster, s.count, `${s.percentage}%`];
     featureCols.forEach((f: string) => {
-      r.push(s.means?.[f] !== undefined ? String(s.means[f]) : '—');
+      r.push(s.means?.[f] !== undefined ? String(s.means[f]) : '–');
     });
     return r;
   });
@@ -99,7 +99,7 @@ export const HierarchicalClusteringResultView: React.FC<HierarchicalClusteringRe
         <SummaryStrip
           items={[
             { label: 'Clusters (k)', value: k },
-            { label: 'Méthode', value: resultData.method?.toUpperCase() || '—' },
+            { label: 'Méthode', value: resultData.method?.toUpperCase() || '–' },
             {
               label: 'Score silhouette',
               value: sil !== null ? sil : 'N/A',

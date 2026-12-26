@@ -6,7 +6,7 @@
   background: var(--ui-bg-panel);
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-lg);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+  box-shadow: var(--ui-shadow-lg);
   overflow: hidden;
 }
 
@@ -15,7 +15,7 @@
   display: flex;
   flex-direction: column;
   gap: 22px;
-  padding: 36px 32px 110px;
+  padding: 36px 32px 104px;
   color: #fff;
   background:
     radial-gradient(120% 80% at 0% 0%, rgba(255, 255, 255, 0.16), transparent 60%),
@@ -55,7 +55,7 @@
 .os-auth-inclus { list-style: none; margin: -4px 0 0; padding: 0; display: grid; gap: 6px; }
 .os-auth-inclus li { display: flex; align-items: center; gap: 8px; font-size: var(--ui-fs-xs); color: var(--ui-text-muted); }
 .os-auth-inclus svg { width: 14px; height: 14px; color: var(--ui-success); }
-.os-auth-liens { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: auto; }
+.os-auth-liens { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 4px; }
 .os-auth-liens button, .os-auth-liens a {
   background: none; border: 0; padding: 0; cursor: pointer;
   color: var(--ui-text-muted); font-size: var(--ui-fs-xs); text-decoration: underline;
@@ -75,7 +75,17 @@
   background: transparent; color: var(--ui-text-muted);
 }
 .os-auth-fermer:hover { background: var(--ui-bg-hover); color: var(--ui-text); }
-.os-auth-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--ui-bg-app); }
+.os-auth-page { min-height: 100vh; display: grid; place-items: center; align-content: center; gap: 18px; padding: 24px; background: var(--ui-bg-app); }
+.os-auth-visite { padding: 10px 14px; color: var(--ui-text-secondary); font-size: var(--ui-fs-sm); text-decoration: underline; border-radius: var(--ui-radius); }
+.os-auth-visite:hover { color: var(--ui-text); }
+.os-auth-secret { position: relative; display: block; }
+.os-auth-secret .ui-input { width: 100%; padding-right: 44px; }
+.os-auth-secret button {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 40px; display: grid; place-items: center;
+  border: 0; background: none; color: var(--ui-text-muted); cursor: pointer; border-radius: var(--ui-radius-sm);
+}
+.os-auth-secret button:hover { color: var(--ui-text); }
+.os-auth-secret svg { width: 16px; height: 16px; }
 
 @keyframes os-auth-fondu { from { opacity: 0; } }
 @keyframes os-auth-monte { from { opacity: 0; transform: translateY(10px) scale(0.985); } }

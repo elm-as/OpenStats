@@ -92,7 +92,7 @@ export function PresetScenariosResults({ scenarioResults }: { scenarioResults: a
                   ? 'Référence'
                   : sc.pct_change !== null
                   ? `${sc.pct_change > 0 ? '+' : ''}${sc.pct_change.toFixed(1)}%`
-                  : '—'}
+                  : '–'}
               </td>
             </tr>
           ))}

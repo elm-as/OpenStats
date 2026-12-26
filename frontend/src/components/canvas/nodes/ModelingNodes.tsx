@@ -37,7 +37,7 @@ export function RegressionNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
       </div>
       <div className="flex items-center justify-between pt-1">
         <NodeToggle value={mode} onChange={handleChange} />
-        <span className="text-[9px] text-surface-600">
+        <span className="text-xs text-surface-600">
           {isAdvanced ? 'Paramétrable' : 'Défauts optimaux'}
         </span>
       </div>
@@ -113,7 +113,7 @@ export function ClassificationNode({ id, data }: NodeProps<Node<CanvasNodeData>>
       </div>
       <div className="flex items-center justify-between pt-1">
         <NodeToggle value={mode} onChange={handleChange} />
-        <span className="text-[9px] text-surface-600">
+        <span className="text-xs text-surface-600">
           {isAdvanced ? 'Paramétrable' : 'Défauts optimaux'}
         </span>
       </div>
@@ -174,7 +174,7 @@ export function ExplainabilityNode({ id, data }: NodeProps<Node<CanvasNodeData>>
 
   return (
     <NodeShell id={id} data={data} color="#8b5cf6" icon={Target} title="Explication (SHAP)" hasInput>
-      <div className="text-surface-400 text-[11px] leading-relaxed mb-2">
+      <div className="text-surface-400 text-xs leading-relaxed mb-2">
         Calcul des valeurs SHAP (Tree/Kernel Explainer) pour l'importance et l'impact local des variables.
       </div>
       <div>

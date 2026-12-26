@@ -18,7 +18,7 @@ export function SurvivalNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
 
   return (
     <NodeShell id={id} data={data} color="#ec4899" icon={Activity} title="Survie (KM, Cox)" hasInput>
-      <div className="text-surface-400 text-[11px] leading-relaxed mb-2">
+      <div className="text-surface-400 text-xs leading-relaxed mb-2">
         Courbes Kaplan-Meier (IC Greenwood 95%), test du Log-Rank et modèle de Cox.
       </div>
       <div>
@@ -44,7 +44,7 @@ export function CausalNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
 
   return (
     <NodeShell id={id} data={data} color="#4e96e3" icon={GitCompare} title="Effet causal (PSM, DiD)" hasInput>
-      <div className="text-surface-400 text-[11px] leading-relaxed mb-2">
+      <div className="text-surface-400 text-xs leading-relaxed mb-2">
         Appariement sur score de propension (PSM), Diff-in-Diff ou 2SLS.
       </div>
       <div>
@@ -71,7 +71,7 @@ export function CausalNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
 export function ManifoldNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
   return (
     <NodeShell id={id} data={data} color="#8b5cf6" icon={Layers} title="Projection (t-SNE)" hasInput>
-      <div className="text-surface-400 text-[11px] leading-relaxed">
+      <div className="text-surface-400 text-xs leading-relaxed">
         Réduction non-linéaire de dimension t-SNE 2D combinée avec clustering par densité DBSCAN.
       </div>
     </NodeShell>
@@ -84,7 +84,7 @@ export function GarchNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
 
   return (
     <NodeShell id={id} data={data} color="#f59e0b" icon={TrendingUp} title="Volatilité (GARCH)" hasInput>
-      <div className="text-surface-400 text-[11px] leading-relaxed mb-2">
+      <div className="text-surface-400 text-xs leading-relaxed mb-2">
         Modélisation de la variance conditionnelle temporelle de séries financières ou hautement volatiles.
       </div>
       <div>
@@ -109,7 +109,7 @@ export function PanelNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
       title="Panel (FE / RE)"
       hasInput
     >
-      <div className="text-surface-400 text-[11px] leading-relaxed mb-2">
+      <div className="text-surface-400 text-xs leading-relaxed mb-2">
         Entités suivies dans le temps : effets fixes (within), effets aléatoires et test de
         Hausman pour arbitrer entre les deux.
       </div>

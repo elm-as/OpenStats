@@ -13,7 +13,7 @@ export const TEMPLATES: CanvasTemplate[] = [
   {
     id: 'blank',
     name: 'Canvas vierge',
-    description: 'Partez de zéro et construisez votre propre pipeline d\'analyse.',
+    description: 'Partez de zéro et construisez votre propre analyse.',
     icon: '',
     nodes: [],
     edges: [],
@@ -21,7 +21,7 @@ export const TEMPLATES: CanvasTemplate[] = [
   {
     id: 'sales_analysis',
     name: 'Analyse des ventes',
-    description: 'Pipeline type pour nettoyer et analyser des données de ventes (corrélations, tendances).',
+    description: 'Nettoyer des données de ventes, puis voir les liens et les tendances.',
     icon: '',
     nodes: [
       { id: 'node_1', type: 'dataset', position: { x: 50, y: 150 }, data: { label: 'Source de données' } },
@@ -43,7 +43,7 @@ export const TEMPLATES: CanvasTemplate[] = [
   {
     id: 'student_project',
     name: 'Projet Étudiant',
-    description: 'Idéal pour un mémoire ou un projet (ACP, statistiques, tests d\'hypothèses).',
+    description: 'Pour un mémoire ou un projet : statistiques, tests et ACP.',
     icon: '',
     nodes: [
       { id: 'node_1', type: 'dataset', position: { x: 50, y: 150 }, data: { label: 'Données étude' } },
@@ -63,7 +63,7 @@ export const TEMPLATES: CanvasTemplate[] = [
   {
     id: 'quick_cleaning',
     name: 'Nettoyage rapide',
-    description: 'Pipeline express : détection de types, nettoyage automatique, transformation et statistiques de contrôle.',
+    description: 'Types des variables, nettoyage automatique, puis chiffres de contrôle.',
     icon: '',
     nodes: [
       { id: 'node_1', type: 'dataset', position: { x: 50, y: 150 }, data: { label: 'Fichier source' } },
@@ -85,7 +85,7 @@ export const TEMPLATES: CanvasTemplate[] = [
   {
     id: 'full_statistical_analysis',
     name: 'Analyse statistique complète',
-    description: 'Pipeline exhaustif : détection de types, descriptif, corrélations, VIF, ACP, ACM, clustering, régression et classification.',
+    description: 'Tout le parcours, du nettoyage aux modèles de prédiction.',
     icon: '',
     nodes: [
       { id: 'node_1', type: 'dataset', position: { x: 50, y: 280 }, data: { label: 'Source de données' } },

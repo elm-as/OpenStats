@@ -9,8 +9,9 @@ from app.models.marketplace import MarketplaceItem
 
 _BUILTIN_TEMPLATES = [
     {
-        "name": "Analyse Descriptive Rapide",
-        "description": "Pipeline complet d'analyse descriptive : statistiques, corrélations, VIF et visualisations automatiques.",
+        "name": "Premier aperçu des données",
+        "ancien_nom": "Analyse Descriptive Rapide",
+        "description": "Chiffres clés, liens entre variables et graphiques, sans rien régler.",
         "category": "template",
         "item_type": "descriptive",
         "icon": "bar-chart-3",
@@ -35,8 +36,9 @@ _BUILTIN_TEMPLATES = [
         },
     },
     {
-        "name": "Pipeline de Classification",
-        "description": "Pipeline ML complet : nettoyage auto, entraînement compétitif multi-modèles, SHAP et matrice de confusion.",
+        "name": "Prédire une catégorie",
+        "ancien_nom": "Pipeline de Classification",
+        "description": "Nettoyage, comparaison de plusieurs modèles, puis les variables qui pèsent le plus.",
         "category": "template",
         "item_type": "classification",
         "icon": "brain-circuit",
@@ -57,8 +59,9 @@ _BUILTIN_TEMPLATES = [
         },
     },
     {
-        "name": "Prévision de Séries Temporelles",
-        "description": "Analyse de série temporelle univariée : décomposition, stationnarité, ARIMA/SARIMA et prévisions.",
+        "name": "Prévoir une série",
+        "ancien_nom": "Prévision de Séries Temporelles",
+        "description": "Tendance, saisons, puis prévision d'une valeur dans le temps (ARIMA).",
         "category": "template",
         "item_type": "timeseries",
         "icon": "trending-up",
@@ -79,8 +82,9 @@ _BUILTIN_TEMPLATES = [
         },
     },
     {
-        "name": "Analyse Factorielle (PCA)",
-        "description": "Analyse en Composantes Principales avec scree plot, biplot et cercle de corrélations.",
+        "name": "Résumer beaucoup de variables (ACP)",
+        "ancien_nom": "Analyse Factorielle (PCA)",
+        "description": "Deux ou trois axes pour voir ce qui rapproche ou oppose vos individus.",
         "category": "template",
         "item_type": "pca",
         "icon": "layers",
@@ -101,8 +105,9 @@ _BUILTIN_TEMPLATES = [
         },
     },
     {
-        "name": "Nettoyage et Préparation Automatique",
-        "description": "Pipeline de préparation des données : détection des types, nettoyage auto, gestion des valeurs manquantes.",
+        "name": "Nettoyer un fichier",
+        "ancien_nom": "Nettoyage et Préparation Automatique",
+        "description": "Types des variables, valeurs manquantes et doublons, avant toute analyse.",
         "category": "template",
         "item_type": "cleaning",
         "icon": "brush",
@@ -123,8 +128,9 @@ _BUILTIN_TEMPLATES = [
         },
     },
     {
-        "name": "Simulation Monte Carlo",
-        "description": "Analyse de sensibilité et simulation Monte Carlo pour évaluer la robustesse des prédictions.",
+        "name": "Tester des scénarios (Monte Carlo)",
+        "ancien_nom": "Simulation Monte Carlo",
+        "description": "Faire varier les données d'un modèle pour voir si sa prédiction tient.",
         "category": "template",
         "item_type": "simulation",
         "icon": "dices",
@@ -148,12 +154,18 @@ _BUILTIN_TEMPLATES = [
 
 
 def seed_marketplace():
-    """Insère les templates intégrés si la table est vide."""
-    if MarketplaceItem.query.count() > 0:
-        return
-    for tmpl in _BUILTIN_TEMPLATES:
-        item = MarketplaceItem(**tmpl)
-        db.session.add(item)
+    """Insère les gabarits intégrés si la table est vide, sinon met à jour leur nom et leur texte."""
+    vide = MarketplaceItem.query.count() == 0
+    for gabarit in _BUILTIN_TEMPLATES:
+        champs = {cle: valeur for cle, valeur in gabarit.items() if cle != "ancien_nom"}
+        if vide:
+            db.session.add(MarketplaceItem(**champs))
+            continue
+        # Une base déjà remplie garde les anciens noms : on ne renomme que ceux-là.
+        existant = MarketplaceItem.query.filter_by(name=gabarit["ancien_nom"]).first()
+        if existant:
+            existant.name = champs["name"]
+            existant.description = champs["description"]
     db.session.commit()
 
 

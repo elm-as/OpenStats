@@ -108,8 +108,8 @@ export const ClusteringResultView = ({ resultData }: { resultData: any }) => {
                   className="flex items-center gap-3 bg-surface-800/40 px-3 py-2 rounded-lg border border-white/[0.04]"
                 >
                   <div className="w-2.5 h-2.5 rounded-full" style={{ background: `hsl(${hue}, 70%, 55%)` }} />
-                  <span className="text-[11px] font-bold text-surface-200">Cluster {k}</span>
-                  <span className="text-[11px] font-mono text-surface-400 ml-auto">{v as number}</span>
+                  <span className="text-xs font-bold text-surface-200">Cluster {k}</span>
+                  <span className="text-xs font-mono text-surface-400 ml-auto">{v as number}</span>
                 </div>
               );
             })}
@@ -164,9 +164,9 @@ export const RegressionClassificationResultView = ({
       {dataSplit && (
         <SummaryStrip
           items={[
-            { label: 'Train', value: dataSplit.train_size ?? '—' },
-            { label: 'Test', value: dataSplit.test_size ?? '—' },
-            { label: 'Features', value: dataSplit.features?.length ?? '—' },
+            { label: 'Train', value: dataSplit.train_size ?? '–' },
+            { label: 'Test', value: dataSplit.test_size ?? '–' },
+            { label: 'Features', value: dataSplit.features?.length ?? '–' },
             { label: 'Stratégie', value: dataSplit.strategy ?? 'random' },
           ]}
         />
@@ -197,7 +197,7 @@ export const RegressionClassificationResultView = ({
                     ...metricKeys.map(k => fmtMetric(r.metrics?.[k])),
                   ]),
                   ...(resultData.baselines || []).map((b: any) => [
-                    '—',
+                    '–',
                     b.model_name,
                     ...metricKeys.map(k => fmtMetric(b.metrics?.[k])),
                   ]),
