@@ -77,6 +77,21 @@ def test_un_seul_calcul_lourd_a_la_fois(c):
     calcul.rendre_verrou(cle)
 
 
+def test_le_verrou_est_rendu_apres_un_rapport_envoye_en_fichier(c):
+    """Un fichier part tel quel, sans signal de fin de réponse : le verrou restait
+    pris 30 minutes après chaque rapport, et sa durée n'était pas comptée."""
+    h, uid = _compte(c)
+    ds = _importer(c, h)
+
+    rep = c.post(f"/api/v1/datasets/{ds}/report/professional/pdf", json={}, headers=h)
+    assert rep.status_code == 200
+    assert rep.data[:4] == b"%PDF"
+    rep.close()
+
+    assert not calcul._verrous_locaux
+    assert [ligne.nature for ligne in _calculs(uid)] == ["professional_report"]
+
+
 def test_le_verrou_est_rendu_apres_le_calcul(c):
     h, uid = _compte(c)
     ds = _importer(c, h)

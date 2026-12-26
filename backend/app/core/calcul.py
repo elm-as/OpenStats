@@ -206,7 +206,12 @@ def apres_calcul(response):
             fait["ok"] = True
             _terminer(app, user_id, nature, debut, verrou)
 
-    response.call_on_close(fin)
+    if response.direct_passthrough:
+        # Fichier (send_file) : Werkzeug le transmet tel quel et n'appelle jamais
+        # call_on_close. Le calcul est déjà fini, le fichier est écrit.
+        fin()
+    else:
+        response.call_on_close(fin)
     return response
 
 
