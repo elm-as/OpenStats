@@ -35,7 +35,8 @@ def _as_source(lines: list[str]) -> list[str]:
 
 def generate_notebook(nodes: list[dict[str, Any]],
                       edges: list[dict[str, Any]] | None = None,
-                      dataset_name: str = "dataset.csv") -> dict[str, Any]:
+                      dataset_name: str = "dataset.csv",
+                      lecture: dict[str, Any] | None = None) -> dict[str, Any]:
     """Notebook Jupyter v4 reproduisant le canvas."""
     ordered = topological_order(nodes, edges)
     cells: list[dict[str, Any]] = [
@@ -48,7 +49,7 @@ def generate_notebook(nodes: list[dict[str, Any]],
         ]))
     ]
 
-    load_block = loader(dataset_name)
+    load_block = loader(dataset_name, lecture)
     cells.append(_code(_as_source(
         sorted(set(load_block.imports)) + [""] + load_block.body + ["", "df.head()"]
     )))

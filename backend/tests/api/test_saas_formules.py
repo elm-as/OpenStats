@@ -172,6 +172,7 @@ def test_fin_de_pass_met_les_projets_en_trop_en_lecture_seule(c):
     assert c.put(f"/api/v1/datasets/{recent}/flux", json=flux, headers=h).status_code == 200
     assert c.get(f"/api/v1/datasets/{ancien}", headers=h).status_code == 200
     assert c.post(f"/api/v1/datasets/{ancien}/export/json", json={}, headers=h).status_code == 200
+    assert c.post("/api/v1/canvas/export_code", json={**flux, "dataset_id": ancien}, headers=h).status_code == 200
     assert c.delete(f"/api/v1/datasets/{ancien}", headers=h).status_code in (200, 204)
 
 

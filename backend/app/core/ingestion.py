@@ -7,10 +7,11 @@ from __future__ import annotations
 
 import io
 import json
-import chardet
 import pandas as pd
 from pathlib import Path
 from typing import Optional
+
+from app.core.lecture_csv import CSVAdapter
 
 
 MAGIC_BYTES: dict[str, list[bytes]] = {
@@ -64,59 +65,6 @@ class BaseAdapter:
 
     def read(self, source: str | io.BytesIO, **kwargs) -> pd.DataFrame:
         raise NotImplementedError
-
-
-class CSVAdapter(BaseAdapter):
-    """
-    Adaptateur CSV avec détection automatique :
-    - Encodage (chardet)
-    - Délimiteur (sniffer)
-    - En-tête
-    """
-
-    DELIMITERS = [",", ";", "\t", "|"]
-
-    def read(self, source: str | io.BytesIO, **kwargs) -> pd.DataFrame:
-        encoding = kwargs.get("encoding") or self._detect_encoding(source)
-        delimiter = kwargs.get("delimiter") or self._detect_delimiter(source, encoding)
-
-        read_kwargs = {
-            "encoding": encoding,
-            "sep": delimiter,
-            "on_bad_lines": "warn",
-            "engine": "python",
-        }
-        read_kwargs.update({k: v for k, v in kwargs.items() if k not in ("encoding", "delimiter", "sheet_name")})
-
-        if isinstance(source, (str, Path)):
-            return pd.read_csv(source, **read_kwargs)
-        source.seek(0)
-        return pd.read_csv(source, **read_kwargs)
-
-    def _detect_encoding(self, source: str | io.BytesIO) -> str:
-        if isinstance(source, (str, Path)):
-            with open(source, "rb") as f:
-                raw = f.read(100_000)
-        else:
-            raw = source.read(100_000)
-            source.seek(0)
-        result = chardet.detect(raw)
-        return result.get("encoding", "utf-8") or "utf-8"
-
-    def _detect_delimiter(self, source: str | io.BytesIO, encoding: str) -> str:
-        if isinstance(source, (str, Path)):
-            with open(source, "r", encoding=encoding, errors="replace") as f:
-                sample = f.read(10_000)
-        else:
-            source.seek(0)
-            sample = source.read(10_000)
-            if isinstance(sample, bytes):
-                sample = sample.decode(encoding, errors="replace")
-            source.seek(0)
-
-        counts = {d: sample.count(d) for d in self.DELIMITERS}
-        best = max(counts, key=counts.get)
-        return best if counts[best] > 0 else ","
 
 
 class ExcelAdapter(BaseAdapter):

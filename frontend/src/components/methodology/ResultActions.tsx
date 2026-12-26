@@ -73,6 +73,7 @@ export default function ResultActions({ datasetId, datasetName, result }: Props)
         edges: graph.edges,
         language,
         dataset_name: datasetName ?? 'dataset.csv',
+        dataset_id: datasetId,
       });
 
       const spec = LANGUAGES.find(l => l.key === language)!;

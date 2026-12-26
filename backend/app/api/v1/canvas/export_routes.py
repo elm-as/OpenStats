@@ -22,6 +22,7 @@ def export_canvas_code():
     edges = data.get("edges", [])
     language = (data.get("language") or "python").lower()
     dataset_name = data.get("dataset_name") or "dataset.csv"
+    lecture = dataset_manager.lecture_csv(data.get("dataset_id"))
     if isinstance(data.get("results"), dict):
         # Analyse automatique exécutée : le script reprend ses choix.
         from app.core.code_generation.reglages_execution import injecter_reglages
@@ -51,7 +52,7 @@ def export_canvas_code():
     if language == "notebook":
         from app.core.code_generation.notebook_script import generate_notebook
 
-        nb_json = generate_notebook(nodes, edges, dataset_name)
+        nb_json = generate_notebook(nodes, edges, dataset_name, lecture=lecture)
         return jsonify({
             "success": True,
             "language": "notebook",
@@ -63,7 +64,7 @@ def export_canvas_code():
     if language == "r":
         from app.core.code_generation.r_script import generate_r_script
 
-        result = generate_r_script(nodes, edges, dataset_name)
+        result = generate_r_script(nodes, edges, dataset_name, lecture=lecture)
         return jsonify({
             "success": True,
             "language": "r",
@@ -75,7 +76,7 @@ def export_canvas_code():
 
     from app.core.code_generation.python_script import generate_python_script
 
-    result = generate_python_script(nodes, edges, dataset_name)
+    result = generate_python_script(nodes, edges, dataset_name, lecture=lecture)
     return jsonify({
         "success": True,
         "language": "python",

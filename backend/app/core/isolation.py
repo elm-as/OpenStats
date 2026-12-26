@@ -39,6 +39,7 @@ CLES_DATASET = ("dataset_id", "datasetId", "dataset")
 # Permis sur un projet en lecture seule : le lire, l'exporter, en tirer un
 # rapport, le supprimer.
 PERMIS_LECTURE_SEULE = {
+    "api_v1.export_canvas_code",
     "api_v1.export_dataset",
     "api_v1.generate_report",
     "api_v1.professional_report",

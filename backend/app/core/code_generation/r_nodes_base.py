@@ -12,10 +12,15 @@ TIDY = "library(tidyverse)"
 STATS = "library(stats)"
 
 
-def loader(dataset_name: str) -> CodeBlock:
+_ENCODAGES_R = {"utf-8": "UTF-8", "utf-8-sig": "UTF-8", "utf-16": "UTF-16",
+                "cp1252": "windows-1252", "latin-1": "latin1"}
+
+
+def loader(dataset_name: str, lecture: dict[str, Any] | None = None) -> CodeBlock:
     """Chargement selon l'extension reelle du fichier."""
     extension = dataset_name.rsplit(".", 1)[-1].lower() if "." in dataset_name else "csv"
     name = r_literal(dataset_name)
+    nombres: list[str] = []
 
     if extension in ("xlsx", "xls"):
         call, package = f"readxl::read_excel({name})", "library(readxl)"
@@ -25,6 +30,20 @@ def loader(dataset_name: str) -> CodeBlock:
         call, package = f"jsonlite::fromJSON({name}) %>% as_tibble()", "library(jsonlite)"
     elif extension == "tsv":
         call, package = f"readr::read_tsv({name})", "library(readr)"
+    elif lecture and (lecture["separateur"] != "," or lecture["colonnes_virgule"]
+                      or not lecture["encodage"].startswith("utf-8")):
+        virgules = lecture["colonnes_virgule"]
+        encodage = _ENCODAGES_R.get(lecture["encodage"], lecture["encodage"])
+        options = f"delim = {r_literal(lecture['separateur'])}, locale = readr::locale(encoding = {r_literal(encodage)})"
+        if virgules:
+            # Lues comme du texte : readr prendrait « 10,9 » pour 109.
+            options += f", col_types = setNames(rep(list('c'), {len(virgules)}), {r_cols(virgules)})"
+            nombres = [
+                "# Nombres ecrits a la francaise (1 250,50)",
+                f"df <- df %>% mutate(across(all_of({r_cols(virgules)}),",
+                "  ~ as.numeric(gsub(',', '.', gsub('[ \\u00a0\\u202f]', '', .x)))))",
+            ]
+        call, package = f"readr::read_delim({name}, {options})", "library(readr)"
     else:
         call, package = f"readr::read_csv({name})", "library(readr)"
 
@@ -37,6 +56,7 @@ def loader(dataset_name: str) -> CodeBlock:
             "",
             "# Chargement du jeu de donnees",
             f"df <- {call}",
+            *nombres,
             'cat(sprintf("Dataset : %d lignes, %d colonnes\\n", nrow(df), ncol(df)))',
         ],
     )
