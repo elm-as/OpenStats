@@ -5,7 +5,7 @@ import re
 import pytest
 
 from app import create_app
-from app.extensions import db
+from app.extensions import db, limiter
 from tests.conftest import TestConfig
 
 
@@ -102,6 +102,40 @@ def test_code_dit_que_l_envoi_est_en_panne(c, saas):
     rep = c.post("/api/v1/auth/code/request", json={"email": "a@ex.com"})
     assert rep.status_code == 503
     assert rep.get_json()["code"] == "email_indisponible"
+
+
+class SaasLimiteConfig(SaasConfig):
+    RATELIMIT_ENABLED = True
+
+
+@pytest.fixture
+def c_limite():
+    app = create_app(SaasLimiteConfig)
+    with app.app_context():
+        db.create_all()
+        limiter.reset()
+        yield app.test_client()
+        limiter.reset()
+        db.session.remove()
+        db.drop_all()
+
+
+def test_une_classe_sur_le_meme_wifi_peut_s_inscrire(c_limite):
+    statuts = [_inscrire(c_limite, f"eleve{i}@ex.com").status_code for i in range(61)]
+    assert statuts == [201] * 60 + [429]
+
+
+def test_les_essais_sur_un_compte_ne_bloquent_pas_les_voisins(c_limite):
+    _inscrire(c_limite)
+    _inscrire(c_limite, "b@ex.com")
+
+    def connexion(email, mdp):
+        return c_limite.post("/api/v1/auth/login", json={"email": email, "password": mdp}).status_code
+
+    assert [connexion("a@ex.com", "faux-mot-de-passe") for _ in range(11)] == [401] * 10 + [429]
+    assert connexion("b@ex.com", "motdepasse1") == 200
+    # Un corps qui n'est pas un objet ne fait pas tomber la limite.
+    assert c_limite.post("/api/v1/auth/login", json=["a@ex.com"]).status_code != 200
 
 
 def test_routes_auth_absentes_sur_desktop(client):

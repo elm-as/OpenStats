@@ -10,6 +10,7 @@ import secrets
 from datetime import datetime, timedelta, timezone
 
 from flask import current_app, g, jsonify, request
+from flask_limiter.util import get_remote_address
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.api.v1 import api_v1_bp
@@ -28,6 +29,15 @@ def par_compte() -> str:
     """Limite par compte connecté : une salle de cours derrière une seule
     adresse IP ne doit pas partager le même compteur."""
     return f"compte:{g.current_user.id}"
+
+
+def par_adresse_et_email() -> str:
+    """Freine les essais de mots de passe sur un compte sans bloquer ses voisins
+    de salle, ni laisser quelqu'un d'ailleurs bloquer ce compte."""
+    data = request.get_json(silent=True)
+    return f"{get_remote_address()}:{_email(data if isinstance(data, dict) else {})}"
+
+
 CODE_DUREE_MINUTES = 10
 CODE_ESSAIS_MAX = 5
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -65,7 +75,7 @@ def _nouvel_id(modele) -> str:
 
 
 @api_v1_bp.route("/auth/register", methods=["POST"])
-@limiter.limit("10 per hour")
+@limiter.limit("60 per hour")  # une classe entière derrière la même adresse IP
 def register():
     data = request.get_json(silent=True) or {}
     email = _email(data)
@@ -96,7 +106,8 @@ def register():
 
 
 @api_v1_bp.route("/auth/login", methods=["POST"])
-@limiter.limit("10 per minute")
+@limiter.limit("60 per minute")
+@limiter.limit("10 per minute", key_func=par_adresse_et_email)
 def login():
     data = request.get_json(silent=True) or {}
     email = _email(data)
