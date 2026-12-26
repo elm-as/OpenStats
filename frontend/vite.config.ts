@@ -3,13 +3,13 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react()],
-  // Chemins d'assets relatifs. Electron charge l'interface via loadFile(),
-  // donc en file:// : un chemin absolu « /assets/... » y pointe vers la racine
-  // du disque et aucun script ne se charge — la fenetre reste blanche sans
-  // message d'erreur. Sans effet sur le deploiement web, servi depuis la racine.
-  base: './',
+  // Logiciel de bureau : chemins relatifs. Electron charge l'interface via
+  // loadFile(), donc en file://, où « /assets/... » pointe vers la racine du disque.
+  // En ligne : chemins absolus. Avec './', recharger /data/dictionnaire ou ouvrir
+  // /share/... cherche les scripts dans /data/assets/ et la page reste blanche.
+  base: mode === 'desktop' ? './' : '/',
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -86,4 +86,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));
