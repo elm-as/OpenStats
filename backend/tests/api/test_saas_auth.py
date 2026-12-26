@@ -95,5 +95,14 @@ def test_code_bloque_apres_cinq_erreurs(c, monkeypatch):
     assert c.post("/api/v1/auth/code/verify", json={"email": "a@ex.com", "code": code}).status_code == 401
 
 
+def test_code_dit_que_l_envoi_est_en_panne(c, saas):
+    """Serveur d'e-mails injoignable : un message clair, pas une erreur 500."""
+    _inscrire(c)
+    saas.config.update(SMTP_HOST="127.0.0.1", SMTP_PORT=1)
+    rep = c.post("/api/v1/auth/code/request", json={"email": "a@ex.com"})
+    assert rep.status_code == 503
+    assert rep.get_json()["code"] == "email_indisponible"
+
+
 def test_routes_auth_absentes_sur_desktop(client):
     assert client.post("/api/v1/auth/login", json={}).status_code == 404

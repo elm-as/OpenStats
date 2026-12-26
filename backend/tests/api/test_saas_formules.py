@@ -194,6 +194,31 @@ def test_rappels_sept_jours_puis_un_jour_une_seule_fois(c, monkeypatch):
     assert envoyes[0][0] == "a@ex.com"
 
 
+def test_une_adresse_en_echec_ne_bloque_pas_les_autres_rappels(c, monkeypatch):
+    from app.models.abonnement import Abonnement
+    from app.services import rappels
+    from app.services.mailer import EnvoiImpossible
+    envoyes = []
+    en_panne = {"a@ex.com"}
+
+    def envoyer(adresse, _sujet, _texte):
+        if adresse in en_panne:
+            raise EnvoiImpossible(adresse)
+        envoyes.append(adresse)
+
+    monkeypatch.setattr(rappels, "envoyer_email", envoyer)
+    _, a = _compte(c)
+    _, b = _compte(c, "b@ex.com")
+    accorder(a, "etudiant", 30)
+    accorder(b, "etudiant", 30)
+    fin = Abonnement.query.filter_by(user_id=a).one().fin.replace(tzinfo=timezone.utc)
+
+    assert rappels.envoyer_rappels(fin - timedelta(days=6)) == 1
+    en_panne.clear()
+    assert rappels.envoyer_rappels(fin - timedelta(days=5)) == 1  # seul l'échec est repris
+    assert envoyes == ["b@ex.com", "a@ex.com"]
+
+
 def test_pas_de_rappel_si_le_pass_est_deja_prolonge(c, monkeypatch):
     from app.models.abonnement import Abonnement
     from app.services import rappels

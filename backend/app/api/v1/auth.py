@@ -19,7 +19,7 @@ from app.extensions import db, limiter
 from app.models.login_code import LoginCode
 from app.models.user import User
 from app.models.workspace import Workspace
-from app.services.mailer import envoyer_email
+from app.services.mailer import EnvoiImpossible, envoyer_email
 
 MOT_DE_PASSE_MIN = 8
 
@@ -128,13 +128,18 @@ def request_code():
             expires_at=datetime.now(timezone.utc) + timedelta(minutes=CODE_DUREE_MINUTES),
         ))
         db.session.commit()
-        envoyer_email(
-            email,
-            "Votre code de connexion OpenStats",
-            f"Votre code de connexion : {code}\n\n"
-            f"Il est valable {CODE_DUREE_MINUTES} minutes. "
-            "Si vous n'avez rien demandé, ignorez ce message.",
-        )
+        try:
+            envoyer_email(
+                email,
+                "Votre code de connexion OpenStats",
+                f"Votre code de connexion : {code}\n\n"
+                f"Il est valable {CODE_DUREE_MINUTES} minutes. "
+                "Si vous n'avez rien demandé, ignorez ce message.",
+            )
+        except EnvoiImpossible:
+            current_app.logger.exception("Code de connexion non envoyé")
+            return jsonify({"error": "L'envoi d'e-mails est en panne. Connectez-vous avec votre mot de passe, ou réessayez plus tard.",
+                            "code": "email_indisponible"}), 503
 
     return jsonify({"message": "Si un compte existe pour cette adresse, un code vient d'être envoyé."})
 
