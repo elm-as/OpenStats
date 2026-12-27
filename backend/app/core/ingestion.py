@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Optional
 
 from app.core.lecture_csv import CSVAdapter
+from app.core.nombres_ecrits import convertir_colonnes
 
 
 MAGIC_BYTES: dict[str, list[bytes]] = {
@@ -110,6 +111,12 @@ class ExcelAdapter(BaseAdapter):
         if isinstance(res, dict):
             res = next(iter(res.values())) if res else pd.DataFrame()
 
+        # Des montants tapés ou collés comme du texte (« 1 250 000 », « 75 500 FCFA »).
+        lecture = convertir_colonnes(res, classeur=True)
+        if sheet_name != 0:
+            lecture["feuille"] = sheet_name
+        if lecture["colonnes_virgule"] or "feuille" in lecture:
+            res.attrs["lecture_csv"] = lecture
         return res
 
     def list_sheets(self, source: str | io.BytesIO) -> list[str]:
