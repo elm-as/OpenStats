@@ -22,7 +22,7 @@ def test_les_notes_a_virgule_sont_calculees_et_le_script_les_relit(c):
     assert "maths" in rep.get_data(as_text=True) and "9.575" in rep.get_data(as_text=True)
 
     code = _exporter(c, h, ds).get_json()["code"]
-    assert "sep=';', encoding='cp1252'" in code and "['maths', 'moyenne']" in code
+    assert "sep=';', encoding='cp1252'" in code and "{'maths': '', 'moyenne': ''}" in code
     assert "windows-1252" in _exporter(c, h, ds, "r").get_json()["code"]
     assert _exporter(c, h, ds, "notebook").status_code == 200
 

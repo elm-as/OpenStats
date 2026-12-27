@@ -23,7 +23,6 @@ from app.core.auto_pipeline.reporting import (
     _get_step_output,
 )
 
-
 logger = logging.getLogger(__name__)
 
 

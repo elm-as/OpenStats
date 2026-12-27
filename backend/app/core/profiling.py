@@ -59,14 +59,19 @@ def detect_unit_from_column_name(col_name: str) -> dict | None:
     return None
 
 
-def with_current_units(profile: dict | None) -> dict | None:
-    """Profil stocké dont les unités sont relues avec la règle actuelle (déduites du seul nom)."""
+def with_current_units(profile: dict | None, unites_lues: dict[str, str] | None = None) -> dict | None:
+    """Profil stocké dont les unités sont relues avec la règle actuelle.
+
+    L'unité vient du nom de la colonne, sinon de `unites_lues` : la monnaie écrite
+    dans les cases du fichier (« 75 500 FCFA »).
+    """
     if not isinstance(profile, dict) or not profile.get("dictionary"):
         return profile
     dictionary = []
     for entry in profile["dictionary"]:
-        unit = detect_unit_from_column_name(str(entry.get("nom_brut", "")))
-        dictionary.append({**entry, "unite_mesure": unit["unit"] if unit else None})
+        nom = str(entry.get("nom_brut", ""))
+        unit = detect_unit_from_column_name(nom)
+        dictionary.append({**entry, "unite_mesure": unit["unit"] if unit else (unites_lues or {}).get(nom)})
     return {**profile, "dictionary": dictionary}
 
 

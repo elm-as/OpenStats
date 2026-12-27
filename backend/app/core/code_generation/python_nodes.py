@@ -50,6 +50,29 @@ from app.core.code_generation.python_node_builders import (
 )
 
 
+def _nombres_ecrits(lecture: dict[str, Any]) -> list[str]:
+    """Relit les colonnes de nombres ecrits comme du texte, comme l'application l'a fait."""
+    colonnes = lecture.get("colonnes_virgule")
+    if not colonnes:
+        return []
+    # Signe des milliers a retirer, en plus des espaces.
+    signes = {nom: lecture.get("milliers", {}).get(nom, "") for nom in colonnes}
+    return [
+        "# Nombres ecrits comme du texte (1 250,50 ou 75 500 FCFA)",
+        "def en_nombre(valeur, milliers):",
+        "    if not isinstance(valeur, str):",
+        "        return valeur",
+        "    chiffres = re.search(r'[+-]?\\d[\\d.,\\s]*', valeur)",
+        "    if chiffres is None:",
+        "        return None",
+        "    nombre = re.sub(r'\\s', '', chiffres.group())",
+        "    return float((nombre.replace(milliers, '') if milliers else nombre).replace(',', '.'))",
+        "",
+        f"for colonne, milliers in {py_literal(signes)}.items():",
+        "    df[colonne] = df[colonne].map(lambda valeur: en_nombre(valeur, milliers)).astype(float)",
+    ]
+
+
 def loader(dataset_name: str, lecture: dict[str, Any] | None = None) -> CodeBlock:
     """Chargement du jeu de donnees, selon l'extension reelle du fichier."""
     extension = (
@@ -58,9 +81,13 @@ def loader(dataset_name: str, lecture: dict[str, Any] | None = None) -> CodeBloc
     name = py_literal(dataset_name)
     nombres: list[str] = []
 
+    lecture = lecture or {}
+
     if extension in ("xlsx", "xls"):
+        feuille = f", sheet_name={py_literal(lecture['feuille'])}" if lecture.get("feuille") else ""
+        nombres = _nombres_ecrits(lecture)
         call, extra = (
-            f"pd.read_excel({name})",
+            f"pd.read_excel({name}{feuille})",
             "import openpyxl  # moteur de lecture Excel",
         )
     elif extension == "parquet":
@@ -76,16 +103,10 @@ def loader(dataset_name: str, lecture: dict[str, Any] | None = None) -> CodeBloc
         if lecture and lecture["encodage"] != "utf-8":
             options += f", encoding={py_literal(lecture['encodage'])}"
         call, extra = f"pd.read_csv({name}{options})", ""
-        if lecture and lecture["colonnes_virgule"]:
-            nombres = [
-                "# Nombres ecrits a la francaise (1 250,50)",
-                f"for colonne in {py_literal(lecture['colonnes_virgule'])}:",
-                "    df[colonne] = (df[colonne].str.replace(r'[ \\u00a0\\u202f]', '', regex=True)",
-                "                   .str.replace(',', '.', regex=False).astype(float))",
-            ]
+        nombres = _nombres_ecrits(lecture)
 
     return CodeBlock(
-        imports=[PANDAS] + ([extra] if extra else []),
+        imports=[PANDAS] + (["import re"] if nombres else []) + ([extra] if extra else []),
         body=[
             "# Chargement du jeu de donnees",
             f"df = {call}",
