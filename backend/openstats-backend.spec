@@ -16,6 +16,9 @@ datas = []
 binaries = []
 hiddenimports = ['engineio.async_drivers.threading']
 hiddenimports += collect_submodules('app')
+# Fichiers de l'application qui ne sont pas du Python (jeux d'exemple) : PyInstaller
+# ne suit que les imports, sans cette ligne ils manquent dans la version installée.
+datas += collect_data_files('app')
 tmp_ret = collect_all('duckdb')
 datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 
