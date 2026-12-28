@@ -58,8 +58,8 @@ def ouvrir_exemple(cle: str):
 
     user_id = g.current_user.id
     cible = os.path.join(str(storage.dossier_televersements(user_id)), f"{uuid.uuid4().hex[:12]}_{exemple['fichier']}")
-    shutil.copyfile(DOSSIER / exemple["fichier"], cible)
     try:
+        shutil.copyfile(DOSSIER / exemple["fichier"], cible)
         dataset_id = dataset_manager.ingest(cible, name=exemple["nom"], uploaded_by=user_id)
     except Exception as e:  # pragma: no cover - fichier livré avec l'application
         current_app.logger.exception("Exemple %s illisible : %s", cle, e)
