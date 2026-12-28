@@ -269,6 +269,7 @@ cd frontend && npx playwright test e2e/tailles-ecran.spec.ts --workers=3 --fully
 - **Accès aux jeux** : un identifiant de jeu reçu du navigateur ne donne aucun droit. Le Flux le vérifie avant chaque bloc (`peut_voir_dataset`), même s'il vient d'un résultat déjà calculé.
 - **Jeux dérivés** : un bloc qui change les colonnes (SQL, transformation, variable calculée) crée un jeu rattaché à son projet par `datasets.derive_de`. Il ne compte pas dans la formule, n'apparaît pas dans la liste, et disparaît avec le projet. Les 20 derniers par projet sont gardés.
 - **Gabarits importés** : privés au compte qui les importe (`marketplace_items.proprietaire_id`). Les gabarits publics ne sont jamais remplacés.
+- **Sessions** : le jeton de connexion porte une empreinte du mot de passe (`app/core/tokens.py`). Changer de mot de passe ferme donc toutes les autres sessions ; l'appareil qui le change reçoit un nouveau jeton. Les jetons sans empreinte sont refusés.
 - **Erreurs** : les routes passent par `reponse_echec` (`app/api/v1/erreurs.py`). Une demande impossible rend 400 avec son motif. Une panne rend 500 avec une référence, et le détail reste dans les journaux.
 - **Migration** : `0008_jeux_derives` ajoute deux colonnes facultatives, sans toucher aux données. Le bureau les ajoute au démarrage.
 

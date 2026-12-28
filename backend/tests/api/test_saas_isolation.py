@@ -90,11 +90,10 @@ def test_le_flux_de_a_ne_charge_pas_le_jeu_de_b(c, deux_comptes):
     a, _b, id_b = deux_comptes
     from app.api.v1.canvas.nodes.source import execute_dataset
     from flask import g
-    from app.core.tokens import lire_jeton
-    from app.models.user import User
+    from app.core.tokens import utilisateur_du_jeton
 
     with c.application.test_request_context():
-        g.current_user = db.session.get(User, lire_jeton(a["Authorization"][7:]))
+        g.current_user = utilisateur_du_jeton(a["Authorization"][7:])
         # Par identifiant, par nom, puis sans rien : jamais le jeu de B.
         for donnees in ({"file": id_b}, {"file": "secret_b"}, {}):
             res = execute_dataset(donnees)

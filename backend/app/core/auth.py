@@ -68,19 +68,12 @@ def _get_dev_user():
 
 def _get_jwt_user():
     """Mode SaaS : utilisateur actif désigné par le jeton `Authorization: Bearer`."""
-    from app.core.tokens import lire_jeton
-    from app.extensions import db
+    from app.core.tokens import utilisateur_du_jeton
 
     entete = request.headers.get("Authorization", "")
     if not entete.startswith("Bearer "):
         return None
-    user_id = lire_jeton(entete[7:].strip())
-    if not user_id:
-        return None
-    user = db.session.get(User, user_id)
-    if user is None or not user.is_active:
-        return None
-    return user
+    return utilisateur_du_jeton(entete[7:].strip())
 
 
 def login_required(f):
