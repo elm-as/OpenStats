@@ -14,6 +14,8 @@ import multiprocessing as mp
 from typing import Any
 import pandas as pd
 
+DEMARRAGE_MAX_SECONDES = 90
+
 # Modules scientifiques autorisés
 ALLOWED_MODULES = frozenset({
     "numpy", "pandas", "scipy", "statsmodels", "sklearn",
@@ -100,8 +102,9 @@ def _build_safe_namespace() -> dict[str, Any]:
     }
 
 
-def _worker_run_transform(code: str, df: pd.DataFrame, queue: Any) -> None:
+def _worker_run_transform(sortie: Any, code: str, df: pd.DataFrame) -> None:
     """Worker enfant pour transformer un DataFrame."""
+    sortie.send({"status": "pret"})
     try:
         namespace = _build_safe_namespace()
         namespace["df"] = df.copy()
@@ -110,28 +113,29 @@ def _worker_run_transform(code: str, df: pd.DataFrame, queue: Any) -> None:
 
         result_df = namespace.get("df")
         if result_df is None or not isinstance(result_df, pd.DataFrame):
-            queue.put({"status": "error", "message": "Le script doit modifier ou assigner la variable 'df' (DataFrame)."})
+            sortie.send({"status": "error", "message": "Le script doit modifier ou assigner la variable 'df' (DataFrame)."})
             return
 
-        queue.put({"status": "success", "data": result_df})
+        sortie.send({"status": "success", "data": result_df})
     except Exception as exc:
-        queue.put({"status": "error", "message": str(exc)})
+        sortie.send({"status": "error", "message": str(exc)})
 
 
-def _worker_run_custom(code: str, df: pd.DataFrame, params: dict[str, Any] | None, queue: Any) -> None:
+def _worker_run_custom(sortie: Any, code: str, df: pd.DataFrame, params: dict[str, Any] | None) -> None:
     """Worker enfant pour exécuter une analyse personnalisée analyze_custom(df, params)."""
+    sortie.send({"status": "pret"})
     try:
         namespace = _build_safe_namespace()
         exec(code, namespace)  # nosec
 
         if "analyze_custom" not in namespace or not callable(namespace["analyze_custom"]):
-            queue.put({"status": "error", "message": "Le script doit définir une fonction 'analyze_custom(df, params)'."})
+            sortie.send({"status": "error", "message": "Le script doit définir une fonction 'analyze_custom(df, params)'."})
             return
 
         result = namespace["analyze_custom"](df, params or {})
-        queue.put({"status": "success", "data": result})
+        sortie.send({"status": "success", "data": result})
     except Exception as exc:
-        queue.put({"status": "error", "message": str(exc)})
+        sortie.send({"status": "error", "message": str(exc)})
 
 
 def _refuser_en_ligne() -> None:
@@ -144,6 +148,39 @@ def _refuser_en_ligne() -> None:
         pass  # hors contexte Flask (tests unitaires, desktop)
 
 
+def _executer_isole(worker: Any, args: tuple, timeout_seconds: int) -> Any:
+    """Lance `worker` dans un processus séparé et rend son résultat.
+
+    Le délai ne compte que le script : le démarrage de Python et de pandas, long
+    sur un poste chargé, a le sien. Le résultat se lit avant d'attendre la fin du
+    processus, car un gros tableau bloque l'enfant tant que personne ne le lit.
+    """
+    ctx = mp.get_context("spawn")
+    entree, sortie = ctx.Pipe(duplex=False)
+    process = ctx.Process(target=worker, args=(sortie, *args))
+    process.start()
+    sortie.close()  # sans quoi la mort de l'enfant ne se verrait pas ici
+    try:
+        if not entree.poll(DEMARRAGE_MAX_SECONDES):
+            raise ValueError("Le moteur Python n'a pas démarré à temps. Fermez d'autres programmes, puis réessayez.")
+        entree.recv()  # l'enfant est prêt
+        if not entree.poll(timeout_seconds):
+            raise ValueError(f"Le script a dépassé le délai limite de {timeout_seconds}s (boucle infinie probable).")
+        res = entree.recv()
+    except EOFError as exc:
+        raise ValueError("Le script s'est arrêté sans résultat (mémoire épuisée ?).") from exc
+    finally:
+        process.join(timeout=1)
+        if process.is_alive():
+            process.terminate()
+            process.join()
+        entree.close()
+
+    if res["status"] == "error":
+        raise ValueError(res["message"])
+    return res["data"]
+
+
 def run_sandboxed_transform(code: str, df: pd.DataFrame, timeout_seconds: int = 30) -> pd.DataFrame:
     """
     Exécute un script de transformation de DataFrame dans un processus isolé.
@@ -151,26 +188,7 @@ def run_sandboxed_transform(code: str, df: pd.DataFrame, timeout_seconds: int = 
     """
     _refuser_en_ligne()
     validate_python_code_safety(code)
-
-    ctx = mp.get_context("spawn")
-    queue = ctx.Queue()
-    process = ctx.Process(target=_worker_run_transform, args=(code, df, queue))
-    process.start()
-    process.join(timeout=timeout_seconds)
-
-    if process.is_alive():
-        process.terminate()
-        process.join()
-        raise ValueError(f"Le script a dépassé le délai limite de {timeout_seconds}s (boucle infinie probable).")
-
-    if queue.empty():
-        raise ValueError("Erreur inconnue lors de l'exécution (crash possible par épuisement de mémoire).")
-
-    res = queue.get()
-    if res["status"] == "error":
-        raise ValueError(res["message"])
-
-    return res["data"]
+    return _executer_isole(_worker_run_transform, (code, df), timeout_seconds)
 
 
 def run_sandboxed_custom(code: str, df: pd.DataFrame, params: dict[str, Any] | None = None, timeout_seconds: int = 30) -> dict[str, Any]:
@@ -180,23 +198,4 @@ def run_sandboxed_custom(code: str, df: pd.DataFrame, params: dict[str, Any] | N
     """
     _refuser_en_ligne()
     validate_python_code_safety(code)
-
-    ctx = mp.get_context("spawn")
-    queue = ctx.Queue()
-    process = ctx.Process(target=_worker_run_custom, args=(code, df, params, queue))
-    process.start()
-    process.join(timeout=timeout_seconds)
-
-    if process.is_alive():
-        process.terminate()
-        process.join()
-        raise ValueError(f"Le script a dépassé le délai limite de {timeout_seconds}s (boucle infinie probable).")
-
-    if queue.empty():
-        raise ValueError("Erreur inconnue lors de l'exécution (crash possible par épuisement de mémoire).")
-
-    res = queue.get()
-    if res["status"] == "error":
-        raise ValueError(res["message"])
-
-    return res["data"]
+    return _executer_isole(_worker_run_custom, (code, df, params), timeout_seconds)
