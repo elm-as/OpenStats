@@ -257,6 +257,25 @@ python -m pytest backend/tests/ -q --tb=short -p no:qt
   cd frontend && npx vitest run
   ```
 
+### 6.4 Tests dans le Navigateur
+
+`frontend/e2e/tailles-ecran.spec.ts` ouvre 11 écrans dans 17 tailles, de 320×568 à 2560×1440 (téléphone couché compris) : rien ne doit dépasser en largeur et le menu doit rester atteignable. Il vérifie aussi un graphique réel et l'écran affiché quand le serveur ne répond pas. Backend et interface doivent tourner :
+```bash
+cd frontend && npx playwright test e2e/tailles-ecran.spec.ts --workers=3 --fully-parallel
+```
+
+### 6.5 Règles du Serveur en Ligne
+
+- **Accès aux jeux** : un identifiant de jeu reçu du navigateur ne donne aucun droit. Le Flux le vérifie avant chaque bloc (`peut_voir_dataset`), même s'il vient d'un résultat déjà calculé.
+- **Jeux dérivés** : un bloc qui change les colonnes (SQL, transformation, variable calculée) crée un jeu rattaché à son projet par `datasets.derive_de`. Il ne compte pas dans la formule, n'apparaît pas dans la liste, et disparaît avec le projet. Les 20 derniers par projet sont gardés.
+- **Gabarits importés** : privés au compte qui les importe (`marketplace_items.proprietaire_id`). Les gabarits publics ne sont jamais remplacés.
+- **Erreurs** : les routes passent par `reponse_echec` (`app/api/v1/erreurs.py`). Une demande impossible rend 400 avec son motif. Une panne rend 500 avec une référence, et le détail reste dans les journaux.
+- **Migration** : `0008_jeux_derives` ajoute deux colonnes facultatives, sans toucher aux données. Le bureau les ajoute au démarrage.
+
+### 6.6 Graphiques
+
+L'interface n'embarque que les types de graphiques qu'elle utilise (`frontend/src/lib/plotlyReduit.ts`). Un nouveau type s'ajoute dans ce fichier, sinon Plotly le dessine comme un nuage de points.
+
 ---
 
 *OpenStats — Architecture Technique v1.0.0-rc.2 — Document établi sous la charte de qualité logicielle ElmasCore.*

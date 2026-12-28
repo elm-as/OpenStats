@@ -32,8 +32,6 @@ services:
       # À METTRE À JOUR avec l'URL de votre frontend une fois déployé
       - key: CORS_ORIGINS
         value: "https://openstats.elmas.solutions,https://openstats-frontend.onrender.com"
-      - key: ANTHROPIC_API_KEY
-        sync: false
 
   # ── FRONTEND ─────────────────────────────────────
   - type: web

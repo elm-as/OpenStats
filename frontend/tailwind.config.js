@@ -93,10 +93,10 @@ export default {
         slate,
       },
       fontFamily: {
-        sans: ['Source Sans 3', 'Segoe UI', 'system-ui', 'sans-serif'],
-        serif: ['Source Serif 4', 'Georgia', 'serif'],
-        mono: ['Source Code Pro', 'Cascadia Mono', 'Consolas', 'monospace'],
-        display: ['Source Sans 3', 'Segoe UI', 'system-ui', 'sans-serif'],
+        sans: 'var(--ui-font)',
+        serif: 'var(--ui-font-serif)',
+        mono: 'var(--ui-font-mono)',
+        display: 'var(--ui-font)',
       },
       backgroundImage: {
         'grid-pattern':

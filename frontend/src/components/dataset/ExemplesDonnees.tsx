@@ -40,6 +40,8 @@ export default function ExemplesDonnees() {
       dispatch(baseApi.util.invalidateTags(['Dataset']));
       dispatch(setCurrentDataset(data.dataset_id));
       navigate(`/data/dictionnaire?dataset=${encodeURIComponent(data.dataset_id)}&nouveau=1`);
+    } catch {
+      setErreur('OpenStats ne répond pas. Vérifiez la connexion, puis réessayez.');
     } finally {
       setEnCours(null);
     }

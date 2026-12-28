@@ -4,8 +4,6 @@ Nœud Python Hybride : Exécution sécurisée de scripts de transformation de Da
 
 from __future__ import annotations
 
-import os
-import tempfile
 import pandas as pd
 from app.services.dataset_service import dataset_manager
 from app.core.sandbox import run_sandboxed_transform
@@ -28,15 +26,7 @@ def execute_python(data: dict, dataset_id: str) -> dict:
                 "error": "Le code doit modifier ou assigner une variable 'df' contenant un DataFrame Pandas.",
             }
 
-        fd, temp_path = tempfile.mkstemp(suffix=".parquet")
-        os.close(fd)
-
-        try:
-            new_df.to_parquet(temp_path)
-            new_dataset_id = dataset_manager.ingest(temp_path, name="Python_Result")
-        finally:
-            if os.path.exists(temp_path):
-                os.unlink(temp_path)
+        new_dataset_id = dataset_manager.ingerer_derive(new_df, dataset_id, "Python_Result")
 
         return {
             "status": "success",

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Editor from '@monaco-editor/react';
 import {
   useGenerateExtensionMutation,
@@ -67,6 +67,10 @@ export default function ExtensionPanel({ datasetId }: Props) {
     return () => window.clearTimeout(timer);
   }, [usePlainEditor, monacoMounted]);
 
+  const generation = useRef<{ abort: () => void } | null>(null);
+  // Quitter l'écran abandonne la demande en cours.
+  useEffect(() => () => generation.current?.abort(), []);
+
   const handleGenerate = async () => {
     const trimmed = prompt.trim();
     if (!trimmed) {
@@ -74,16 +78,21 @@ export default function ExtensionPanel({ datasetId }: Props) {
       return;
     }
     setError(null);
+    const demande = generateExtension({ prompt: trimmed, dataset_id: datasetId });
+    generation.current = demande;
     try {
-      const res = await generateExtension({ prompt: trimmed, dataset_id: datasetId }).unwrap();
+      const res = await demande.unwrap();
       if (res.name) setName(res.name);
       if (res.description) setDescription(res.description);
       if (res.code) setCode(res.code);
-      toast.success('Script généré.');
+      toast.success('Script généré. Relisez-le avant de l’exécuter.');
     } catch (err: unknown) {
+      if ((err as { name?: string })?.name === 'AbortError') return;
       const msg = extractErrorMessage(err, 'Erreur lors de la génération');
       setError(msg);
       toast.error(msg);
+    } finally {
+      generation.current = null;
     }
   };
 
@@ -144,6 +153,7 @@ export default function ExtensionPanel({ datasetId }: Props) {
         setPrompt={setPrompt}
         isGenerating={isGenerating}
         onGenerate={handleGenerate}
+        onCancelGenerate={() => generation.current?.abort()}
         onApplyTemplate={applyTemplate}
         onSelectExtension={(ext) => {
           setName(ext.name);

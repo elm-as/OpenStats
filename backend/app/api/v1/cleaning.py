@@ -4,6 +4,7 @@ Routes API pour le pipeline de nettoyage.
 
 from flask import request, jsonify
 from app.api.v1 import api_v1_bp
+from app.api.v1.erreurs import reponse_echec
 from app.services.dataset_service import dataset_manager
 from app.schemas import CleaningPipelineSchema, validate_payload
 from app.core.row_checks import row_checks_report
@@ -34,7 +35,7 @@ def clean_dataset(dataset_id):
     except ValueError as e:
         return jsonify({"error": str(e)}), 404
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
 
 @api_v1_bp.route("/datasets/<dataset_id>/clean/auto", methods=["POST"])
@@ -63,7 +64,7 @@ def auto_clean_dataset(dataset_id):
         result = dataset_manager.clean(dataset_id, auto_pipeline, protected=protected)
         return jsonify(result)
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
 
 @api_v1_bp.route("/datasets/<dataset_id>/row-checks", methods=["GET"])

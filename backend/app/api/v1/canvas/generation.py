@@ -15,6 +15,9 @@ from app.config import Config
 
 logger = logging.getLogger(__name__)
 
+# Même limite que la sauvegarde d'un Flux : le fichier est public et reste sur le disque.
+TAILLE_MAX_PARTAGE = 2 * 1024 * 1024
+
 
 def _shares_dir() -> str:
     """Retourne le dossier de persistance des canvas partagés."""
@@ -25,9 +28,11 @@ def _shares_dir() -> str:
 @api_v1_bp.route("/canvas/share", methods=["POST"])
 def share_canvas():
     """Crée un lien public en lecture seule pour un canvas."""
-    body = request.get_json()
+    body = request.get_json(silent=True)
     if not body:
         return jsonify({"error": "Body requis"}), 400
+    if len(request.get_data()) > TAILLE_MAX_PARTAGE:
+        return jsonify({"error": "Flux trop volumineux pour être partagé"}), 413
 
     share_id = str(uuid.uuid4())
     share_dir = _shares_dir()

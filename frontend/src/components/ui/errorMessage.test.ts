@@ -31,6 +31,17 @@ describe('extractErrorMessage', () => {
 
   it('formats plain status', () => {
     expect(extractErrorMessage({ status: 500 })).toBe('Erreur 500');
-    expect(extractErrorMessage({ status: 'FETCH_ERROR' })).toBe('Erreur FETCH_ERROR');
+    expect(extractErrorMessage({ status: 'FETCH_ERROR' })).toMatch(/ne répond pas/);
+  });
+});
+
+describe('extractErrorMessage sans réponse du serveur', () => {
+  it('traduit une panne réseau et un délai dépassé', () => {
+    expect(extractErrorMessage({ status: 'FETCH_ERROR', error: 'TypeError: Failed to fetch' })).toMatch(/ne répond pas/);
+    expect(extractErrorMessage({ status: 'TIMEOUT_ERROR', error: 'AbortError: signal timed out' })).toMatch(/trop de temps/);
+  });
+
+  it("garde les messages écrits par l'application", () => {
+    expect(extractErrorMessage({ status: 'FETCH_ERROR', error: 'Calcul abandonné' })).toBe('Calcul abandonné');
   });
 });

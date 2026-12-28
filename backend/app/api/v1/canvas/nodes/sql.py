@@ -3,8 +3,6 @@ Nœud SQL : Exécution de requêtes via DuckDB.
 """
 
 from app.services.dataset_service import dataset_manager
-import tempfile
-import os
 
 def execute_sql(data, dataset_id):
     query = data.get("query", "")
@@ -21,18 +19,9 @@ def execute_sql(data, dataset_id):
         con = duckdb.connect(database=":memory:", config={"enable_external_access": "false"})
         con.register("df", df)
         new_df = con.execute(query).df()
-        
-        fd, temp_path = tempfile.mkstemp(suffix=".parquet")
-        os.close(fd)
-        
-        try:
-            new_df.to_parquet(temp_path)
-            # Ingestion comme nouveau dataset (car la structure/schéma a changé)
-            new_dataset_id = dataset_manager.ingest(temp_path, name="SQL_Result")
-        finally:
-            if os.path.exists(temp_path):
-                os.unlink(temp_path)
-        
+        # Nouveau jeu : la requête a changé les colonnes.
+        new_dataset_id = dataset_manager.ingerer_derive(new_df, dataset_id, "SQL_Result")
+
         return {
             "status": "success",
             "message": f"Requête exécutée avec succès. {len(new_df)} lignes.",

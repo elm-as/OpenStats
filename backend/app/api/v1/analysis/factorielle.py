@@ -4,6 +4,7 @@ Routes — Analyses factorielles (ACP, AFC, ACM).
 
 from flask import request, jsonify
 from app.api.v1 import api_v1_bp
+from app.api.v1.erreurs import reponse_echec
 from app.services.dataset_service import dataset_manager
 from app.schemas import PCASchema, CASchema, MCASchema, validate_payload
 
@@ -41,7 +42,7 @@ def run_pca_route(dataset_id):
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
 
 @api_v1_bp.route("/datasets/<dataset_id>/factor-analysis/ca", methods=["POST"])
@@ -77,7 +78,7 @@ def run_ca_route(dataset_id):
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
 
 @api_v1_bp.route("/datasets/<dataset_id>/factor-analysis/mca", methods=["POST"])
@@ -112,4 +113,4 @@ def run_mca_route(dataset_id):
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)

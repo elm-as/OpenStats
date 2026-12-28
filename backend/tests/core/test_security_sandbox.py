@@ -19,6 +19,17 @@ from app.core.duckdb_analysis import compute_descriptive_stats_duckdb
 class TestSandboxSecurity:
     """Vérifie l'étanchéité du sandbox contre les attaques RCE."""
 
+    def test_gros_tableau_revient_du_bac_a_sable(self):
+        """Au-delà de la taille du tuyau, l'enfant restait bloqué et le script échouait à 30 s."""
+        df = pd.DataFrame({"a": np.arange(100_000, dtype=float)})
+        res = run_sandboxed_transform("df['b'] = df['a'] * 2", df)
+        assert res.shape == (100_000, 2)
+        assert res["b"].iloc[-1] == 199_998
+
+    def test_boucle_infinie_arretee(self):
+        with pytest.raises(ValueError, match="délai limite"):
+            run_sandboxed_transform("while True:\n    pass", pd.DataFrame({"a": [1]}), timeout_seconds=2)
+
     def test_blocks_os_import_and_execution(self):
         dangerous_codes = [
             "import os; os.system('echo test')",

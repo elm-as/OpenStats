@@ -5,6 +5,7 @@ Routes — Transformations de données et calcul de variables.
 import numpy as np
 from flask import request, jsonify
 from app.api.v1 import api_v1_bp
+from app.api.v1.erreurs import reponse_echec
 from app.services.dataset_service import dataset_manager
 from app.schemas import TransformApplySchema, validate_payload
 
@@ -102,7 +103,7 @@ def apply_transforms_route(dataset_id):
             "shape": {"rows": df_result.shape[0], "columns": df_result.shape[1]},
         })
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
 
 @api_v1_bp.route("/datasets/<dataset_id>/compute-variable", methods=["POST"])
@@ -165,7 +166,7 @@ def compute_variable_route(dataset_id):
             "shape": {"rows": df_result.shape[0], "columns": df_result.shape[1]},
         })
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
 
 @api_v1_bp.route("/datasets/<dataset_id>/transforms/preview", methods=["POST"])
@@ -231,4 +232,4 @@ def preview_transform_route(dataset_id):
             "meta": meta,
         })
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)

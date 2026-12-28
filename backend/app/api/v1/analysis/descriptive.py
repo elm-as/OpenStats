@@ -4,6 +4,7 @@ Routes — Statistiques descriptives, corrélations et analyse complète.
 
 from flask import request, jsonify
 from app.api.v1 import api_v1_bp
+from app.api.v1.erreurs import reponse_echec
 from app.services.dataset_service import dataset_manager
 
 
@@ -26,7 +27,7 @@ def run_analysis(dataset_id):
     except ValueError as e:
         return jsonify({"error": str(e)}), 404
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
 
 @api_v1_bp.route("/datasets/<dataset_id>/analysis/descriptive", methods=["GET"])

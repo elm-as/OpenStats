@@ -21,7 +21,7 @@ export function useWorkspace() {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const { data, isLoading, isFetching, refetch } = useListDatasetsQuery();
+  const { data, isLoading, isFetching, error, refetch } = useListDatasetsQuery();
   const datasets: DatasetSummary[] = useMemo(() => data?.datasets ?? [], [data]);
 
   const storeId = useAppSelector(state => state.dataset.currentDatasetId);
@@ -91,6 +91,8 @@ export function useWorkspace() {
     activeId: resolvedId,
     isLoading,
     isFetching,
+    /** Liste illisible (moteur arrêté, réseau) : à ne pas confondre avec « aucun jeu ». */
+    error: data ? undefined : error,
     refetch,
     selectDataset,
     openWith,

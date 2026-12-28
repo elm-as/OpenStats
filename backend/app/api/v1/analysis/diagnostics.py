@@ -4,6 +4,7 @@ Routes — Diagnostics, auto-pipeline, insights et recommandations.
 
 from flask import request, jsonify
 from app.api.v1 import api_v1_bp
+from app.api.v1.erreurs import reponse_echec
 from app.services.dataset_service import dataset_manager
 from app.services.dataset_cache import merge_correlations
 from app.api.v1.analysis.chart_data_builder import _sanitize_for_json
@@ -128,16 +129,16 @@ def auto_pipeline_execute(dataset_id):
         try:
             execution_result.update(execute_recipe(df, recipe, execute_optional=execute_optional))
         except Exception as e:
-            execution_error.append(str(e))
+            execution_error.append(e)
 
     t = threading.Thread(target=_run, daemon=True)
     t.start()
     timeout_sec = 180
     t.join(timeout=timeout_sec)
     if t.is_alive():
-        return jsonify({"error": f"Pipeline timed out after {timeout_sec}s"}), 504
+        return jsonify({"error": f"L'analyse dépasse {timeout_sec // 60} minutes. Réduisez le nombre de variables ou choisissez la démarche Express."}), 504
     if execution_error:
-        return jsonify({"error": f"Echec d'exécution: {execution_error[0]}"}), 500
+        return reponse_echec(execution_error[0], "Échec de l'exécution")
 
     execution = execution_result
 

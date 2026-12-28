@@ -127,6 +127,7 @@ def list_jobs(dataset_id: str = None, status: str = None, page: int = 1, per_pag
         query = query.filter_by(dataset_id=dataset_id)
     if status:
         query = query.filter_by(status=status)
+    page, per_page = max(1, page), max(1, min(per_page, 200))
     total = query.count()
     items = query.offset((page - 1) * per_page).limit(per_page).all()
     return {

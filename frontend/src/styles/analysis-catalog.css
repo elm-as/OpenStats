@@ -114,6 +114,7 @@
 @media (max-width: 1100px) {
   .os-cat-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .os-cat-side { position: static; }
+  .os-cat-side .os-poignee { display: none; } /* une seule colonne : rien à régler */
   .os-famlist { flex-direction: row; flex-wrap: wrap; }
   .os-cat-cols { display: none; }
 }

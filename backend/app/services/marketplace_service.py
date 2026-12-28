@@ -162,17 +162,39 @@ def seed_marketplace():
             db.session.add(MarketplaceItem(**champs))
             continue
         # Une base déjà remplie garde les anciens noms : on ne renomme que ceux-là.
-        existant = MarketplaceItem.query.filter_by(name=gabarit["ancien_nom"]).first()
+        existant = MarketplaceItem.query.filter_by(name=gabarit["ancien_nom"], proprietaire_id=None).first()
         if existant:
             existant.name = champs["name"]
             existant.description = champs["description"]
     db.session.commit()
 
 
+def _compte_en_ligne() -> str | None:
+    """Compte connecté en ligne ; None sur le bureau ou pour un visiteur.
+
+    Le catalogue est public : le contrôle d'accès n'a donc pas lu le jeton.
+    """
+    from app.core.isolation import saas_actif
+    if not saas_actif():
+        return None
+    from app.core.auth import _get_jwt_user
+    user = _get_jwt_user()
+    return user.id if user else None
+
+
+def _gabarits_visibles():
+    """Gabarits publics, plus ceux que la personne connectée a importés."""
+    compte = _compte_en_ligne()
+    condition = MarketplaceItem.proprietaire_id.is_(None)
+    if compte:
+        condition = condition | (MarketplaceItem.proprietaire_id == compte)
+    return MarketplaceItem.query.filter(condition)
+
+
 def list_items(category: str = None, item_type: str = None, featured: bool = None,
                page: int = 1, per_page: int = 20, search: str = None) -> dict:
     """Liste les items de la marketplace avec filtres et pagination."""
-    query = MarketplaceItem.query.order_by(MarketplaceItem.featured.desc(), MarketplaceItem.downloads.desc())
+    query = _gabarits_visibles().order_by(MarketplaceItem.featured.desc(), MarketplaceItem.downloads.desc())
     if category:
         query = query.filter_by(category=category)
     if item_type:
@@ -183,8 +205,9 @@ def list_items(category: str = None, item_type: str = None, featured: bool = Non
         query = query.filter(
             (MarketplaceItem.name.ilike(f"%{search}%")) |
             (MarketplaceItem.description.ilike(f"%{search}%")) |
-            (MarketplaceItem.tags.contains([search]))
+            (db.cast(MarketplaceItem.tags, db.Text).ilike(f"%{search}%"))
         )
+    page, per_page = max(1, page), max(1, min(per_page, 200))
     total = query.count()
     items = query.offset((page - 1) * per_page).limit(per_page).all()
     return {
@@ -198,13 +221,13 @@ def list_items(category: str = None, item_type: str = None, featured: bool = Non
 
 def get_item(item_id: str) -> dict | None:
     """Récupère un item avec son payload."""
-    item = db.session.get(MarketplaceItem, item_id)
+    item = _gabarits_visibles().filter_by(id=item_id).first()
     return item.to_dict() if item else None
 
 
 def export_item(item_id: str) -> dict | None:
     """Exporte un item au format JSON transférable."""
-    item = db.session.get(MarketplaceItem, item_id)
+    item = _gabarits_visibles().filter_by(id=item_id).first()
     if item is None:
         return None
     item.downloads += 1
@@ -213,8 +236,13 @@ def export_item(item_id: str) -> dict | None:
 
 
 def import_item(data: dict) -> dict:
-    """Importe un item depuis un JSON."""
-    existing = MarketplaceItem.query.filter_by(name=data["name"]).first()
+    """Importe un item depuis un JSON.
+
+    En ligne, le gabarit n'est visible que de son compte : il ne remplace jamais
+    un gabarit public, que tous les comptes partagent.
+    """
+    compte = _compte_en_ligne()
+    existing = MarketplaceItem.query.filter_by(name=data["name"], proprietaire_id=compte).first()
     if existing:
         existing.description = data.get("description", existing.description)
         existing.payload = data["payload"]
@@ -232,6 +260,7 @@ def import_item(data: dict) -> dict:
         icon=data.get("icon", "package"),
         tags=data.get("tags", []),
         payload=data["payload"],
+        proprietaire_id=compte,
     )
     db.session.add(item)
     db.session.commit()

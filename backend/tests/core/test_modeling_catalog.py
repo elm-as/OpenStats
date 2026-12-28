@@ -116,7 +116,7 @@ def test_timeseries_uses_chronological_splits():
 
 # ── Comparaison temporelle ───────────────────────────────────────────────
 
-@pytest.fixture
+@pytest.fixture(scope="module")
 def seasonal_series():
     k = 140
     index = pd.date_range("2013-01-31", periods=k, freq="ME")
@@ -126,18 +126,47 @@ def seasonal_series():
     return pd.Series(values, index=index)
 
 
-def test_seasonal_models_beat_persistence(seasonal_series):
-    comparison = compare_temporal(seasonal_series, budget_sec=180)
+@pytest.fixture(scope="module")
+def comparaison_saisonniere(seasonal_series):
+    """Une seule comparaison pour les tests qui la lisent : elle ajuste tous les modèles."""
+    return compare_temporal(seasonal_series, budget_sec=180)
+
+
+def test_seasonal_models_beat_persistence(comparaison_saisonniere):
+    comparison = comparaison_saisonniere
 
     assert comparison["beats_baseline"]
     assert comparison["best"]["family"] == "temporel"
     assert comparison["best"]["skill_vs_naive"] > 0.2
 
 
-def test_temporal_validation_is_a_rolling_origin(seasonal_series):
-    comparison = compare_temporal(seasonal_series, budget_sec=180)
+def test_temporal_validation_is_a_rolling_origin(comparaison_saisonniere):
+    comparison = comparaison_saisonniere
     assert "origine glissante" in comparison["validation"]
     assert comparison["folds"] >= 1
+
+
+def test_arima_order_is_searched_once_on_the_oldest_window(seasonal_series, monkeypatch):
+    """La recherche d'ordre ne voit que la première fenêtre, jamais une période à prévoir."""
+    from app.core.pipeline import temporal_models as tm
+
+    vues = []
+
+    def ordre(train, contexte, period=1, seasonal=False):
+        vues.append(len(train))
+        return (1, 1, 0), (0, 0, 0, 0)
+
+    monkeypatch.setattr(tm, "_best_arima_order", ordre)
+    comparison = compare_temporal(seasonal_series, budget_sec=180, keys=["naive", "arima"])
+    assert comparison["folds"] == 4
+    assert vues == [len(seasonal_series) - 4 * comparison["horizon"]]
+
+
+def test_time_budget_stops_a_search_already_started(seasonal_series):
+    comparison = compare_temporal(seasonal_series, budget_sec=1, keys=["naive", "sarima"])
+    status = {r["key"]: r["status"] for r in comparison["results"]}
+    assert status == {"naive": "ok", "sarima": "skipped"}
+    assert comparison["elapsed_sec"] < 30
 
 
 def test_random_walk_is_not_beaten_by_anything():

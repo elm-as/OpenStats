@@ -3,6 +3,9 @@
    Peu d'éléments par écran, des marges franches, une action principale.
    ═══════════════════════════════════════════════════════════════════ */
 
+/* Libellé d'action raccourci quand la place manque (voir telephone.css). */
+.os-libelle-court { display: none; }
+
 /* ── Données › Tableur ─────────────────────────────────────────────── */
 .os-table-view { display: flex; flex: 1; min-height: 0; overflow: hidden; }
 
@@ -92,6 +95,7 @@
 @media (max-width: 1100px) {
   .os-split { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .os-split-nav { position: static; flex-direction: row; flex-wrap: wrap; }
+  .os-split-nav .os-poignee { display: none; }
   .os-split-nav-hint, .os-split-note { display: none; }
 }
 

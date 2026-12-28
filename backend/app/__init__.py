@@ -49,6 +49,13 @@ def _ensure_legacy_schema_compatibility(app: Flask):
             statements.append("ALTER TABLE datasets ADD COLUMN information_contract JSON")
         if "flux" not in dataset_columns:
             statements.append("ALTER TABLE datasets ADD COLUMN flux JSON")
+        if "derive_de" not in dataset_columns:
+            statements.append("ALTER TABLE datasets ADD COLUMN derive_de VARCHAR(8)")
+
+    if "marketplace_items" in existing_tables:
+        gabarit_columns = {col["name"] for col in inspector.get_columns("marketplace_items")}
+        if "proprietaire_id" not in gabarit_columns:
+            statements.append("ALTER TABLE marketplace_items ADD COLUMN proprietaire_id VARCHAR(8)")
 
     if "jobs" in existing_tables:
         job_columns = {col["name"] for col in inspector.get_columns("jobs")}
@@ -238,21 +245,17 @@ def create_app(config_class=Config):
     def _handle_unexpected_error(err):  # type: ignore[override]
         if request.path.startswith("/api/"):
             code = err.code if isinstance(err, HTTPException) else 500
-            msg = err.description if isinstance(err, HTTPException) else str(err)
-            if not isinstance(err, HTTPException):
+            if isinstance(err, HTTPException):
+                msg = err.description
+            else:
+                from app.api.v1.erreurs import message_de_panne
                 app.logger.exception("Unhandled API error on %s %s", request.method, request.path)
-            res = jsonify({
+                msg = message_de_panne(err)
+            # Les en-têtes CORS viennent de flask-cors, avec la liste d'origines autorisées.
+            return jsonify({
                 "error": msg or "Erreur interne du serveur",
                 "request_id": getattr(g, "request_id", None),
-            })
-            req_origin = request.headers.get("Origin")
-            cors_config = app.config.get("CORS_ORIGINS", "*")
-            allow_origin = req_origin if req_origin else "*"
-            res.headers["Access-Control-Allow-Origin"] = allow_origin
-            res.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, X-Client-Id, X-Request-Id, Accept, Origin, User-Agent, *"
-            res.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS, PATCH"
-            res.headers["Access-Control-Expose-Headers"] = "Content-Disposition, X-Request-Id"
-            return res, code
+            }), code
         if isinstance(err, HTTPException):
             return err
         # Pour les routes frontend, conserver le comportement standard (page HTML 500)

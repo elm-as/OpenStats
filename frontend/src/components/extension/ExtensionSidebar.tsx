@@ -8,6 +8,7 @@ interface ExtensionSidebarProps {
   setPrompt: (p: string) => void;
   isGenerating: boolean;
   onGenerate: () => void;
+  onCancelGenerate: () => void;
   onApplyTemplate: (tpl: { name: string; description: string; code: string }) => void;
   onSelectExtension: (ext: { name: string; description: string; code: string }) => void;
   onRunExtension: (id: string) => void;
@@ -21,6 +22,7 @@ export function ExtensionSidebar(props: ExtensionSidebarProps) {
     setPrompt,
     isGenerating,
     onGenerate,
+    onCancelGenerate,
     onApplyTemplate,
     onSelectExtension,
     onRunExtension,
@@ -65,21 +67,30 @@ export function ExtensionSidebar(props: ExtensionSidebarProps) {
             value={prompt}
             onChange={e => setPrompt(e.target.value)}
             placeholder="Décrivez l'analyse souhaitée..."
+            aria-label="Analyse souhaitée"
+            maxLength={4000}
             className="ui-input w-full rounded p-2 text-xs"
             rows={4}
           />
-          <button
-            onClick={onGenerate}
-            disabled={isGenerating || !prompt}
-            className="ui-btn ui-btn-primary w-full py-2 text-xs justify-center"
-          >
-            {isGenerating ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Wand2 className="w-4 h-4" />
-            )}
-            Générer le script
-          </button>
+          {isGenerating ? (
+            <div className="flex items-center gap-2" role="status">
+              <Loader2 className="w-4 h-4 shrink-0 animate-spin" aria-hidden="true" />
+              <span className="flex-1 text-xs ui-t-muted">Le service IA écrit le script, jusqu'à deux minutes.</span>
+              <button type="button" onClick={onCancelGenerate} className="ui-btn ui-focusable text-xs">
+                Annuler
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={onGenerate}
+              disabled={!prompt.trim()}
+              className="ui-btn ui-btn-primary ui-focusable w-full py-2 text-xs justify-center"
+            >
+              <Wand2 className="w-4 h-4" aria-hidden="true" />
+              Générer le script
+            </button>
+          )}
         </div>
       </div>
 

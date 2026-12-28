@@ -31,7 +31,7 @@ const TABS: readonly ModuleTab[] = [
 export default function DataPage() {
   const { tab: rawTab } = useParams<{ tab?: string }>();
   const navigate = useNavigate();
-  const { active, isLoading } = useWorkspace();
+  const { active, isLoading, isFetching, error, refetch } = useWorkspace();
   const [computeOpen, setComputeOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const justImported = searchParams.get('nouveau') === '1';
@@ -45,13 +45,20 @@ export default function DataPage() {
     : (TAB_KEYS as readonly string[]).includes(rawTab) ? rawTab as DataTab : null;
   if (!tab) return <Navigate to="/" replace />;
 
-  if (!isLoading && !active) return <ImportPage />;
+  if (error && !isFetching) {
+    return (
+      <ModuleFrame title="Données">
+        <ErrorState title="Impossible de lire vos jeux de données" error={error} onRetry={() => refetch()} />
+      </ModuleFrame>
+    );
+  }
+  if (!isLoading && !isFetching && !active) return <ImportPage />;
 
   const actions = (
     <>
       <button type="button" className="ui-btn ui-btn-ghost ui-focusable" onClick={() => setComputeOpen(true)} disabled={!active}>
         <Sigma className="w-3.5 h-3.5" aria-hidden="true" />
-        Variable calculée
+        <span className="os-libelle-long">Variable calculée</span><span className="os-libelle-court">Calculer</span>
       </button>
       <Link to="/import" className="ui-btn ui-focusable">
         <Upload className="w-3.5 h-3.5" aria-hidden="true" />

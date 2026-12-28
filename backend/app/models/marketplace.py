@@ -21,6 +21,9 @@ class MarketplaceItem(db.Model, TimestampMixin):
     featured = db.Column(db.Boolean, default=False)
     downloads = db.Column(db.Integer, default=0)
 
+    # Compte qui a importé ce gabarit en ligne ; vide pour un gabarit public.
+    proprietaire_id = db.Column(db.String(8), nullable=True)
+
     # Le payload dépend du type
     payload = db.Column(db.JSON, nullable=False)
 

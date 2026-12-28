@@ -2,11 +2,12 @@
 Registre et dispatcher d'exécution des nœuds Canvas.
 """
 
-import traceback
 import hashlib
 import json
 import redis
 from flask import current_app
+
+from app.extensions import db
 
 from .source import execute_dataset
 from .preparation import execute_typing, execute_cleaning, execute_transform, execute_compute_variable
@@ -97,6 +98,12 @@ NODE_EXECUTORS = {
 
 import threading
 
+# Ces blocs écrivent dans le jeu lui-même ; les autres en créent un nouveau ou le lisent.
+BLOCS_QUI_MODIFIENT = {"typing", "cleaning"}
+# Jamais en cache : ces blocs écrivent ou créent un jeu, qui peut être effacé ou
+# modifié avant la relecture du cache.
+BLOCS_SANS_CACHE = BLOCS_QUI_MODIFIENT | {"dataset", "sql", "python", "transform", "computeVariable"}
+
 _redis_client = None
 _redis_disabled = False
 _redis_lock = threading.Lock()
@@ -120,6 +127,37 @@ def get_redis_client():
                 return None
         return _redis_client
 
+
+def _cle_cache(node_type, data, dataset_id):
+    """Clé du résultat d'un bloc : elle change avec les données, pas seulement avec les réglages.
+
+    Un nettoyage, une restauration ou une colonne exclue gardent le même
+    identifiant de jeu ; sans la version, l'ancien résultat ressortirait 24 h.
+    """
+    from app.models.dataset import Dataset
+
+    ds = db.session.get(Dataset, dataset_id)
+    version = ds.current_version.version_number if ds and ds.current_version else 0
+    etat = [data, version, ds.excluded_columns if ds else None, ds.type_overrides if ds else None]
+    empreinte = hashlib.sha256(json.dumps(etat, sort_keys=True).encode()).hexdigest()
+    return f"openstats:canvas:cache:{node_type}:{dataset_id}:{empreinte}"
+
+
+def _refus_acces(node_type, dataset_id):
+    """Erreur si la personne connectée ne peut pas lire, ou modifier, ce jeu.
+
+    L'identifiant vient du bloc précédent, donc parfois du navigateur
+    (`runResult`) : on ne le croit jamais sans le vérifier.
+    """
+    from app.core.isolation import modifiable, peut_voir_dataset
+
+    if not peut_voir_dataset(dataset_id):
+        return {"status": "error", "error": "Jeu de données introuvable"}
+    if node_type in BLOCS_QUI_MODIFIENT and not modifiable(dataset_id):
+        return {"status": "error", "error": "Ce projet est en lecture seule avec votre formule actuelle."}
+    return None
+
+
 def execute_node(node_type, data, dataset_id, log_callback=None):
     """
     Exécute un nœud Canvas et renvoie { status, result?, error?, message? }.
@@ -128,19 +166,23 @@ def execute_node(node_type, data, dataset_id, log_callback=None):
     """
     if not dataset_id and node_type != "dataset":
         from app.models.dataset import Dataset
-        from app.core.isolation import datasets_visibles
-        latest = datasets_visibles().order_by(Dataset.created_at.desc()).first()
+        from app.core.isolation import projets_visibles
+        latest = projets_visibles().order_by(Dataset.created_at.desc()).first()
         if latest:
             dataset_id = latest.id
 
     if not dataset_id and node_type != "dataset":
         return {"status": "skipped", "message": "Aucun dataset connecté"}
 
+    if node_type != "dataset":
+        refus = _refus_acces(node_type, dataset_id)
+        if refus:
+            return refus
+
     if node_type not in NODE_EXECUTORS:
         return {"status": "skipped", "message": f"Type de nœud '{node_type}' non supporté"}
 
-    # Ne pas cacher le noeud dataset
-    use_cache = node_type != "dataset"
+    use_cache = node_type not in BLOCS_SANS_CACHE
     cache_key = None
     r = None
     
@@ -148,8 +190,7 @@ def execute_node(node_type, data, dataset_id, log_callback=None):
         try:
             r = get_redis_client()
             if r:
-                data_hash = hashlib.md5(json.dumps(data, sort_keys=True).encode()).hexdigest()
-                cache_key = f"openstats:canvas:cache:{node_type}:{dataset_id}:{data_hash}"
+                cache_key = _cle_cache(node_type, data, dataset_id)
                 cached = r.get(cache_key)
                 if cached:
                     return json.loads(cached)
@@ -176,4 +217,6 @@ def execute_node(node_type, data, dataset_id, log_callback=None):
                 
         return result
     except Exception as e:
-        return {"status": "error", "error": str(e), "traceback": traceback.format_exc()}
+        # La trace va dans les journaux : elle montre des chemins et du code du serveur.
+        current_app.logger.exception("Bloc '%s' en échec (dataset_id=%s)", node_type, dataset_id)
+        return {"status": "error", "error": str(e)}

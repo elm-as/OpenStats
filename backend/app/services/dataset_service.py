@@ -16,6 +16,7 @@ from app.services.storage_service import storage
 from app.core.ingestion import ingest_file
 from app.core.profiling import profile_dataframe, with_current_units
 from app.services.dataset_computation import DatasetComputationMixin
+from app.services.dataset_derive import DatasetDeriveMixin
 from app.services.dataset_lecture import DatasetLectureMixin
 from app.services.dataset_timeseries import DatasetTimeseriesMixin
 from app.services.dataset_versions import DatasetVersionsMixin
@@ -31,6 +32,7 @@ _invalidate_df_cache = invalidate_df_cache
 
 class DatasetManager(
     DatasetComputationMixin,
+    DatasetDeriveMixin,
     DatasetLectureMixin,
     DatasetTimeseriesMixin,
     DatasetVersionsMixin,
@@ -67,6 +69,7 @@ class DatasetManager(
         name: str = None,
         uploaded_by: str = None,
         workspace_id: str = None,
+        derive_de: str = None,
         **kwargs: Any,
     ) -> str:
         """Ingère un fichier de données brut, crée le Dataset et ses versions raw + cleaned."""
@@ -86,6 +89,7 @@ class DatasetManager(
             profile=profile,
             uploaded_by=uploaded_by,
             workspace_id=workspace_id,
+            derive_de=derive_de,
         )
         db.session.add(ds)
         db.session.flush()
@@ -201,8 +205,8 @@ class DatasetManager(
     def list_datasets(self, page: int = 1, per_page: int = 20, user_id: str = None, workspace_id: str = None) -> dict:
         """Liste paginée des datasets filtrés par utilisateur et/ou workspace."""
         from flask import current_app, g
-        from app.core.isolation import datasets_visibles
-        query = datasets_visibles()
+        from app.core.isolation import projets_visibles
+        query = projets_visibles()
         if user_id:
             query = query.filter_by(uploaded_by=user_id)
         elif not current_app.config.get("AUTH_ENABLED", False):
@@ -212,6 +216,7 @@ class DatasetManager(
         if workspace_id:
             query = query.filter_by(workspace_id=workspace_id)
         query = query.order_by(Dataset.created_at.desc())
+        page, per_page = max(1, page), max(1, min(per_page, 500))
         total = query.count()
         items = query.offset((page - 1) * per_page).limit(per_page).all()
         return {
@@ -223,31 +228,30 @@ class DatasetManager(
         }
 
     def delete_dataset(self, dataset_id: str) -> dict:
-        """Supprime un dataset, ses versions, résultats et fichiers."""
-        from flask import current_app, g
+        """Supprime un dataset, ses jeux dérivés, ses versions, résultats et fichiers.
+
+        Le droit de supprimer se vérifie dans la route (`peut_supprimer_dataset`).
+        """
         ds = db.session.get(Dataset, dataset_id)
         if ds is None:
             raise ValueError(f"Dataset {dataset_id} introuvable")
-        try:
-            if not current_app.config.get("AUTH_ENABLED", False):
-                uid = getattr(getattr(g, "current_user", None), "id", None)
-                if uid and ds.uploaded_by and ds.uploaded_by != uid:
-                    raise ValueError(f"Dataset {dataset_id} introuvable")
-        except Exception:
-            pass
 
         dataset_name = ds.name
-        storage.delete_dataset(dataset_id)
-        invalidate_df_cache(dataset_id)
-        self._session_cache.pop(dataset_id, None)
-
-        db.session.delete(ds)
-        db.session.commit()
+        self._supprimer_derives(dataset_id)
+        self._effacer(ds)
         return {
             "message": "Dataset supprimé",
             "dataset_id": dataset_id,
             "name": dataset_name,
         }
+
+    def _effacer(self, ds: Dataset) -> None:
+        """Efface les fichiers, les caches et la fiche d'un jeu."""
+        storage.delete_dataset(ds.id)
+        invalidate_df_cache(ds.id)
+        self._session_cache.pop(ds.id, None)
+        db.session.delete(ds)
+        db.session.commit()
 
     def copy_dataset(self, dataset_id: str, new_name: str = None, user_id: str = None) -> str:
         """Clone un dataset existant."""

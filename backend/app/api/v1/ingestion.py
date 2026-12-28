@@ -9,6 +9,7 @@ from flask import request, jsonify, current_app
 from werkzeug.utils import secure_filename
 
 from app.api.v1 import api_v1_bp
+from app.api.v1.erreurs import reponse_echec
 from app.services.dataset_service import dataset_manager
 from app.core.auth import login_required
 from app.core.ingestion import validate_file_magic
@@ -88,8 +89,7 @@ def upload_dataset():
             current_app.logger.exception("Erreur lors de l'ingestion du fichier: %s", e)
             return jsonify({"error": f"Échec de l'analyse du fichier ({type(e).__name__}): {str(e)}"}), 422
     except Exception as e:
-        current_app.logger.exception("Erreur upload_dataset: %s", e)
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
 
 @api_v1_bp.route("/datasets/<dataset_id>/sheet", methods=["POST"])
@@ -112,8 +112,7 @@ def switch_dataset_sheet(dataset_id: str):
     except PermissionError as e:
         return jsonify({"error": str(e)}), 403
     except Exception as e:
-        current_app.logger.exception("Erreur switch_dataset_sheet: %s", e)
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
 
 @api_v1_bp.route("/datasets", methods=["GET"])
@@ -129,6 +128,9 @@ def list_datasets():
 @login_required
 def delete_dataset(dataset_id):
     """Supprime un dataset et ses fichiers associes."""
+    from app.core.isolation import peut_supprimer_dataset
+    if not peut_supprimer_dataset(dataset_id):
+        return jsonify({"error": "Seule la personne qui a importé ce jeu peut le supprimer.", "code": "non_proprietaire"}), 403
     try:
         result = dataset_manager.delete_dataset(dataset_id)
         return jsonify(result)
@@ -155,7 +157,7 @@ def _refus_quota_projets():
     limite = lim["projets"]
     if not limite:
         return None
-    if Dataset.query.filter_by(uploaded_by=g.current_user.id).count() >= limite:
+    if Dataset.query.filter_by(uploaded_by=g.current_user.id, derive_de=None).count() >= limite:
         return jsonify({
             "error": f"La formule {lim['nom']} permet {limite} projets. Supprimez-en un, ou passez à une formule supérieure.",
             "code": "quota_projets",
@@ -226,7 +228,7 @@ def copy_dataset(dataset_id):
     except ValueError as e:
         return jsonify({"error": str(e)}), 404
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
 
 @api_v1_bp.route("/datasets/<dataset_id>/preview", methods=["GET"])

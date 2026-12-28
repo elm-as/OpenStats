@@ -134,6 +134,6 @@ def projets_en_lecture_seule(user_id: str) -> set[str]:
     maximum = limites(user_id)["projets"]
     if maximum == SANS_LIMITE:
         return set()
-    projets = (Dataset.query.filter(Dataset.uploaded_by == user_id)
+    projets = (Dataset.query.filter(Dataset.uploaded_by == user_id, Dataset.derive_de.is_(None))
                .order_by(Dataset.updated_at.desc(), Dataset.created_at.desc()).all())
     return {d.id for d in projets[maximum:]}

@@ -4,6 +4,7 @@ Routes API pour la Marketplace de templates et extensions.
 
 from flask import request, jsonify
 from app.api.v1 import api_v1_bp
+from app.api.v1.erreurs import reponse_echec
 from app.services.marketplace_service import list_items, get_item, export_item, import_item
 
 
@@ -59,4 +60,4 @@ def import_marketplace_item():
         item = import_item(data)
         return jsonify(item), 201
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)

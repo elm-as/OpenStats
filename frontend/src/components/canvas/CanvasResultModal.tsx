@@ -74,11 +74,6 @@ export default function CanvasResultModal(props: CanvasResultModalProps) {
           <AlertCircle className="text-red-400 shrink-0 mt-0.5" size={18} />
           <div>
             <p className="text-sm text-red-200 font-medium">{data.error}</p>
-            {data.traceback && (
-              <pre className="text-xs text-red-300/60 mt-2 font-mono whitespace-pre-wrap max-h-40 overflow-auto">
-                {data.traceback}
-              </pre>
-            )}
           </div>
         </div>
       );

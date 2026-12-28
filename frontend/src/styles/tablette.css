@@ -34,6 +34,7 @@
   .os-dico-type, .os-timing-select { min-height: 40px; }
   .os-table-delete { display: grid; place-items: center; min-width: 40px; min-height: 40px; }
   .os-famlist > *, .os-guide-liste li > button { min-height: 44px; }
+  .os-projet-nom { padding: 8px 0; }
   .os-blocks-family, .os-blocks-item { height: 40px; }
   .os-var-chip, .os-target-chip { height: 38px; padding: 0 12px; }
   .os-flux .react-flow__handle { width: 16px; height: 16px; }

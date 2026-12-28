@@ -12,7 +12,9 @@ observee) et la derive lineaire. Un modele qui ne les bat pas n'apporte rien.
 
 from __future__ import annotations
 
+import time
 import warnings
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
@@ -23,6 +25,28 @@ from app.core.statistical_attempt import DEGENERATE_DATA_ERRORS, attempt, descri
 MIN_TRAIN = 12
 DEFAULT_HORIZON = 4
 MAX_FOLDS = 4
+
+
+class BudgetEpuise(Exception):
+    """Le temps accordé à la comparaison est écoulé."""
+
+
+@dataclass
+class Evaluation:
+    """Ce que les fenêtres d'une même comparaison partagent.
+
+    L'ordre ARIMA se choisit sur la première fenêtre, la plus ancienne, puis
+    resert aux suivantes : seuls les coefficients sont réestimés. Le choix ne
+    voit donc jamais une période à prévoir, et la recherche, de loin la partie
+    la plus longue, ne se fait qu'une fois.
+    """
+
+    echeance: float = float("inf")
+    ordres: dict[str, tuple] = field(default_factory=dict)
+
+    def verifier_budget(self) -> None:
+        if time.monotonic() > self.echeance:
+            raise BudgetEpuise
 
 
 def _mae(actual: np.ndarray, predicted: np.ndarray) -> float:
@@ -42,18 +66,18 @@ def _detect_period(series: pd.Series) -> int:
 
 # ── Previsionnistes ──────────────────────────────────────────────────────
 
-def _forecast_naive(train: pd.Series, horizon: int, period: int) -> np.ndarray:
+def _forecast_naive(train: pd.Series, horizon: int, period: int, contexte: Evaluation) -> np.ndarray:
     return np.full(horizon, float(train.iloc[-1]))
 
 
-def _forecast_drift(train: pd.Series, horizon: int, period: int) -> np.ndarray:
+def _forecast_drift(train: pd.Series, horizon: int, period: int, contexte: Evaluation) -> np.ndarray:
     if len(train) < 2:
-        return _forecast_naive(train, horizon, period)
+        return _forecast_naive(train, horizon, period, contexte)
     slope = (float(train.iloc[-1]) - float(train.iloc[0])) / (len(train) - 1)
     return float(train.iloc[-1]) + slope * np.arange(1, horizon + 1)
 
 
-def _forecast_holt_winters(train: pd.Series, horizon: int, period: int) -> np.ndarray:
+def _forecast_holt_winters(train: pd.Series, horizon: int, period: int, contexte: Evaluation) -> np.ndarray:
     from statsmodels.tsa.holtwinters import ExponentialSmoothing
 
     seasonal = "add" if period > 1 and len(train) >= 2 * period else None
@@ -84,7 +108,7 @@ def _integration_order(series: pd.Series, max_diff: int = 2) -> int:
     return max_diff
 
 
-def _best_arima_order(train: pd.Series, period: int = 1,
+def _best_arima_order(train: pd.Series, contexte: Evaluation, period: int = 1,
                       seasonal: bool = False) -> tuple[tuple[int, int, int], tuple]:
     """Ordre ARIMA par AIC, a `d` fixe et grille bornee par la taille d'echantillon."""
     from statsmodels.tsa.arima.model import ARIMA
@@ -100,6 +124,7 @@ def _best_arima_order(train: pd.Series, period: int = 1,
         for q in range(cap + 1):
             if p == 0 and q == 0:
                 continue
+            contexte.verifier_budget()
             # Un ordre non estimable est un candidat ecarte, pas une erreur.
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
@@ -113,10 +138,12 @@ def _best_arima_order(train: pd.Series, period: int = 1,
     return best_order, seasonal_order
 
 
-def _forecast_arima(train: pd.Series, horizon: int, period: int) -> np.ndarray:
+def _forecast_arima(train: pd.Series, horizon: int, period: int, contexte: Evaluation) -> np.ndarray:
     from statsmodels.tsa.arima.model import ARIMA
 
-    order, seasonal_order = _best_arima_order(train)
+    if "arima" not in contexte.ordres:
+        contexte.ordres["arima"] = _best_arima_order(train, contexte)
+    order, seasonal_order = contexte.ordres["arima"]
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         fit = ARIMA(train, order=order, seasonal_order=seasonal_order).fit(
@@ -124,12 +151,14 @@ def _forecast_arima(train: pd.Series, horizon: int, period: int) -> np.ndarray:
     return np.asarray(fit.forecast(horizon), dtype=float)
 
 
-def _forecast_sarima(train: pd.Series, horizon: int, period: int) -> np.ndarray:
+def _forecast_sarima(train: pd.Series, horizon: int, period: int, contexte: Evaluation) -> np.ndarray:
     from statsmodels.tsa.arima.model import ARIMA
 
     if period <= 1 or len(train) < 2 * period:
         raise ValueError("saisonnalité indéterminable sur cette série")
-    order, seasonal_order = _best_arima_order(train, period=period, seasonal=True)
+    if "sarima" not in contexte.ordres:
+        contexte.ordres["sarima"] = _best_arima_order(train, contexte, period=period, seasonal=True)
+    order, seasonal_order = contexte.ordres["sarima"]
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         fit = ARIMA(train, order=order, seasonal_order=seasonal_order).fit(
@@ -137,7 +166,7 @@ def _forecast_sarima(train: pd.Series, horizon: int, period: int) -> np.ndarray:
     return np.asarray(fit.forecast(horizon), dtype=float)
 
 
-def _forecast_prophet(train: pd.Series, horizon: int, period: int) -> np.ndarray:
+def _forecast_prophet(train: pd.Series, horizon: int, period: int, contexte: Evaluation) -> np.ndarray:
     import logging
 
     from prophet import Prophet
@@ -183,8 +212,6 @@ def compare_temporal(series: pd.Series, horizon: int | None = None,
                      budget_sec: float = 90.0,
                      keys: list[str] | None = None) -> dict[str, Any]:
     """Compare les previsionnistes par origine glissante et les classe par MAE."""
-    import time
-
     clean = series.dropna().astype(float)
     if len(clean) < MIN_TRAIN + 2:
         return {"error": f"Série trop courte ({len(clean)} points) pour une validation honnête.",
@@ -201,33 +228,40 @@ def compare_temporal(series: pd.Series, horizon: int | None = None,
                 "results": [], "folds": 0}
 
     candidates = list(keys or FORECASTERS.keys())
-    started = time.time()
+    started = time.monotonic()
+    contexte = Evaluation(echeance=started + budget_sec)
     results: list[dict[str, Any]] = []
 
     for key in candidates:
         forecaster = FORECASTERS.get(key)
         if forecaster is None:
             continue
-        if time.time() - started > budget_sec:
-            results.append({"key": key, "label": LABELS.get(key, key),
-                            "family": FAMILIES.get(key, "temporel"),
-                            "status": "skipped", "reason": "budget de temps atteint"})
-            continue
-
         errors: list[float] = []
         failure: str | None = None
+        hors_budget = False
         for origin in origins:
             train, actual = clean.iloc[:origin], clean.iloc[origin:origin + horizon]
             if len(actual) == 0:
                 continue
             try:
-                predicted = forecaster(train, len(actual), period)
+                contexte.verifier_budget()
+                predicted = forecaster(train, len(actual), period, contexte)
                 if predicted is None or len(predicted) != len(actual) or not np.all(np.isfinite(predicted)):
                     raise ValueError("prévision invalide")
                 errors.append(_mae(actual.to_numpy(dtype=float), np.asarray(predicted, dtype=float)))
+            except BudgetEpuise:
+                hors_budget = True
+                break
             except DEGENERATE_DATA_ERRORS as exc:
                 failure = describe(exc, limit=110)
                 break
+
+        if hors_budget:
+            # Une moyenne sur une partie des fenêtres ne se compare pas aux autres.
+            results.append({"key": key, "label": LABELS.get(key, key),
+                            "family": FAMILIES.get(key, "temporel"),
+                            "status": "skipped", "reason": "budget de temps atteint"})
+            continue
 
         if failure or not errors:
             results.append({"key": key, "label": LABELS.get(key, key),
@@ -267,5 +301,5 @@ def compare_temporal(series: pd.Series, horizon: int | None = None,
         "baseline": reference,
         "beats_baseline": beats_reference,
         "n_points": len(clean),
-        "elapsed_sec": round(time.time() - started, 2),
+        "elapsed_sec": round(time.monotonic() - started, 2),
     }

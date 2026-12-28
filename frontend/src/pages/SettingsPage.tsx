@@ -168,7 +168,7 @@ export default function SettingsPage() {
           {/* Apparence et ergonomie */}
           <section className="ui-panel p-4 space-y-4">
             <div
-              className="flex items-center justify-between gap-2 pb-2.5"
+              className="flex flex-wrap items-center justify-between gap-2 pb-2.5"
               style={{ borderBottom: '1px solid var(--ui-border)' }}
             >
               <div className="flex items-center gap-2">
@@ -187,7 +187,7 @@ export default function SettingsPage() {
               <div>
                 <div className="font-medium ui-t" style={{ fontSize: 'var(--ui-fs-sm)' }}>Thème visuel</div>
                 <div className="ui-t-muted" style={{ fontSize: 'var(--ui-fs-xs)' }}>
-                  Bascule instantanée (<kbd className="ui-mono">Ctrl+Shift+T</kbd>)
+                  Bascule instantanée <kbd className="ui-mono">Ctrl+Shift+T</kbd>
                 </div>
               </div>
               <SegmentedControl
@@ -202,7 +202,7 @@ export default function SettingsPage() {
               <div>
                 <div className="font-medium ui-t" style={{ fontSize: 'var(--ui-fs-sm)' }}>Densité des lignes</div>
                 <div className="ui-t-muted" style={{ fontSize: 'var(--ui-fs-xs)' }}>
-                  Tableaux et panneaux (<kbd className="ui-mono">Ctrl+Shift+D</kbd>)
+                  Tableaux et panneaux <kbd className="ui-mono">Ctrl+Shift+D</kbd>
                 </div>
               </div>
               <SegmentedControl
@@ -225,7 +225,7 @@ export default function SettingsPage() {
           {/* Diagnostics Moteur Local */}
           <section className="ui-panel p-4 space-y-4">
             <div
-              className="flex items-center justify-between gap-2 pb-2.5"
+              className="flex flex-wrap items-center justify-between gap-2 pb-2.5"
               style={{ borderBottom: '1px solid var(--ui-border)' }}
             >
               <div className="flex items-center gap-2">
