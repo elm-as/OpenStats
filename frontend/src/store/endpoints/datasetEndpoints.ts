@@ -14,17 +14,15 @@ import type {
   TransformApplyResult,
 } from '../../types';
 
+/** Plafond du serveur pour une page. */
+const JEUX_MAX = 500;
+
 export const datasetEndpoints = baseApi.injectEndpoints({
   endpoints: builder => ({
-    listDatasets: builder.query<PaginatedDatasets, { page?: number; per_page?: number } | void>({
-      query: params => {
-        const p = new URLSearchParams();
-        if (params && 'page' in params && params.page) p.set('page', String(params.page));
-        if (params && 'per_page' in params && params.per_page)
-          p.set('per_page', String(params.per_page));
-        const qs = p.toString();
-        return `/datasets${qs ? `?${qs}` : ''}`;
-      },
+    // Une seule liste pour toute l'application : le sélecteur, les projets et le
+    // Flux doivent voir les mêmes jeux. Le serveur en rend 20 si on ne précise rien.
+    listDatasets: builder.query<PaginatedDatasets, void>({
+      query: () => `/datasets?per_page=${JEUX_MAX}`,
       providesTags: ['Dataset'],
     }),
 

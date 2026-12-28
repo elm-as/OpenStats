@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Copy, Database, MoreHorizontal, Pencil, Plus, Trash2, Workflow } from 'lucide-react';
 import ModuleFrame from '../components/shell/ModuleFrame';
-import { EmptyState, Menu, SkeletonText, useToast, type MenuEntry } from '../components/ui';
+import { EmptyState, ErrorState, Menu, SkeletonText, useToast, type MenuEntry } from '../components/ui';
 import {
   useCopyDatasetMutation,
   useDeleteDatasetMutation,
@@ -170,7 +170,7 @@ function LigneProjet({ projet }: { projet: DatasetSummary }) {
 
 /** Mes projets : un projet = un jeu de données importé et tout son travail. */
 export default function ProjetsPage() {
-  const { data, isLoading } = useListDatasetsQuery({ per_page: 100 });
+  const { data, isLoading, error, refetch } = useListDatasetsQuery();
   const projets = data?.datasets ?? [];
 
   return (
@@ -189,6 +189,8 @@ export default function ProjetsPage() {
         </p>
         {isLoading ? (
           <SkeletonText lines={4} />
+        ) : error && !data ? (
+          <ErrorState title="Impossible de lire vos projets" error={error} onRetry={() => refetch()} />
         ) : projets.length === 0 ? (
           <EmptyState
             icon={<Database />}

@@ -74,7 +74,12 @@
   /* En dessous de 16 px, iOS agrandit la page à la saisie. */
   .os-app input:not([type='checkbox']):not([type='radio']), .os-app select, .os-app textarea { font-size: 16px !important; }
   .os-var-chip { height: 36px; padding: 0 11px; }
-  .os-famlist > * { min-height: 40px; }
+  /* Les familles défilent sur une ligne : en colonne, elles rempliraient l'écran avant la première méthode. */
+  .os-famlist { flex-wrap: nowrap; margin: 0 -12px; padding: 0 12px 4px; overflow-x: auto; scrollbar-width: none; }
+  .os-famlist > * { flex: 0 0 auto; width: auto; min-height: 40px; }
+  .os-famlist-why { display: none; }
+  .os-projets { padding: 0; }
+  .os-projet-nom { padding: 8px 0; }
 
   /* Les raccourcis clavier n'apprennent rien au doigt. */
   .os-app kbd { display: none !important; }
@@ -99,6 +104,7 @@
   .os-table-bar > div { flex-wrap: wrap; gap: 2px 10px; }
   .os-table-delete { display: grid; place-items: center; min-width: 40px; min-height: 32px; }
   .os-sheet-foot.os-sheet-foot { height: auto !important; flex-wrap: wrap; padding: 6px 12px; }
+  .os-sheet-foot .ui-select { font-family: var(--ui-font); }
   .os-side-panel-right { display: flex; position: absolute; inset: 0; z-index: 25; width: 100%; border-left: 0; }
   .os-table-view { position: relative; }
 
@@ -134,4 +140,32 @@
   .os-flux .os-flux-barre { flex-wrap: wrap; padding: 6px 12px; }
   .os-flux .react-flow__handle { width: 16px; height: 16px; }
   .os-flux .react-flow__handle::after { content: ''; position: absolute; inset: -14px; }
+}
+
+/* ── Très petits écrans (320 à 379 px) : tout sur une ligne ── */
+@media (max-width: 379px) {
+  .os-libelle-long { display: none; }
+  .os-libelle-court { display: inline; }
+  .os-mod-actions .ui-btn { padding: 0 9px; }
+  .os-mod-tab { padding: 0 5px; font-size: 13px; }
+  .os-app .ui-segmented-item, .os-app .ui-segmented-btn { padding: 0 7px; }
+  .os-app .ui-segmented-item svg { display: none; }
+  .os-flux .os-flux-barre { gap: 4px; }
+}
+
+/* ── Téléphone couché : large mais très bas, la hauteur va au contenu ── */
+@media (min-width: 721px) and (max-height: 500px) {
+  :root:root { --ui-topbar-h: 44px; --ui-module-h: 44px; }
+  .os-app .os-statusbar { display: none; }
+  .os-activity { overflow-y: auto; scrollbar-width: none; }
+  .os-activity .os-activity-item { height: 42px; }
+  .os-activity .os-activity-label { display: none; }
+  .os-mod-page { --ws-height: 300px; }
+  .os-report .os-ws-settings { position: static; height: auto; min-height: 0; max-height: none; }
+  .os-flux .react-flow__minimap { display: none; }
+}
+
+/* ── Encoches et coins arrondis, téléphone debout ou couché ── */
+.ui-root.os-app {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }

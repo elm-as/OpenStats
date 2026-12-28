@@ -24,6 +24,8 @@ npx playwright test redesign-invariants.spec.ts redesign-canvas-wizard.spec.ts
 npm run test:e2e
 ```
 
+> **À jour :** `tailles-ecran.spec.ts`. Les autres fichiers `.spec.ts` décrivent l'interface d'avant la refonte du 5 décembre 2026 (Explorateur, `/analyzer`, `/canvas`) et échouent : à réécrire ou à retirer.
+
 ## Architecture des fichiers
 
 - `tier1-compliance.mjs` : Runner ESM de conformité statique (`tsc`, `vitest`, `<= 350` lignes, R1 git diff, scan R2)
@@ -35,3 +37,4 @@ npm run test:e2e
 - `canvas-shell.spec.ts` : `/canvas` (modèle `"Analyse des Ventes"`, exécution complète) & palette `Ctrl+K`
 - `redesign-invariants.spec.ts` : Gate strict R2/R3/R4 (Shell/Données, Typage & Nettoyage, Guide, Explorateur FDR) en `light` & `dark`
 - `redesign-canvas-wizard.spec.ts` : Gate strict R4 (Tests & Séries, Résultats, Canvas Nodal) en `light` & `dark`
+- `tailles-ecran.spec.ts` : 11 écrans en 17 tailles, un graphique réel, la panne du serveur
