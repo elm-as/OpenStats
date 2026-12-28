@@ -61,7 +61,6 @@
     "katex": "^0.18.3",
     "lucide-react": "^0.370.0",
     "plotly.js": "^3.5.1",
-    "plotly.js-dist-min": "^3.5.1",
     "react": "^18.3.0",
     "react-dom": "^18.3.0",
     "react-dropzone": "^14.2.0",

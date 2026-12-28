@@ -13,7 +13,13 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+      // Seulement les graphiques utilisés (voir le fichier), pas les 5 Mo de Plotly.
+      'plotly.js/dist/plotly': path.resolve(__dirname, './src/lib/plotlyReduit.ts'),
     },
+  },
+  // En développement, les sources de Plotly lisent `global`, qui n'existe pas dans un navigateur.
+  optimizeDeps: {
+    esbuildOptions: { define: { global: 'globalThis' } },
   },
   test: {
     environment: 'jsdom',
@@ -42,7 +48,7 @@ export default defineConfig(({ mode }) => ({
           // Normalize Windows path separators for deterministic cross-platform matching
           const normalized = id.replace(/\\/g, '/');
 
-          // 1. Plotly scientific charting (~4.7 MB)
+          // 1. Plotly scientific charting (noyau et types utilisés)
           if (normalized.includes('plotly.js') || normalized.includes('react-plotly')) {
             return 'vendor-plotly';
           }

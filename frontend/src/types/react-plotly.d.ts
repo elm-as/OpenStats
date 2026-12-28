@@ -27,3 +27,12 @@ declare module 'react-plotly.js' {
 
   export default class Plot extends Component<PlotParams> {}
 }
+
+declare module 'plotly.js/lib/core' {
+  const Plotly: { register(modules: unknown[]): void };
+  export default Plotly;
+}
+declare module 'plotly.js/lib/*' {
+  const trace: unknown;
+  export default trace;
+}
