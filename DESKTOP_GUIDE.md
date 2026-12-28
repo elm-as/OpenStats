@@ -1,6 +1,6 @@
 # 🖥️ OpenStats Desktop — Guide de Démarrage & Compilation (.exe)
 
-Ce guide explique comment développer, tester et générer le fichier d'installation Windows autonome (`OpenStats_Setup_v1.0.0-rc.2.exe`).
+Ce guide explique comment développer, tester et générer le fichier d'installation Windows autonome (`OpenStats_Setup_v1.0.0-rc.3.exe`).
 
 ---
 
@@ -66,24 +66,6 @@ Une bibliothèque manquante apparaît dans le motif d'exclusion des modèles.
 
 Pour produire un fichier d'installation tout-en-un que vous pouvez partager :
 
-### Étape 0 : Sceller le secret de licence
-
-La version installée exige une clé d'activation. Sa vérification hors ligne repose sur un
-secret partagé avec le site de vente, qu'il faut sceller **avant** la compilation :
-
-```bash
-cd backend
-OPENSTATS_SECRET_JETON=<ACTIVATION_SECRET du site> python scripts/sceller_secret_licence.py
-```
-
-Ce doit être exactement la valeur `ACTIVATION_SECRET` du fichier d'environnement du site :
-si les deux diffèrent, le binaire se construit sans erreur mais **aucune licence ne peut y
-être activée** — la panne n'apparaîtrait que chez le premier client. Le `.spec` refuse
-désormais de construire si ce secret est absent, mais il ne peut pas vérifier qu'il est le bon.
-
-Le module généré (`backend/app/core/_secret_licence.py`) n'est pas versionné. Un secret
-commité est un secret public.
-
 ### Étape 1 : Compiler le backend Python avec PyInstaller
 Dans le terminal :
 ```bash
@@ -105,9 +87,9 @@ python scripts/build_installer.py
 ## 🎯 Résultat de la compilation
 
 Le fichier d'installation généré se trouve dans :
-`frontend/release/OpenStats_Setup_v1.0.0-rc.2.exe` (~315 Mo avec compression ultra LZMA2)
+`frontend/release/OpenStats_Setup_v1.0.0-rc.3.exe` (environ 300 Mo)
 
 Lorsque l'utilisateur exécute cet installateur :
 1. L'application s'installe proprement sans demander Python ou Node.
-2. Un raccourci **OpenStats Desktop** est créé sur le bureau et dans le Menu Démarrer.
+2. Un raccourci **OpenStats** est créé dans le menu Démarrer, et sur le bureau si la case est cochée.
 3. Les données et bases SQLite locales sont stockées dans `%APPDATA%\OpenStats\`.

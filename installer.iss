@@ -4,7 +4,7 @@
 
 #define MyAppName "OpenStats"
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.0-rc.2"
+  #define MyAppVersion "1.0.0-rc.3"
 #endif
 #define MyAppPublisher "ElmasCore"
 #define MyAppURL "https://openstats.elmas.solutions"
@@ -73,6 +73,10 @@ english.FinishedLabel=Setup is complete.%n%nTo get started, open OpenStats and i
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [InstallDelete]
+; Moteur de la version précédente, à effacer en entier : ses bibliothèques, mélangées
+; aux nouvelles, empêchent OpenStats de démarrer. Les données sont dans %APPDATA%.
+Type: filesandordirs; Name: "{app}\resources\openstats-backend"
+
 ; Raccourcis des versions précédentes, nommées « OpenStats Desktop ».
 Type: files; Name: "{autoprograms}\OpenStats Desktop.lnk"
 Type: files; Name: "{autodesktop}\OpenStats Desktop.lnk"
