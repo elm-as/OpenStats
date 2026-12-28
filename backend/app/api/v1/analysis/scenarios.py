@@ -4,6 +4,7 @@ Routes — Scénarios et simulation avancée.
 
 from flask import request, jsonify
 from app.api.v1 import api_v1_bp
+from app.api.v1.erreurs import reponse_echec
 from app.services.dataset_service import dataset_manager
 from app.services.dataset_cache import describe_simulated_model
 
@@ -48,7 +49,7 @@ def create_scenario_route(dataset_id):
             "n_rows": scenario["n_rows"],
         })
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
 
 @api_v1_bp.route("/datasets/<dataset_id>/scenarios/presets", methods=["POST"])
@@ -78,7 +79,7 @@ def create_preset_scenarios_route(dataset_id):
             ]
         })
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
 
 @api_v1_bp.route("/datasets/<dataset_id>/scenarios/run", methods=["POST"])
@@ -132,7 +133,7 @@ def run_scenario_route(dataset_id):
             "simulated_model": describe_simulated_model(model_results),
         })
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
 
 @api_v1_bp.route("/datasets/<dataset_id>/scenarios/compare", methods=["POST"])
@@ -186,7 +187,7 @@ def sensitivity_analysis_route(dataset_id):
         return jsonify({"analyses": results, "count": len(results),
                         "simulated_model": describe_simulated_model(model_results)})
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
 
 @api_v1_bp.route("/datasets/<dataset_id>/tornado", methods=["POST"])
@@ -215,7 +216,7 @@ def tornado_chart_route(dataset_id):
         result = tornado_chart_data(best_model, df, feature_names, task_type, sigma)
         return jsonify({**result, "simulated_model": describe_simulated_model(model_results)})
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
 
 @api_v1_bp.route("/datasets/<dataset_id>/partial-dependence", methods=["POST"])
@@ -244,7 +245,7 @@ def partial_dependence_route(dataset_id):
         result = partial_dependence_data(best_model, df, feature_names, features, n_points)
         return jsonify({**result, "simulated_model": describe_simulated_model(model_results)})
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
 
 @api_v1_bp.route("/datasets/<dataset_id>/monte-carlo", methods=["POST"])
@@ -291,7 +292,7 @@ def monte_carlo_route(dataset_id):
         )
         return jsonify({**result, "simulated_model": describe_simulated_model(model_results)})
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
 
 @api_v1_bp.route("/datasets/<dataset_id>/stress-test", methods=["POST"])
@@ -320,7 +321,7 @@ def stress_test_route(dataset_id):
         result = stress_test(best_model, df, feature_names, task_type, sigmas)
         return jsonify({**result, "simulated_model": describe_simulated_model(model_results)})
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
 
 @api_v1_bp.route("/datasets/<dataset_id>/scenarios", methods=["GET"])

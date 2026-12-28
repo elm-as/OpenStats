@@ -58,7 +58,7 @@ def construire_export(user) -> io.BytesIO:
         }))
 
         deja = set()
-        for ds in Dataset.query.filter_by(uploaded_by=user.id).all():
+        for ds in Dataset.query.filter_by(uploaded_by=user.id, derive_de=None).all():
             nom = _nom_sur(ds.name)
             if nom in deja:
                 nom = f"{nom}_{ds.id}"

@@ -83,12 +83,49 @@ def datasets_visibles():
     return query.filter(condition)
 
 
+def projets_visibles():
+    """Jeux visibles, sans les résultats intermédiaires des blocs du Flux."""
+    from app.models.dataset import Dataset
+
+    return datasets_visibles().filter(Dataset.derive_de.is_(None))
+
+
 def peut_voir_dataset(dataset_id: str) -> bool:
     from app.models.dataset import Dataset
 
     if not saas_actif():
         return True
     return datasets_visibles().filter(Dataset.id == dataset_id).first() is not None
+
+
+def peut_supprimer_dataset(dataset_id: str) -> bool:
+    """En ligne : la personne qui a importé le jeu, ou le propriétaire de son espace.
+
+    Un simple membre de l'espace consulte le jeu mais ne l'efface pas.
+    """
+    from app.models.dataset import Dataset
+    from app.models.workspace import Workspace
+
+    if not saas_actif():
+        return True
+    user = _utilisateur()
+    ds = db.session.get(Dataset, dataset_id)
+    if user is None or ds is None:
+        return False
+    if ds.uploaded_by == user.id:
+        return True
+    espace = db.session.get(Workspace, ds.workspace_id) if ds.workspace_id else None
+    return espace is not None and espace.owner_id == user.id
+
+
+def modifiable(dataset_id: str) -> bool:
+    """Faux pour un projet passé en lecture seule (au-delà de la formule actuelle)."""
+    from app.core.formules import projets_en_lecture_seule
+
+    user = _utilisateur()
+    if not saas_actif() or user is None:
+        return True
+    return dataset_id not in projets_en_lecture_seule(user.id)
 
 
 def _peut_voir_espace(user, workspace_id: str) -> bool:

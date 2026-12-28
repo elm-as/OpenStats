@@ -4,6 +4,7 @@ Routes API pour la gestion des jobs asynchrones.
 
 from flask import request, jsonify
 from app.api.v1 import api_v1_bp
+from app.api.v1.erreurs import reponse_echec
 from app.services.job_service import submit_job, get_job, list_jobs, cancel_job
 from app.tasks import is_async_available
 
@@ -54,7 +55,7 @@ def submit_job_route():
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
 
 @api_v1_bp.route("/jobs/<job_id>", methods=["GET"])

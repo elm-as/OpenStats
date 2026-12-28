@@ -3,10 +3,11 @@ Nœuds de préparation — Typage, Nettoyage, Transformation, Calcul.
 """
 
 import json
-import tempfile
-import os
+import logging
 from app.services.dataset_service import dataset_manager
 from ._shared import _sanitize
+
+logger = logging.getLogger(__name__)
 
 def execute_typing(data, dataset_id):
     overrides = data.get("typeOverrides", {})
@@ -21,7 +22,7 @@ def execute_typing(data, dataset_id):
                 try:
                     dataset_manager.update_column_type(dataset_id, col, new_type)
                 except Exception as e:
-                    print(f"Warning: Failed to update type for {col}: {e}")
+                    logger.warning("Type non appliqué à %s : %s", col, e)
 
     raw_excluded = data.get("excludedColumns", "[]")
     if isinstance(raw_excluded, str):
@@ -37,7 +38,7 @@ def execute_typing(data, dataset_id):
         try:
             dataset_manager.set_excluded_columns(dataset_id, excluded)
         except Exception as e:
-            print(f"Warning: Failed to set excluded columns: {e}")
+            logger.warning("Colonnes non exclues : %s", e)
 
     ds = dataset_manager.get(dataset_id)
     if ds and ds.get("profile", {}).get("dictionary"):
@@ -134,14 +135,7 @@ def execute_transform(data, dataset_id):
         transforms = [{"column": c, "transform": act, "params": {}} for act in actions for c in cols]
         df_result, logs = apply_transforms_to_df(df, transforms)
 
-        fd, temp_path = tempfile.mkstemp(suffix=".parquet")
-        os.close(fd)
-        try:
-            df_result.to_parquet(temp_path)
-            new_dataset_id = dataset_manager.ingest(temp_path, name=f"Transformed_{dataset_id}")
-        finally:
-            if os.path.exists(temp_path):
-                os.unlink(temp_path)
+        new_dataset_id = dataset_manager.ingerer_derive(df_result, dataset_id, f"Transformed_{dataset_id}")
 
         return {
             "status": "success",
@@ -165,14 +159,7 @@ def execute_compute_variable(data, dataset_id):
     if not log["success"]:
         return {"status": "error", "error": log.get("error", "Erreur de calcul")}
 
-    fd, temp_path = tempfile.mkstemp(suffix=".parquet")
-    os.close(fd)
-    try:
-        df_result.to_parquet(temp_path)
-        new_dataset_id = dataset_manager.ingest(temp_path, name=f"Computed_{new_col}")
-    finally:
-        if os.path.exists(temp_path):
-            os.unlink(temp_path)
+    new_dataset_id = dataset_manager.ingerer_derive(df_result, dataset_id, f"Computed_{new_col}")
 
     return {
         "status": "success",

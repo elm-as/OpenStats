@@ -8,13 +8,20 @@ Côté serveur, Groq passe en premier parce que son offre gratuite couvre l'usag
 courant ; DeepSeek puis OpenAI ne servent que si aucune clé Groq n'est configurée.
 """
 
+import logging
 import os
 from dataclasses import dataclass
 from typing import Optional
 
-from openai import OpenAI, OpenAIError
+from openai import (
+    APIConnectionError, APITimeoutError, AuthenticationError, OpenAI, OpenAIError, RateLimitError,
+)
 
-_REQUEST_TIMEOUT_SECONDS = 60
+logger = logging.getLogger(__name__)
+
+# Le navigateur abandonne à 120 s : délai et nouvel essai compris, on répond avant.
+_REQUEST_TIMEOUT_SECONDS = 50
+_MAX_RETRIES = 1
 
 
 @dataclass(frozen=True)
@@ -115,17 +122,33 @@ def resolve_llm_provider(
     )
 
 
+def _explain_failure(error: OpenAIError, provider_name: str) -> str:
+    """Message pour l'utilisateur, selon ce qu'il peut faire."""
+    if isinstance(error, AuthenticationError):
+        return f"La clé IA {provider_name} est refusée. Vérifiez-la, ou créez-en une nouvelle."
+    if isinstance(error, RateLimitError):
+        return f"Le service IA {provider_name} est saturé ou le crédit est épuisé. Réessayez dans une minute."
+    if isinstance(error, APITimeoutError):
+        return "Le service IA met trop de temps à répondre. Réessayez, ou simplifiez la description."
+    if isinstance(error, APIConnectionError):
+        return "Le service IA est injoignable. Vérifiez la connexion Internet."
+    return f"Le service IA {provider_name} n'a pas pu traiter la demande. Réessayez."
+
+
 def request_chat_completion(provider: LlmProvider, messages: list) -> str:
     """Envoie une conversation au fournisseur et retourne le texte de la réponse."""
     client = OpenAI(
         api_key=provider.api_key,
         base_url=provider.base_url,
         timeout=_REQUEST_TIMEOUT_SECONDS,
+        max_retries=_MAX_RETRIES,
     )
     try:
         response = client.chat.completions.create(model=provider.model, messages=messages)
     except OpenAIError as error:
-        raise LlmRequestError(f"Échec de l'appel {provider.name} ({provider.model}) : {error}") from error
+        # Le texte du fournisseur peut contenir un extrait de la clé : il reste dans les journaux.
+        logger.warning("Appel IA %s (%s) en échec : %s", provider.name, provider.model, error)
+        raise LlmRequestError(_explain_failure(error, provider.name)) from error
 
     content = response.choices[0].message.content if response.choices else None
     if not content:

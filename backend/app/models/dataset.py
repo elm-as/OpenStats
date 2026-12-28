@@ -29,6 +29,9 @@ class Dataset(db.Model, TimestampMixin):
         db.String(8), db.ForeignKey("users.id", ondelete="SET NULL"), nullable=True,
     )
 
+    # Projet d'origine d'un jeu intermédiaire créé par un bloc du Flux ; vide pour un projet.
+    derive_de = db.Column(db.String(8), nullable=True, index=True)
+
     # Colonnes exclues et overrides de types (JSON)
     excluded_columns = db.Column(db.JSON, default=list)
     type_overrides = db.Column(db.JSON, default=dict)

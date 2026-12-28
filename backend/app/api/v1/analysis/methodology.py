@@ -18,6 +18,7 @@ from flask import Response, jsonify, request, stream_with_context
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.v1 import api_v1_bp
+from app.api.v1.erreurs import reponse_echec
 from app.api.v1.analysis.chart_data_builder import _sanitize_for_json
 from app.core.statistical_attempt import describe
 from app.services.dataset_service import dataset_manager
@@ -188,8 +189,7 @@ def apply_methodology(dataset_id: str):
         try:
             saved = _persist_version(dataset_id, working, applied, body.get("label"))
         except (SQLAlchemyError, OSError) as exc:
-            logger.exception("Enregistrement de la version impossible")
-            return jsonify({"error": f"Enregistrement impossible : {exc}"}), 500
+            return reponse_echec(exc, "Enregistrement impossible")
 
     return jsonify(_sanitize_for_json({
         "success": True,

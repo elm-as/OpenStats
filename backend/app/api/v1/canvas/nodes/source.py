@@ -13,11 +13,11 @@ def execute_dataset(data, dataset_id=None):
     
     ds = None
     if file_id:
-        from app.core.isolation import datasets_visibles, peut_voir_dataset
+        from app.core.isolation import peut_voir_dataset, projets_visibles
         ds = dataset_manager.get(file_id) if peut_voir_dataset(file_id) else None
         if ds is None:
             from app.models.dataset import Dataset
-            ds_obj = datasets_visibles().filter((Dataset.id == file_id) | (Dataset.name.ilike(f"%{file_id}%"))).first()
+            ds_obj = projets_visibles().filter((Dataset.id == file_id) | (Dataset.name.ilike(f"%{file_id}%"))).first()
             if ds_obj:
                 ds = dataset_manager.get(ds_obj.id)
                 file_id = ds_obj.id
@@ -25,8 +25,8 @@ def execute_dataset(data, dataset_id=None):
     if ds is None:
         # Fallback ultime : récupérer le dernier dataset importé
         from app.models.dataset import Dataset
-        from app.core.isolation import datasets_visibles
-        latest = datasets_visibles().order_by(Dataset.created_at.desc()).first()
+        from app.core.isolation import projets_visibles
+        latest = projets_visibles().order_by(Dataset.created_at.desc()).first()
         if latest:
             ds = dataset_manager.get(latest.id)
             file_id = latest.id

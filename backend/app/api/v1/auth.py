@@ -221,7 +221,7 @@ def espace_disque():
             "cle": lim["formule"],
             "nom": lim["nom"],
             "fin": abo.fin.isoformat() if abo else None,
-            "projets": Dataset.query.filter_by(uploaded_by=uid).count(),
+            "projets": Dataset.query.filter_by(uploaded_by=uid, derive_de=None).count(),
             "projets_max": lim["projets"],
             "fichier_max_mo": lim["fichier_mo"],
             "calculs_simultanes": lim["calculs_simultanes"],
@@ -285,11 +285,14 @@ def supprimer_compte():
     # avec lui) : on passe par delete_dataset pour effacer aussi les fichiers.
     espaces = [w.id for w in Workspace.query.filter_by(owner_id=user.id).all()]
     a_supprimer = Dataset.query.filter(
-        (Dataset.uploaded_by == user.id) | (Dataset.workspace_id.in_(espaces))
+        (Dataset.uploaded_by == user.id) | (Dataset.workspace_id.in_(espaces)),
+        Dataset.derive_de.is_(None),  # chaque projet emporte ses jeux dérivés
     ).all()
     for ds in a_supprimer:
         dataset_manager.delete_dataset(ds.id)
     UserScript.query.filter_by(user_id=user.id).delete()
+    from app.models.marketplace import MarketplaceItem
+    MarketplaceItem.query.filter_by(proprietaire_id=user.id).delete()
     from app.models.calcul import Calcul
     Calcul.query.filter_by(user_id=user.id).delete()
     from app.models.abonnement import Abonnement

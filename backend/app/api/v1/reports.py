@@ -7,6 +7,7 @@ from datetime import datetime
 
 from flask import request, jsonify, send_file
 from app.api.v1 import api_v1_bp
+from app.api.v1.erreurs import reponse_echec
 from app.services.dataset_service import dataset_manager
 from app.schemas import ReportSchema, validate_payload
 
@@ -35,7 +36,7 @@ def _send_report(dataset_id: str, fmt: str, title: str | None = None, figures: l
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
     except Exception as e:
-        return jsonify({"error": f"Erreur de génération du rapport : {e}"}), 500
+        return reponse_echec(e, "Erreur de génération du rapport")
     return send_file(path, as_attachment=True, download_name=filename, mimetype=mime)
 
 
@@ -107,7 +108,7 @@ def export_dataset(dataset_id, fmt):
             return _send_report(dataset_id, "html", data.get("title"))
 
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
 
 # ── Rapports professionnels (PDF/DOCX/PPTX) ──────────────────────────────
@@ -155,7 +156,7 @@ def professional_report(dataset_id, fmt):
     try:
         bundle = dataset_manager.get_export_bundle(dataset_id)
     except Exception as e:
-        return jsonify({"error": f"Erreur lors de la récupération des données: {str(e)}"}), 500
+        return reponse_echec(e, "Erreur lors de la récupération des données")
 
     analysis = bundle.get("analysis") or {}
     model_results = bundle.get("modeling") or {}
@@ -168,12 +169,12 @@ def professional_report(dataset_id, fmt):
         stored_profile = ds.get("profile") or {}
         profile = detect_dataset_profile(df, type_overrides=type_overrides, ds_profile=stored_profile)
     except Exception as e:
-        return jsonify({"error": f"Erreur lors de l'analyse du profil: {str(e)}"}), 500
+        return reponse_echec(e, "Erreur lors de l'analyse du profil")
 
     try:
         recipe = build_recipe(profile, df=df)
     except Exception as e:
-        return jsonify({"error": f"Erreur lors de la construction de la recette: {str(e)}"}), 500
+        return reponse_echec(e, "Erreur lors de la construction de la recette")
 
     all_ins = []
     try:
@@ -229,7 +230,7 @@ def professional_report(dataset_id, fmt):
             mime = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
             ext = "pptx"
     except Exception as e:
-        return jsonify({"error": f"Erreur génération {fmt}: {str(e)}"}), 500
+        return reponse_echec(e, f"Erreur de génération ({fmt})")
 
     from app.config import Config
     base_dir = os.path.join(Config.REPORTS_DIR, dataset_id)
@@ -258,7 +259,7 @@ def report_preview(dataset_id):
     except LookupError as e:
         return jsonify({"error": str(e)}), 404
     except Exception as e:
-        return jsonify({"error": f"Erreur de génération du rapport : {e}"}), 500
+        return reponse_echec(e, "Erreur de génération du rapport")
     return jsonify({
         "html": render_html(report),
         "title": report.title,

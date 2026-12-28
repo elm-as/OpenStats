@@ -4,6 +4,7 @@ Routes — Tests d'hypothèses, stationnarité et séries temporelles.
 
 from flask import request, jsonify
 from app.api.v1 import api_v1_bp
+from app.api.v1.erreurs import reponse_echec
 from app.services.dataset_service import dataset_manager
 from app.schemas import HypothesisTestSchema, TimeSeriesSchema, MultivariateTimeSeriesSchema, validate_payload
 
@@ -35,7 +36,7 @@ def run_stationarity(dataset_id):
         result["n_obs"] = int(len(series))
         return jsonify(result)
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
 
 @api_v1_bp.route("/datasets/<dataset_id>/analysis/test", methods=["POST"])
@@ -64,7 +65,7 @@ def run_test(dataset_id):
     except ValueError as e:
         return jsonify({"error": str(e)}), 404
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
 
 @api_v1_bp.route("/datasets/<dataset_id>/timeseries", methods=["POST"])
@@ -95,7 +96,7 @@ def run_timeseries(dataset_id):
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
 
 @api_v1_bp.route("/datasets/<dataset_id>/timeseries/multivariate", methods=["POST"])
@@ -149,7 +150,7 @@ def run_multivariate_timeseries(dataset_id):
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
 
 @api_v1_bp.route("/datasets/<dataset_id>/analysis/panel", methods=["POST"])
@@ -190,7 +191,7 @@ def run_panel_analysis(dataset_id):
             return jsonify(results), 400
         return jsonify(results)
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
 
 @api_v1_bp.route("/datasets/<dataset_id>/analysis/advanced", methods=["POST"])
@@ -223,7 +224,7 @@ def run_advanced_analysis(dataset_id):
     try:
         raw = executor(params, dataset_id)
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
     if isinstance(raw, dict) and raw.get("status") == "error":
         return jsonify({"error": raw.get("error") or raw.get("message") or "Erreur d'exécution"}), 400

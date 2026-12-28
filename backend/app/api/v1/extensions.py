@@ -1,17 +1,20 @@
 from flask import request, jsonify, g
 from app.api.v1 import api_v1_bp
+from app.api.v1.erreurs import reponse_echec
 from app.services.extension_service import extension_service
 from app.services.llm_provider import LlmRequestError
 from app.core.auth import login_required
 from app.extensions import limiter
+
+DESCRIPTION_MAX = 4000  # caractères envoyés au fournisseur IA
 
 @api_v1_bp.route("/extensions/generate", methods=["POST"])
 @login_required
 @limiter.limit("5 per minute")
 def generate_extension():
     """Génère un script d'extension via IA."""
-    data = request.get_json()
-    prompt = data.get("prompt")
+    data = request.get_json(silent=True) or {}
+    prompt = str(data.get("prompt") or "").strip()
     dataset_id = data.get("dataset_id")
 
     byok = {
@@ -21,6 +24,8 @@ def generate_extension():
 
     if not prompt or not dataset_id:
         return jsonify({"error": "prompt et dataset_id requis"}), 400
+    if len(prompt) > DESCRIPTION_MAX:
+        return jsonify({"error": f"Description trop longue : {DESCRIPTION_MAX} caractères au plus."}), 400
 
     try:
         result = extension_service.generate_script_from_prompt(prompt, dataset_id, byok=byok)
@@ -41,7 +46,7 @@ def get_extension_templates():
 @login_required
 def save_extension():
     """Sauvegarde une nouvelle extension."""
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
     name = data.get("name")
     code = data.get("code")
     description = data.get("description", "")
@@ -70,7 +75,7 @@ def list_extensions():
 @login_required
 def run_extension(script_id):
     """Exécute une extension sur un dataset."""
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
     dataset_id = data.get("dataset_id")
     params = data.get("params", {})
     
@@ -81,14 +86,14 @@ def run_extension(script_id):
         result = extension_service.execute_script(script_id, dataset_id, params)
         return jsonify(result)
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)
 
 @api_v1_bp.route("/extensions/run-code", methods=["POST"])
 @login_required
 @limiter.limit("10 per minute")
 def run_extension_code():
     """Exécute du code Python brut sur un dataset."""
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
     code = data.get("code")
     dataset_id = data.get("dataset_id")
     params = data.get("params", {})
@@ -100,4 +105,4 @@ def run_extension_code():
         result = extension_service.execute_raw_code(code, dataset_id, params)
         return jsonify(result)
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return reponse_echec(e)

@@ -8,6 +8,7 @@ import logging
 from flask import request, jsonify, send_file
 
 from app.api.v1 import api_v1_bp
+from app.api.v1.erreurs import reponse_echec
 from app.api.v1.canvas.graph import _topo_sort
 from app.services.dataset_service import dataset_manager
 
@@ -114,5 +115,4 @@ def generate_canvas_report():
         )
         return send_file(output_path, as_attachment=True, download_name=filename, mimetype=mime)
     except Exception as e:
-        logger.exception("Erreur lors de la génération du rapport Canvas")
-        return jsonify({"success": False, "error": str(e)}), 500
+        return reponse_echec(e)
