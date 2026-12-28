@@ -58,7 +58,22 @@ OpenStats is organised in five modules, always reachable from the left bar (Alt+
       <p align="center"><b>Report</b>: written report that follows the analyses you ran, with a live preview and PDF, Word or HTML export.</p>
     </td>
   </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/graphique.png" alt="Chart builder: twelve chart types, axes picked from your columns" />
+      <p align="center"><b>Charts</b>: twelve chart types built from your columns, then added to the report or exported as PNG, SVG or CSV.</p>
+    </td>
+    <td width="50%">
+      <img src="docs/images/graphique-sombre.png" alt="The same chart builder in dark theme" />
+      <p align="center"><b>Dark theme</b>: every screen exists in light and dark, switch with Ctrl+Shift+T.</p>
+    </td>
+  </tr>
 </table>
+
+<div align="center">
+  <img src="docs/images/telephone.png" alt="OpenStats on a phone: data, analyses and report" width="80%" />
+  <p><b>On a phone too</b>: navigation moves under the thumb and tables scroll inside their frame. Checked from 320 to 2560 px wide.</p>
+</div>
 
 ---
 
@@ -104,6 +119,8 @@ python scripts/build_installer.py --rebuild-backend
 # Run quality & test suites
 cd backend && python -m pytest tests -p no:qt -q
 cd frontend && npx tsc -b && npx vitest run
+# Browser checks (backend and frontend running): 17 screen sizes, charts, Flow, server outage
+cd frontend && npx playwright test e2e/tailles-ecran.spec.ts
 python scripts/check_line_counts.py   # ElmasCore strict <= 350 lines/file check
 ```
 
@@ -121,7 +138,7 @@ OpenStats explicitly documents both what is test-verified and what its boundarie
 | **Protected target variable** | Target column cannot be dropped during remediation or selection |
 | **Baseline comparison** | Every ML & forecasting score is benchmarked against a naïve reference |
 | **No swallowed errors** | 61 AST tests forbid bare `except Exception` in statistical engines (`statistical_attempt.py`) |
-| **Local execution boundary** | Custom Python node uses local `exec()`; designed for single-user desktop/local use, not public multi-tenant hosting |
+| **Local execution boundary** | Custom Python runs in a separate process with a module allowlist and a 30 s limit. It is refused on the online version, which has several accounts |
 | **Generated code parity** | Exported Python executes in subprocess tests across 26 node types (max numeric drift `8.88e-16`); R generator is structurally validated |
 
 ---

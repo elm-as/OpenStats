@@ -58,7 +58,22 @@ OpenStats tient en cinq modules, toujours accessibles depuis la barre de gauche 
       <p align="center"><b>Rapport</b> : rapport rédigé qui suit les analyses lancées, avec aperçu en direct et export PDF, Word ou HTML.</p>
     </td>
   </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/graphique.png" alt="Créateur de graphiques : douze types, axes choisis dans vos colonnes" />
+      <p align="center"><b>Graphiques</b> : douze types construits à partir de vos colonnes, à joindre au rapport ou à exporter en PNG, SVG ou CSV.</p>
+    </td>
+    <td width="50%">
+      <img src="docs/images/graphique-sombre.png" alt="Le même créateur de graphiques en thème sombre" />
+      <p align="center"><b>Thème sombre</b> : chaque écran existe en clair et en sombre, avec Ctrl+Shift+T pour basculer.</p>
+    </td>
+  </tr>
 </table>
+
+<div align="center">
+  <img src="docs/images/telephone.png" alt="OpenStats sur téléphone : données, analyses et rapport" width="80%" />
+  <p><b>Sur téléphone aussi</b> : la navigation passe sous le pouce et les tableaux défilent dans leur cadre. Vérifié de 320 à 2560 px de large.</p>
+</div>
 
 ---
 
@@ -104,6 +119,8 @@ python scripts/build_installer.py --rebuild-backend
 # Validation qualité & tests
 cd backend && python -m pytest tests -p no:qt -q
 cd frontend && npx tsc -b && npx vitest run
+# Contrôles dans le navigateur (backend et interface lancés) : 17 tailles d'écran, graphiques, Flux, panne du serveur
+cd frontend && npx playwright test e2e/tailles-ecran.spec.ts
 python scripts/check_line_counts.py   # Audit strict ElmasCore <= 350 lignes/fichier
 ```
 
@@ -121,7 +138,7 @@ OpenStats documente explicitement ce qui est vérifié par tests automatisés et
 | **Protection de la variable cible** | Garde-fou strict à la sélection et lors de l'application des remèdes |
 | **Comparaison à une référence naïve** | Aucun score ML ou prévisionniste n'est présenté sans sa baseline |
 | **Zéro erreur avalée** | 61 tests AST interdisent `except Exception` silencieux (`statistical_attempt.py`) |
-| **Périmètre d'exécution local** | Le nœud Python exécute en `exec()` local : conçu pour un poste individuel, non exposé en multi-tenant |
+| **Périmètre d'exécution local** | Le code Python tourne dans un processus séparé, avec une liste de modules autorisés et 30 s au plus. Il est refusé dans la version en ligne, qui a plusieurs comptes |
 | **Parité du code exporté** | Scripts Python exécutés en sous-processus sur 26 types de nœuds (écart max `8,88e-16`) ; R validé structurellement |
 
 ---
