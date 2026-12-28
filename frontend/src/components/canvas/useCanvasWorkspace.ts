@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import { Node, Edge } from '@xyflow/react';
+import { completerLien } from './liensFlux';
 
 export interface OpenStatsWorkspace {
   format: 'openstats_project';
@@ -102,7 +103,7 @@ export function useCanvasWorkspace(props: UseCanvasWorkspaceProps) {
         onTakeSnapshot?.();
 
         setNodes(data.graph.nodes);
-        setEdges(data.graph.edges);
+        setEdges(data.graph.edges.map(completerLien));
 
         if (data.pipelineResults && setPipelineResults) {
           setPipelineResults(data.pipelineResults);

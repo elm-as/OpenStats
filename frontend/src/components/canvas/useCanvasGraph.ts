@@ -15,6 +15,7 @@ import {
 } from './canvasSessionStore';
 import { useFluxProjet } from './useFluxProjet';
 import { resolveEdgeStyle } from './edgeStyle';
+import { completerLien } from './liensFlux';
 
 let idCounter = 1;
 const getNextId = () => `node_${idCounter++}`;
@@ -23,20 +24,11 @@ interface UseCanvasGraphProps {
   onResetPipeline: () => void;
 }
 
-/**
- * Les blocs exposent des ports nommés (« in », « out ») ; un lien de modèle
- * qui ne les désigne pas n'était pas toujours rattaché, et seuls certains
- * liens s'affichaient.
- */
-function withPorts(edge: Edge): Edge {
-  return { ...edge, sourceHandle: edge.sourceHandle ?? 'out', targetHandle: edge.targetHandle ?? 'in' };
-}
-
 export function useCanvasGraph({ onResetPipeline }: UseCanvasGraphProps) {
   const initialSnapshot = getCanvasSessionSnapshot();
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>(initialSnapshot.nodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(initialSnapshot.edges);
+  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(initialSnapshot.edges.map(completerLien));
   const [reactFlowInstance, setReactFlowInstance] = useState<any>(null);
   const [, setLastDroppedId] = useState<string | null>(null);
   const [searchParams] = useSearchParams();
@@ -126,7 +118,7 @@ export function useCanvasGraph({ onResetPipeline }: UseCanvasGraphProps) {
         getConnectedDatasetId,
       },
     }));
-    const importedEdges = (payload.edges || []).map((e: any) => ({
+    const importedEdges = (payload.edges || []).map((e: any) => completerLien({
       ...e,
       type: 'animatedDataEdge',
     }));
@@ -176,7 +168,7 @@ export function useCanvasGraph({ onResetPipeline }: UseCanvasGraphProps) {
               getConnectedDatasetId,
             },
           }));
-          const templateEdges = (payload.edges || []).map((e: any) => withPorts({
+          const templateEdges = (payload.edges || []).map((e: any) => completerLien({
             ...e,
             type: 'animatedDataEdge',
           }));
@@ -306,7 +298,7 @@ export function useCanvasGraph({ onResetPipeline }: UseCanvasGraphProps) {
       idCounter = maxId + 1;
 
       setNodes(injectedNodes);
-      setEdges(templateEdges.map(withPorts));
+      setEdges(templateEdges.map(completerLien));
       onResetPipeline();
     },
     [setNodes, setEdges, onNodeDataChange, onNodeDelete, getConnectedDatasetId, onResetPipeline]
