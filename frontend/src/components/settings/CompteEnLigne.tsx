@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Download } from 'lucide-react';
-import { buildApiHeaders, resolveApiV1Url } from '../../lib/apiBase';
+import { buildApiHeaders, resolveApiV1Url, setAuthToken } from '../../lib/apiBase';
 import { logout } from '../../lib/saas';
 import { useGetEspaceQuery } from '../../store/endpoints/compteEndpoints';
 import { enDuree } from '../compte/CompteurFormule';
@@ -21,7 +21,10 @@ function MotDePasse({ aMotDePasse }: { aMotDePasse: boolean }) {
       body: JSON.stringify({ actuel, nouveau }),
     }).catch(() => null);
     if (rep?.ok) {
-      setMessage({ ok: true, texte: 'Mot de passe enregistré.' });
+      // L'ancien jeton ne marche plus : sans le nouveau, cet appareil serait déconnecté aussi.
+      const { token } = await rep.json().catch(() => ({ token: null }));
+      if (token) setAuthToken(token);
+      setMessage({ ok: true, texte: 'Mot de passe enregistré. Vos autres appareils sont déconnectés.' });
       setActuel(''); setNouveau(''); setOuvert(false);
       return;
     }

@@ -62,7 +62,7 @@ def _hacher_code(email: str, code: str) -> str:
 def _session(user: User):
     user.update_last_login()
     db.session.commit()
-    return jsonify({"token": creer_jeton(user.id), "user": user.to_dict()})
+    return jsonify({"token": creer_jeton(user), "user": user.to_dict()})
 
 
 def _nouvel_id(modele) -> str:
@@ -234,7 +234,9 @@ def espace_disque():
 @login_required
 @limiter.limit("10 per hour", key_func=par_compte)
 def changer_mot_de_passe():
-    """Change le mot de passe (ou en crée un pour un compte ouvert par code e-mail)."""
+    """Change le mot de passe (ou en crée un pour un compte ouvert par code e-mail).
+
+    Les autres appareils sont déconnectés ; celui-ci reçoit un nouveau jeton."""
     user = g.current_user
     data = request.get_json(silent=True) or {}
     actuel = str(data.get("actuel") or "")
@@ -245,7 +247,7 @@ def changer_mot_de_passe():
         return jsonify({"error": f"Le nouveau mot de passe doit compter au moins {MOT_DE_PASSE_MIN} caractères."}), 400
     user.password_hash = generate_password_hash(nouveau)
     db.session.commit()
-    return jsonify({"ok": True})
+    return jsonify({"ok": True, "token": creer_jeton(user)})
 
 
 @api_v1_bp.route("/auth/me/export", methods=["GET"])
