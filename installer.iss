@@ -4,7 +4,7 @@
 
 #define MyAppName "OpenStats"
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.0-rc.4"
+  #define MyAppVersion "1.0.0-rc.5"
 #endif
 #define MyAppPublisher "ElmasCore"
 #define MyAppURL "https://openstats.elmas.solutions"
