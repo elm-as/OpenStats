@@ -77,8 +77,11 @@ def ajuster_modele_comptage(
     """
     import statsmodels.api as sm
 
+    if exposure_col == target_col:
+        return {"status": "error", "error": "L'exposition doit être une autre colonne que le comptage"}
     colonnes = [target_col] + [c for c in covariates if c != target_col]
-    if exposure_col:
+    # L'exposition peut aussi être une covariable : la colonne n'est prise qu'une fois.
+    if exposure_col and exposure_col not in colonnes:
         colonnes.append(exposure_col)
     donnees = df[colonnes].dropna()
 

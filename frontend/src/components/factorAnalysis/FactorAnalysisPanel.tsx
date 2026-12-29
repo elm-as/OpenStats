@@ -1,3 +1,4 @@
+import { extractErrorMessage } from '../ui/errorMessage';
 import { useState } from 'react';
 import { useRunPCAMutation, useRunCAMutation, useRunMCAMutation } from '../../store/api';
 import type { DataCapabilities, PCAResult, CAResult, MCAResult } from '../../types';
@@ -69,7 +70,7 @@ export default function FactorAnalysisPanel(props: Props) {
         setMcaResult(await runMCA({ id: datasetId, columns: cols, n_components: nComponents }).unwrap());
       }
     } catch (err: any) {
-      setError(err?.data?.error || err?.message || 'Erreur inconnue');
+      setError(extractErrorMessage(err));
     }
   };
 

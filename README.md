@@ -139,7 +139,7 @@ OpenStats explicitly documents both what is test-verified and what its boundarie
 | **Baseline comparison** | Every ML & forecasting score is benchmarked against a naïve reference |
 | **No swallowed errors** | 61 AST tests forbid bare `except Exception` in statistical engines (`statistical_attempt.py`) |
 | **Local execution boundary** | Custom Python runs in a separate process with a module allowlist and a 30 s limit. It is refused on the online version, which has several accounts |
-| **Generated code parity** | Exported Python executes in subprocess tests across 26 node types (max numeric drift `8.88e-16`); R generator is structurally validated |
+| **Generated code parity** | Exported Python embeds the app's own engine code: every analysis block is run in the app and in its script, then compared figure by figure. R is handwritten and compared on 22 cases; blocks R cannot match (Isolation Forest, t-SNE, GARCH, DBSCAN, simulation) say so in the script |
 
 ---
 

@@ -9,6 +9,7 @@ syntaxe generees par interpolation).
 import pytest
 
 from app.core.code_generation.python_nodes import SUPPORTED_NODE_TYPES as PY_NODES
+from app.core.code_generation.r_nodes_effets import SEULEMENT_PYTHON
 from app.core.code_generation.r_nodes import SUPPORTED_NODE_TYPES as R_NODES
 from app.core.code_generation.r_script import generate_r_script
 
@@ -35,6 +36,8 @@ PARAMS = {
     "chart": {"x_col": "date", "y_cols": ["y"], "chart_type": "line"},
     "sql": {"query": "SELECT * FROM df WHERE y > 0"},
     "output": {"format": "csv"},
+    "computeVariable": {"newColumn": "double", "formula": "y * 2"},
+    "quantileRegression": {"targetCol": "y", "featureCols": "x1,x2"},
 }
 
 # Le noeud Python est volontairement non traduit : son code ne peut pas etre
@@ -77,7 +80,7 @@ def _balanced(code: str) -> bool:
     return all(value == 0 for value in depth.values())
 
 
-@pytest.mark.parametrize("node_type", sorted(set(R_NODES) - DELIBERATELY_UNSUPPORTED))
+@pytest.mark.parametrize("node_type", sorted(set(R_NODES) - DELIBERATELY_UNSUPPORTED - set(SEULEMENT_PYTHON)))
 def test_every_node_is_translated(node_type):
     """Aucun noeud ne doit rester sans traduction R."""
     result = _script(node_type)
@@ -129,8 +132,8 @@ def test_node_packages_are_emitted():
                                ("survival", "library(survival)"),
                                ("timeseries", "series_temporelles <- function"),
                                ("multivariateTimeseries", "retard_bic <- function"),
-                               ("pca", "library(FactoMineR)"),
-                               ("vif", "library(car)"),
+                               ("quantileRegression", "library(quantreg)"),
+                               ("hierarchicalClustering", "library(cluster)"),
                                ("cointegration", "library(urca)"),
                                ("testStationarity", "adf_mackinnon <- function")):
         code = _script(node_type).code
@@ -169,11 +172,11 @@ def test_execution_follows_graph_not_input_order():
 def test_cleaning_honours_declared_actions():
     """Seules les actions demandees doivent apparaitre."""
     minimal = _script("cleaning", {"actions": ["remove_duplicates"]}).code
-    assert "distinct(df)" in minimal
+    assert "duplicated(df" in minimal
     assert "median(" not in minimal        # pas d'imputation non demandee
 
     full = _script("cleaning", PARAMS["cleaning"]).code
-    assert "distinct(df)" in full
+    assert "duplicated(df" in full
     assert "median(" in full
 
 
@@ -190,3 +193,12 @@ def test_robust_errors_are_propagated_to_the_model():
     code = _script("regression", {"targetCol": "y", "robust_se": True}).code
     assert "vcovHC" in code
     assert "library(sandwich)" in code
+
+
+def test_un_fichier_sans_information_de_lecture_reste_lisible():
+    """Un Flux exporté sans fichier importé donnait une erreur 500 en R."""
+    nodes = [{"id": "a", "type": "descriptiveNumeric", "data": {}}]
+    for lecture in (None, {}, {"jeu": {}, "exclues": [], "types": {}, "modifie": False}):
+        assert "readr::read_csv(" in generate_r_script(nodes, [], "jeu.csv", lecture=lecture).code
+    virgule = generate_r_script(nodes, [], "jeu.csv", lecture={"separateur": ";"}).code
+    assert "readr::read_delim(" in virgule

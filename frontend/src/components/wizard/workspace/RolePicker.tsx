@@ -54,13 +54,14 @@ interface RoleProps {
 export function RoleSlot({ label, need, options, selected, multiple, optional, capabilities, libelles, onChange }: RoleProps) {
   const texte = (option: string) => libelles?.[option] ?? option;
   // Une fois le rôle rempli, la liste se replie : la colonne reste courte.
+  // À choix multiple, elle reste ouverte : il faut encore ajouter des variables.
   const [editing, setEditing] = useState(false);
   const open = editing || (selected.length === 0 && !optional);
   const toggle = (option: string) => {
     if (selected.includes(option)) onChange(selected.filter(s => s !== option));
     else {
       onChange(multiple ? [...selected, option] : [option]);
-      if (!multiple) setEditing(false);
+      setEditing(multiple);
     }
   };
 

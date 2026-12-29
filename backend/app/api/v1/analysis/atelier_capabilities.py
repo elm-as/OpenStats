@@ -8,6 +8,10 @@ from __future__ import annotations
 
 from typing import Any
 
+import pandas as pd
+
+from app.core.count_models import est_comptage
+
 # Cles executables par la route /analysis/advanced, en plus des analyses avancees.
 CLES_ATELIER = (
     "bootstrap", "outliers", "testNormality", "chowTest", "granger", "cointegration",
@@ -42,9 +46,12 @@ def _entree(key, label, description, category, icon, ok, requires, fields):
 
 def build_atelier_capabilities(
     numeric_cols: list[str], temporal_cols: list[str], all_cols: list[str], grouping_cols: list[str],
+    df: pd.DataFrame,
 ) -> list[dict[str, Any]]:
     """Construit les capacites des analyses de l'Atelier absentes d'Analyser."""
     n_num = len(numeric_cols)
+    # Le modèle refuse le reste : autant ne pas le proposer.
+    comptages = [c for c in numeric_cols if c in df.columns and est_comptage(df[c], c)]
     a_date = len(temporal_cols) >= 1
     return [
         _entree("bootstrap", "Intervalle de confiance (bootstrap)",
@@ -103,11 +110,12 @@ def build_atelier_capabilities(
         _entree("explainability", "Explication du modèle (SHAP)",
                 "Quelles variables pèsent le plus dans les prédictions ?",
                 "modeling", "sparkles", n_num >= 2, "2 variables",
-                [_champ("targetCol", "Variable cible", all_cols)]),
+                [_champ("targetCol", "Variable cible", [c for c in all_cols if c not in temporal_cols])]),
         _entree("countModel", "Modèle de comptage (Poisson)",
                 "Expliquer un nombre d'événements, avec binomiale négative si surdispersion",
-                "modeling", "trending_up", n_num >= 2, "1 comptage et 1 variable explicative",
-                [_champ("targetCol", "Variable de comptage", numeric_cols),
+                "modeling", "trending_up", n_num >= 2 and len(comptages) >= 1,
+                "1 variable de comptage (entiers positifs) et 1 variable explicative",
+                [_champ("targetCol", "Variable de comptage", comptages),
                  _champ("covariates", "Variables explicatives", numeric_cols, multi=True, optional=True),
                  _champ("exposureCol", "Exposition", numeric_cols, optional=True)]),
         _entree("clustering", "Groupes automatiques",

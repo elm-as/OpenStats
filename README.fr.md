@@ -139,7 +139,7 @@ OpenStats documente explicitement ce qui est vérifié par tests automatisés et
 | **Comparaison à une référence naïve** | Aucun score ML ou prévisionniste n'est présenté sans sa baseline |
 | **Zéro erreur avalée** | 61 tests AST interdisent `except Exception` silencieux (`statistical_attempt.py`) |
 | **Périmètre d'exécution local** | Le code Python tourne dans un processus séparé, avec une liste de modules autorisés et 30 s au plus. Il est refusé dans la version en ligne, qui a plusieurs comptes |
-| **Parité du code exporté** | Scripts Python exécutés en sous-processus sur 26 types de nœuds (écart max `8,88e-16`) ; R validé structurellement |
+| **Parité du code exporté** | Le script Python embarque le code même du moteur : chaque bloc d'analyse est lancé dans l'application et dans son script, puis comparé chiffre par chiffre. R est écrit à la main et comparé sur 22 cas ; les blocs que R ne peut pas égaler (Isolation Forest, t-SNE, GARCH, DBSCAN, simulation) le disent dans le script |
 
 ---
 

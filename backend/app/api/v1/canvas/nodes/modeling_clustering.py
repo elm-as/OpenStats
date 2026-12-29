@@ -57,7 +57,7 @@ def execute_clustering(data: dict[str, Any], dataset_id: str) -> dict[str, Any]:
             if len(set(labels)) < 2:
                 continue
             try:
-                s = silhouette_score(X, labels, sample_size=min(500, len(X)))
+                s = silhouette_score(X, labels, sample_size=min(500, len(X)), random_state=42)
                 if s > best_score:
                     best_k, best_score = k, s
                     best_labels = labels
@@ -87,7 +87,7 @@ def execute_clustering(data: dict[str, Any], dataset_id: str) -> dict[str, Any]:
             return {"status": "error", "error": "Aucun mélange gaussien n'a convergé"}
         labels = meilleur_modele.predict(X)
         try:
-            silhouette = float(silhouette_score(X, labels, sample_size=min(500, len(X))))
+            silhouette = float(silhouette_score(X, labels, sample_size=min(500, len(X)), random_state=42))
         except Exception:
             silhouette = 0.0
         result = {
@@ -116,7 +116,7 @@ def execute_clustering(data: dict[str, Any], dataset_id: str) -> dict[str, Any]:
             if len(set(labels)) < 2:
                 continue
             try:
-                s = silhouette_score(X, labels, sample_size=min(500, len(X)))
+                s = silhouette_score(X, labels, sample_size=min(500, len(X)), random_state=42)
                 if s > best_score:
                     best_k, best_score = k, s
                     best_labels = labels

@@ -56,7 +56,7 @@ export function StationarityBadge(props: {
             <thead>
               <tr>
                 <th>Variable</th>
-                <th>Ordre d’intégration</th>
+                <th title="Ordre d’intégration">Ordre</th>
                 <th className="ui-th-num">p (ADF)</th>
               </tr>
             </thead>

@@ -13,6 +13,7 @@ from copy import deepcopy
 
 
 from app.core.cleaning_base import CleaningStep, protected_columns
+from app.core.cleaning_columns import ColumnFilterStep
 from app.core.cleaning_outliers import OutlierStep
 from app.core.cleaning_row_checks import RowChecksStep
 
@@ -255,6 +256,7 @@ STEP_REGISTRY = {
     "deduplication": DeduplicationStep,
     "missing_values": MissingValuesStep,
     "outliers": OutlierStep,
+    "columns": ColumnFilterStep,
     "normalization": NormalizationStep,
     "encoding": EncodingStep,
 }

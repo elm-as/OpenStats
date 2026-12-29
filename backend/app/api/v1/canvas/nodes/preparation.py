@@ -59,6 +59,11 @@ def _build_cleaning_pipeline_from_actions(actions):
     pipeline = []
     if "drop_duplicates" in actions:
         pipeline.append({"step": "deduplication", "config": {}})
+    # Avant l'imputation : une colonne presque vide se retire, elle ne se remplit pas.
+    if "drop_high_missing" in actions or "drop_near_constant" in actions:
+        pipeline.append({"step": "columns", "config": {
+            "max_missing": 0.5 if "drop_high_missing" in actions else None,
+            "near_constant": "drop_near_constant" in actions}})
     na_action = None
     for a in actions:
         if a.startswith("fill_") or a == "drop_nulls":
@@ -73,8 +78,9 @@ def _build_cleaning_pipeline_from_actions(actions):
             pipeline.append({"step": "missing_values", "config": {"default_strategy": "median"}})
         elif na_action == "fill_knn":
             pipeline.append({"step": "missing_values", "config": {"default_strategy": "knn"}})
-    if "drop_high_missing" in actions or "drop_near_constant" in actions:
-        pipeline.append({"step": "outliers", "config": {"method": "iqr", "treatment": "cap", "threshold": 1.5}})
+    if "iqr_clipping" in actions or "winsorize_1_99" in actions:
+        methode = "iqr" if "iqr_clipping" in actions else "percentile"
+        pipeline.append({"step": "outliers", "config": {"method": methode, "treatment": "cap", "threshold": 1.5}})
     return pipeline
 
 

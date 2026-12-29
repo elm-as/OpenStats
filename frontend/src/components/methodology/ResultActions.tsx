@@ -74,6 +74,7 @@ export default function ResultActions({ datasetId, datasetName, result }: Props)
         language,
         dataset_name: datasetName ?? 'dataset.csv',
         dataset_id: datasetId,
+        origin: 'methodology',
       });
 
       const spec = LANGUAGES.find(l => l.key === language)!;

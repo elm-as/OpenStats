@@ -309,7 +309,9 @@ function DnDFlow() {
           nodeTitle={selectedResultNode?.title || ''}
           nodeType={selectedResultNode?.type || ''}
           resultData={selectedResultNode?.result}
+          nodeId={selectedResultNode?.id}
           nodes={graph.nodes}
+          edges={graph.edges}
           pipelineResults={pipeline.pipelineResults}
         />
 

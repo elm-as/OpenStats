@@ -22,6 +22,7 @@ from app.core.auto_pipeline.reporting import (
     _collect_pipeline_insights,
     _get_step_output,
 )
+from app.core.timeseries.series_preparation import _series_alignees
 
 logger = logging.getLogger(__name__)
 
@@ -292,8 +293,6 @@ def _dispatch(step: PipelineStep, df: pd.DataFrame, ctx: dict[str, Any]) -> Any:
     raise ValueError(f"Opération inconnue : {op}")
 
 
-
-
 def _exec_clean(df: pd.DataFrame, params: dict[str, Any]) -> dict[str, Any]:
     """Exécute les actions de cleaning sur le DataFrame."""
     actions = params.get("actions", [])
@@ -339,19 +338,3 @@ def _exec_clean(df: pd.DataFrame, params: dict[str, Any]) -> dict[str, Any]:
     summary["after_cols"] = cleaned.shape[1]
     summary["df"] = cleaned  # retourné pour mutation downstream
     return summary
-
-
-def _series_alignees(df: pd.DataFrame, params: dict[str, Any]) -> pd.DataFrame:
-    """Séries numériques triées par date, sans la colonne de temps.
-
-    Même préparation que la prévision et le VAR : tri par date, une ligne par
-    date, valeur manquante remplacée par la précédente. Sans colonne de date,
-    l'ordre du fichier est gardé.
-    """
-    date_col = params.get("date_col")
-    cols = params.get("columns") or list(df.select_dtypes(include="number").columns)
-    cols = [c for c in cols if c != date_col and c in df.columns]
-    if date_col and date_col in df.columns:
-        from app.core.timeseries.series_preparation import _prepare_multivariate
-        return _prepare_multivariate(df, date_col, cols)
-    return df[cols].apply(pd.to_numeric, errors="coerce")

@@ -308,6 +308,9 @@ def fit_prophet(
             freq = 'D'
             
         future = model.make_future_dataframe(periods=forecast_steps, freq=freq)
+        # Les bornes de Prophet sont tirées au hasard : sans graine, elles
+        # changeaient à chaque lancement et différaient du script exporté.
+        np.random.seed(42)
         forecast = model.predict(future)
 
         future_forecast = forecast.tail(forecast_steps)

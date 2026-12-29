@@ -1,3 +1,4 @@
+import { extractErrorMessage } from '../ui/errorMessage';
 import { useSyncExternalStore } from 'react';
 import {
   useRunAnalysisMutation,
@@ -144,7 +145,7 @@ export function useAnalysisExecutor(datasetId: string) {
     try {
       suite = { ...SANS_RESULTAT, ...(await calculer(opts)) };
     } catch (err: any) {
-      suite = { error: err?.data?.error || err?.message || 'Erreur inconnue' };
+      suite = { error: extractErrorMessage(err) };
     }
     // Une autre analyse a été ouverte entre-temps : ce résultat n'est plus attendu.
     if (getWizardSnapshot(datasetId).runId !== runId) return;

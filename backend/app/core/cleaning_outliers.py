@@ -21,7 +21,7 @@ class OutlierStep(CleaningStep):
     def apply(self, df: pd.DataFrame, config: dict) -> tuple[pd.DataFrame, dict]:
         """
         config: {
-            "method": "iqr" | "zscore" | "isolation_forest",
+            "method": "iqr" | "percentile" (1 % - 99 %) | "zscore" | "isolation_forest",
             "treatment": "remove" | "cap" | "log" | "flag",
             "threshold": 1.5 (pour IQR) ou 3.0 (pour Z-score),
             "columns": ["col1", "col2"] | null (toutes numériques)
@@ -71,6 +71,8 @@ class OutlierStep(CleaningStep):
             q3 = series.quantile(0.75)
             iqr = q3 - q1
             return (series < q1 - threshold * iqr) | (series > q3 + threshold * iqr)
+        elif method == "percentile":
+            return (series < series.quantile(0.01)) | (series > series.quantile(0.99))
         elif method == "zscore":
             mean = series.mean()
             std = series.std()

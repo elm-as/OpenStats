@@ -101,6 +101,8 @@ def build_canvas(result: dict[str, Any], dataset_id: str | None = None,
         previous = node["id"]
         column += 1
 
+    observees = previous  # descriptives, corrélations et VIF sont calculés avant les corrections
+
     # ── Corrections retenues par la boucle ──
     correction = stages.get("correction", {}).get("data", {}) or {}
     kept_remedies: list[dict[str, Any]] = []
@@ -149,7 +151,7 @@ def build_canvas(result: dict[str, Any], dataset_id: str | None = None,
             continue
         node = _node(f"n_{key}", spec["type"], spec["label"], {}, column, row)
         nodes.append(node)
-        edges.append({"id": f"e_{prepared}_{node['id']}", "source": prepared, "target": node["id"]})
+        edges.append({"id": f"e_{observees}_{node['id']}", "source": observees, "target": node["id"]})
         analysis_ids.append(node["id"])
         row += 1
 
@@ -157,7 +159,7 @@ def build_canvas(result: dict[str, Any], dataset_id: str | None = None,
     if diagnostics and diagnostics.get("status") == "success":
         node = _node("n_vif", "vif", "Diagnostic de colinéarité", {}, column, row)
         nodes.append(node)
-        edges.append({"id": f"e_{prepared}_{node['id']}", "source": prepared, "target": node["id"]})
+        edges.append({"id": f"e_{observees}_{node['id']}", "source": observees, "target": node["id"]})
         analysis_ids.append(node["id"])
         row += 1
 

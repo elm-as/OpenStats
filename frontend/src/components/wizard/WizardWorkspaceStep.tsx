@@ -29,8 +29,12 @@ interface Props extends Omit<ResultProps, 'capabilities'> {
 /** Premier réglage obligatoire encore vide, pour guider l'utilisateur. */
 function missingField(analysis: AnalysisCapability, values: Record<string, string>): string | null {
   if (analysis.key.startsWith('modeling_') && !values.target_column) return 'la variable à prédire';
-  const field = (analysis.config_fields ?? []).find(f => !f.optional && !values[f.key]);
-  return field ? field.label.toLowerCase() : null;
+  const requis = (analysis.config_fields ?? []).filter(f => !f.optional);
+  const vide = requis.find(f => !values[f.key]);
+  if (vide) return vide.label.toLowerCase();
+  // Un choix multiple obligatoire compare des variables entre elles : il en faut au moins deux.
+  const seul = requis.find(f => f.type === 'multiselect' && values[f.key].split(',').filter(Boolean).length < 2);
+  return seul ? `une deuxième variable (${seul.label.toLowerCase()})` : null;
 }
 
 /**

@@ -67,24 +67,6 @@ def emit_chart(params: dict[str, Any]) -> CodeBlock:
     )
 
 
-def emit_insights(params: dict[str, Any]) -> CodeBlock:
-    return CodeBlock(
-        imports=[PANDAS],
-        body=[
-            "# Synthese : reperes descriptifs et correlations dominantes",
-            "print(df.describe(include='all').T)",
-            "_num = df.select_dtypes(include='number')",
-            "if _num.shape[1] >= 2:",
-            (
-                "    _c ="
-                " _num.corr().abs().unstack().sort_values(ascending=False)"
-            ),
-            "    _c = _c[_c < 0.999].drop_duplicates()",
-            "    print('Liaisons les plus fortes :'); print(_c.head(10))",
-        ],
-    )
-
-
 def emit_output(params: dict[str, Any]) -> CodeBlock:
     fmt = str(params.get("format", "csv")).lower()
     if fmt in ("pdf", "docx", "pptx"):

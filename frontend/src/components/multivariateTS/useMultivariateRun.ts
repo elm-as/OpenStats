@@ -1,3 +1,4 @@
+import { extractErrorMessage } from '../ui/errorMessage';
 import { useState, useMemo } from 'react';
 import { useRunMultivariateTimeSeriesMutation } from '../../store/api';
 import type { MultivariateTimeSeriesResults } from '../../types';
@@ -81,7 +82,7 @@ export function useMultivariateRun(opts: UseMultivariateRunOptions) {
       if (overrides?.var_trend) setVarTrend(overrides.var_trend);
       if (overrides?.forced_model) setForcedModel(overrides.forced_model);
     } catch (err: any) {
-      setError(err?.data?.error || err?.message || 'Erreur inconnue');
+      setError(extractErrorMessage(err));
     }
   };
 

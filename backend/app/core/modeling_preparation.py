@@ -14,6 +14,9 @@ from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 from app.core.auto_pipeline.heuristics import _is_id_like, _is_temporal
 
+# Au-delà, une cible texte est une date ou un libellé libre, pas une catégorie à prédire.
+MODALITES_MAX = 50
+
 
 def detect_task_type(
     y: pd.Series,
@@ -229,6 +232,12 @@ def prepare_data(
             f"La modélisation requiert au moins 2 modalités distinctes."
         )
     resolved_task_type = detect_task_type(y, user_override=user_override, explicit_task=task_type)
+
+    if resolved_task_type == "classification" and y.nunique() > MODALITES_MAX:
+        raise ValueError(
+            f"La colonne cible '{target_col}' contient {y.nunique()} valeurs différentes : c'est trop pour prédire "
+            f"une catégorie ({MODALITES_MAX} au plus). Choisissez une autre cible ou regroupez ses valeurs."
+        )
 
     use_time_split = chosen_time_col is not None
 

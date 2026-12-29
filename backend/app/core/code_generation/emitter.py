@@ -21,6 +21,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Iterable
 
+from app.core.code_generation.branches import suivre_branches
+
 
 @dataclass
 class CodeBlock:
@@ -30,6 +32,8 @@ class CodeBlock:
     imports: list[str] = field(default_factory=list)
     supported: bool = True
     note: str = ""
+    # Fonctions de l'application a embarquer : (module, nom). Python seulement.
+    moteur: list[tuple[str, str]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         if isinstance(self.body, str):            # tolerance d'ecriture
@@ -170,6 +174,7 @@ def assemble(
     footer: list[str],
     comment: str = "#",
     strict: bool = False,
+    embarquer=None,             # (blocs) -> (imports, code) place avant les etapes
 ) -> Assembled:
     """Assemble un script complet a partir des blocs produits par chaque noeud."""
     ordered = topological_order(nodes, edges)
@@ -192,6 +197,8 @@ def assemble(
     unsupported: list[str] = []
     notes: list[str] = []
     step = 0
+    blocs: list[tuple[str, CodeBlock]] = []
+    ordre: list[tuple[str, str]] = []
 
     for node in ordered:
         node_type, params, label = node_identity(node)
@@ -208,13 +215,23 @@ def assemble(
 
         add_imports(block.imports)
         step += 1
-        rule = comment + " " + "-" * 66
-        body.extend([rule, f"{comment} Etape {step} : {label} ({node_type})", rule])
-        body.extend(block.body)
-        body.append("")
+        blocs.append((f"{comment} Etape {step} : {label} ({node_type})", block))
+        ordre.append((str(node.get("id") or f"etape{step}"), node_type))
+
+    code_moteur: list[str] = []
+    if embarquer is not None:
+        imports_moteur, code_moteur = embarquer([load_block, *(b for _, b in blocs)])
+        add_imports(imports_moteur)
+    rule = comment + " " + "-" * 66
+    depart, branches = suivre_branches(ordre, edges, "python" if embarquer else "r")
+    load_block.body += depart
+    for (titre, block), (avant, apres) in zip(blocs, branches):
+        body.extend([rule, titre, rule, *avant, *block.body, *apres, ""])
+    # Python exige cet import avant tous les autres.
+    imports.sort(key=lambda i: not i.startswith("from __future__"))
 
     if strict and unsupported:
         raise UnsupportedNodeError(unsupported, comment)
 
-    parts = list(header) + imports + [""] + load_block.body + [""] + body + list(footer)
+    parts = list(header) + imports + [""] + code_moteur + [""] + load_block.body + [""] + body + list(footer)
     return Assembled(code="\n".join(parts), unsupported=unsupported, notes=notes)

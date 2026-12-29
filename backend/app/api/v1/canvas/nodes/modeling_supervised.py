@@ -155,6 +155,9 @@ def _explain_reference(df, target: str) -> tuple[dict[str, Any], str]:
     y = df.loc[X.index, target]
     keep = y.notna()
     X, y = X[keep], y[keep]
+    if y.nunique() > 10 and not pd.api.types.is_numeric_dtype(y):
+        raise ValueError(f"'{target}' contient trop de valeurs différentes pour être une cible : "
+                         "choisissez un nombre ou une catégorie de 10 modalités au plus")
     qualitative = not pd.api.types.is_float_dtype(y) and y.nunique() <= 10
     forest = (RandomForestClassifier if qualitative else RandomForestRegressor)(n_estimators=30, random_state=42)
     forest.fit(X, y)

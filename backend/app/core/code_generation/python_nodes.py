@@ -3,14 +3,16 @@ Traduction des noeuds du canvas en blocs de code Python.
 
 Point d'entree unifie : chaque bloc declare ses imports et ses instructions Python
 en s'appuyant sur les modules specialises :
-- python_nodes_prep : typage, nettoyage, transformations
-- python_nodes_analysis : statistiques descriptives, correlations, VIF, modelisation et explicabilite
-- python_nodes_econometrics : tests de stationnarite, cointegration, series temporelles, causalite
+- python_nodes_moteur : analyses, rejouees par le code meme de l'application
+- python_nodes_modeles : regression et classification, modele retenu par l'application
+- python_nodes_analysis : modele de reference quand le bloc n'a pas ete execute
+- python_nodes_prep : typage, nettoyage, transformations d'une recette
 - python_node_builders : SQL DuckDB, blocs Python personnalises, visualisations et exports
 """
 
 from __future__ import annotations
 
+from functools import partial
 from typing import Any
 
 from app.core.code_generation.emitter import CodeBlock, py_literal
@@ -22,28 +24,20 @@ from app.core.code_generation.python_nodes_prep import (
 )
 from app.core.code_generation.python_nodes_analysis import (
     emit_classification,
-    emit_cluster,
-    emit_correlation,
-    emit_descriptive_categorical,
-    emit_descriptive_numeric,
-    emit_explainability,
-    emit_manifold,
-    emit_pca,
     emit_regression,
-    emit_vif,
 )
-from app.core.code_generation.python_nodes_econometrics import (
-    emit_causal,
-    emit_cointegration,
-    emit_hypothesis,
-    emit_multivariate_timeseries,
-    emit_stationarity,
-    emit_survival,
-    emit_timeseries,
+from app.core.code_generation.python_nodes_modeles import emit_importances, emit_modele_retenu
+from app.core.code_generation.python_nodes_moteur import (
+    ETAPES_AUTO,
+    EXECUTEURS,
+    emit_correlation,
+    emit_descriptives,
+    emit_etape_auto,
+    emit_executeur,
+    emit_vif,
 )
 from app.core.code_generation.python_node_builders import (
     emit_chart,
-    emit_insights,
     emit_output,
     emit_python,
     emit_sql,
@@ -73,6 +67,11 @@ def _nombres_ecrits(lecture: dict[str, Any]) -> list[str]:
     ]
 
 
+_TYPAGE = ("app.core.statistical_types", "apply_type_overrides_to_dataframe")
+AVERTISSEMENT_MODIFIE = ("ATTENTION : ce jeu a été nettoyé dans l'application, ce script lit le fichier d'origine. "
+                         "Pour les mêmes chiffres, exportez les données depuis l'écran Données et chargez ce fichier.")
+
+
 def loader(dataset_name: str, lecture: dict[str, Any] | None = None) -> CodeBlock:
     """Chargement du jeu de donnees, selon l'extension reelle du fichier."""
     extension = (
@@ -98,19 +97,26 @@ def loader(dataset_name: str, lecture: dict[str, Any] | None = None) -> CodeBloc
         call, extra = f"pd.read_csv({name}, sep='\\t')", ""
     else:
         options = ""
-        if lecture and lecture["separateur"] != ",":
+        if lecture.get("separateur", ",") != ",":
             options += f", sep={py_literal(lecture['separateur'])}"
-        if lecture and lecture["encodage"] != "utf-8":
+        if lecture.get("encodage", "utf-8") != "utf-8":
             options += f", encoding={py_literal(lecture['encodage'])}"
         call, extra = f"pd.read_csv({name}{options})", ""
         nombres = _nombres_ecrits(lecture)
 
+    # Types changes par l'utilisateur dans l'ecran Donnees
+    forces = lecture.get("types") or {}
+    types = ([f"df, _ = @{_TYPAGE[1]}@(df, {py_literal(forces)})"] if forces else [])
+
     return CodeBlock(
+        moteur=[_TYPAGE] if forces else [],
         imports=[PANDAS] + (["import re"] if nombres else []) + ([extra] if extra else []),
         body=[
-            "# Chargement du jeu de donnees",
+            "# Chargement du jeu de donnees : placez le fichier dans le dossier de ce script",
             f"df = {call}",
             *nombres,
+            *types,
+            *([f"print({py_literal(AVERTISSEMENT_MODIFIE)})"] if lecture.get("modifie") else []),
             "print(f'Dataset : {df.shape[0]} lignes, {df.shape[1]} colonnes')",
         ],
     )
@@ -118,6 +124,20 @@ def loader(dataset_name: str, lecture: dict[str, Any] | None = None) -> CodeBloc
 
 def emit(node_type: str, params: dict[str, Any], dataset_name: str) -> CodeBlock:
     """Bloc de code Python pour un noeud. `supported=False` si non traduisible."""
+    if node_type in ("regression", "classification", "model") and isinstance(params.get("_app"), dict):
+        return emit_modele_retenu(params["_app"])
+    etape = emit_etape_auto(node_type, params)
+    if etape is not None:
+        return etape
+    if node_type == "explainability" and params.get("target_col"):
+        return emit_importances()
+    # Une recette (Auto, mode rigoureux) decrit sa preparation par des listes ;
+    # le bloc du Flux par du texte, que sa fonction d'execution sait lire.
+    recette = isinstance(params.get("actions"), list) or isinstance(params.get("transforms"), list)
+    if node_type in ("cleaning", "transform") and recette:
+        return emit_cleaning(params) if node_type == "cleaning" else emit_transform(params)
+    if _ALIAS.get(node_type, node_type) in EXECUTEURS:
+        return emit_executeur(_ALIAS.get(node_type, node_type), params)
     handler = _HANDLERS.get(node_type)
     if handler is None:
         return CodeBlock(
@@ -132,45 +152,28 @@ def emit(node_type: str, params: dict[str, Any], dataset_name: str) -> CodeBlock
     return handler(params)
 
 
+# Anciens noms de blocs, encore presents dans des modeles enregistres.
+_ALIAS = {"cluster": "clustering", "stationarity": "testStationarity", "hypothesis": "testCompareMeans"}
+
 _HANDLERS = {
     "typing": emit_typing,
-    "cleaning": emit_cleaning,
     "clean": emit_cleaning,
-    "transform": emit_transform,
     "transform_recommend": emit_transform,
     "stationarization_transform": emit_transform,
-    "descriptiveNumeric": emit_descriptive_numeric,
-    "descriptive": emit_descriptive_numeric,
-    "descriptiveCategorical": emit_descriptive_categorical,
+    "descriptiveNumeric": emit_descriptives,
+    "descriptive": emit_descriptives,
+    "descriptiveCategorical": partial(emit_descriptives, categorielles=True),
     "correlation": emit_correlation,
     "correlations": emit_correlation,
     "vif": emit_vif,
-    "pca": emit_pca,
-    "manifold": emit_manifold,
-    "cluster": emit_cluster,
-    "clustering": emit_cluster,
     "regression": emit_regression,
     "classification": emit_classification,
     "model": emit_regression,
-    "explainability": emit_explainability,
-    "testStationarity": emit_stationarity,
-    "stationarity": emit_stationarity,
-    "timeseries_stationarity": emit_stationarity,
-    "cointegration": emit_cointegration,
-    "timeseries_cointegration": emit_cointegration,
-    "timeseries": emit_timeseries,
-    "timeseries_forecast": emit_timeseries,
-    "multivariateTimeseries": emit_multivariate_timeseries,
-    "timeseries_multivariate": emit_multivariate_timeseries,
-    "survival": emit_survival,
-    "causal": emit_causal,
-    "hypothesis": emit_hypothesis,
     "sql": emit_sql,
     "python": emit_python,
     "chart": emit_chart,
-    "insights": emit_insights,
     "output": emit_output,
     "report": emit_output,
 }
 
-SUPPORTED_NODE_TYPES = sorted(_HANDLERS)
+SUPPORTED_NODE_TYPES = sorted({*_HANDLERS, *EXECUTEURS, *_ALIAS, *ETAPES_AUTO})

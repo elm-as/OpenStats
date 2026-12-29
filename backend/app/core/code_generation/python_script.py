@@ -12,6 +12,7 @@ from typing import Any
 
 from app.core.code_generation.emitter import Assembled, assemble
 from app.core.code_generation.python_nodes import emit, loader
+from app.core.code_generation.socle_script import embarquer
 
 HEADER = [
     "# " + "=" * 74,
@@ -42,6 +43,7 @@ def generate_python_script(nodes: list[dict[str, Any]],
         base_imports=BASE_IMPORTS,
         header=HEADER, footer=FOOTER,
         comment="#", strict=strict,
+        embarquer=partial(embarquer, exclues=(lecture or {}).get("exclues") or []),
     )
 
 
