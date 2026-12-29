@@ -1,120 +1,25 @@
 import { useState } from 'react';
-import { useRunTimeSeriesMutation } from '../../store/api';
-import type { TimeSeriesResults, DataCapabilities } from '../../types';
+import type { TimeSeriesResults } from '../../types';
 import {
-  TrendingUp, Activity, ArrowLeft, Play, CheckCircle2,
-  AlertTriangle, Trophy,
+  TrendingUp, Activity, AlertTriangle, Trophy,
 } from 'lucide-react';
 import { TSForecast, TSDecomposition, ACFPlot, QQPlot } from '../viz';
-import { Card, Badge, Button, Section } from '../ui';
+import { Card, Badge, Section } from '../ui';
 
 interface Props {
-  datasetId: string;
-  capabilities: DataCapabilities;
-  configValues: Record<string, string>;
-  onBack: () => void;
+  results: TimeSeriesResults;
+  valueCol: string;
 }
 
-export default function TimeSeriesPanel(props: Props) {
-  const { datasetId, configValues, onBack } = props;
-  const [runTimeSeries, { isLoading }] = useRunTimeSeriesMutation();
-  const [results, setResults] = useState<TimeSeriesResults | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [selectedModel, setSelectedModel] = useState<string | null>(null);
-
-  const dateCol = configValues.date_col || '';
-  const valueCol = configValues.value_col || '';
-  const forecastSteps = parseInt(configValues.forecast_steps || '10', 10);
-
-  const handleRun = async () => {
-    if (!dateCol || !valueCol) {
-      setError('Sélectionnez une colonne date et une colonne valeur');
-      return;
-    }
-    setError(null);
-    try {
-      const res = await runTimeSeries({
-        id: datasetId,
-        date_col: dateCol,
-        value_col: valueCol,
-        forecast_steps: forecastSteps,
-      }).unwrap();
-      if (res.error) {
-        setError(res.error);
-      } else {
-        setResults(res);
-        setSelectedModel(res.best_model || null);
-      }
-    } catch (err: any) {
-      const msg = err?.data?.error || err?.error || err?.message || "Erreur lors de l'analyse";
-      setError(typeof msg === 'string' ? msg : JSON.stringify(msg));
-    }
-  };
-
-  if (!results && !isLoading) {
-    return (
-      <div className="section">
-        <div className="section-header">
-          <div className="flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-accent-400" />
-            <h3 className="section-title">Séries temporelles</h3>
-          </div>
-          <Button variant="secondary" size="sm" onClick={onBack} icon={<ArrowLeft className="w-4 h-4" />}>
-            Retour
-          </Button>
-        </div>
-
-        <Card>
-          <p className="text-default text-sm mb-4 ui-num">
-            Analyse de <code className="text-accent-300 text-xs">{valueCol}</code> selon{' '}
-            <code className="text-accent-300 text-xs">{dateCol}</code>, horizon :{' '}
-            <Badge variant="info">{forecastSteps} pas</Badge>
-          </p>
-          {error && (
-            <Card variant="flat" className="!bg-red-500/5 !border-red-500/30 mb-4">
-              <p className="text-red-300 text-sm">{error}</p>
-            </Card>
-          )}
-          <Button onClick={handleRun} icon={<Play className="w-4 h-4" />}>
-            Lancer l'analyse
-          </Button>
-        </Card>
-      </div>
-    );
-  }
-
-  if (isLoading) {
-    return (
-      <Card className="text-center py-10">
-        <div className="animate-spin w-6 h-6 border-2 border-accent-500 border-t-transparent rounded-full mx-auto" />
-        <p className="text-muted mt-3 text-xs">Analyse en cours… (ajustement ARIMA/SARIMA)</p>
-      </Card>
-    );
-  }
-
-  if (error || !results) {
-    return (
-      <Card className="!bg-red-500/5 !border-red-500/30">
-        <p className="text-red-300">{error}</p>
-        <Button variant="secondary" size="sm" onClick={onBack} className="mt-3">Retour</Button>
-      </Card>
-    );
-  }
+/** Résultat d'une série univariée ; le calcul est lancé par le bouton « Exécuter » de l'atelier. */
+export default function TimeSeriesPanel({ results, valueCol }: Props) {
+  const [choisi, setSelectedModel] = useState<string | null>(null);
+  const selectedModel = choisi && results.models[choisi] ? choisi : results.best_model || null;
 
   const currentModelResult = selectedModel ? results.models[selectedModel] : null;
 
   return (
     <div className="section">
-      <div className="section-header">
-        <div className="flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <h3 className="section-title">Résultats: Séries temporelles</h3>
-        </div>
-        <Button variant="secondary" size="sm" onClick={onBack} icon={<ArrowLeft className="w-4 h-4" />}>
-          Nouvelle analyse
-        </Button>
-      </div>
-
       {/* Overview strip */}
       <div className="ui-panel px-4 py-2.5 flex flex-wrap items-center gap-x-6 gap-y-1.5 text-xs ui-num">
         <span><span className="ui-t-muted">Observations :</span> <strong>{results.n_observations.toLocaleString()}</strong></span>

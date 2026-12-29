@@ -63,6 +63,18 @@ export function CausalNode({ id, data }: NodeProps<Node<CanvasNodeData>>) {
         <NodeLabel>Variable résultat (Y)</NodeLabel>
         <NodeColumnSelect name="outcomeCol" placeholder="-- Outcome Y --" value={(data.outcomeCol as string) || ''} onChange={handleChange} columns={columns} />
       </div>
+      {method === 'did' && (
+        <div>
+          <NodeLabel>Période avant / après (0/1)</NodeLabel>
+          <NodeColumnSelect name="timeCol" placeholder="-- Période --" value={(data.timeCol as string) || ''} onChange={handleChange} columns={columns} />
+        </div>
+      )}
+      {method === 'iv2sls' && (
+        <div>
+          <NodeLabel>Instrument</NodeLabel>
+          <NodeColumnSelect name="instrumentCol" placeholder="-- Instrument --" value={(data.instrumentCol as string) || ''} onChange={handleChange} columns={columns} />
+        </div>
+      )}
     </NodeShell>
   );
 }

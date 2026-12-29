@@ -37,6 +37,9 @@ def execute_insights(data, dataset_id):
 
     all_insights = []
     analysis = ds.get("analysis_results") or {}
+    if not isinstance(analysis.get("descriptive_stats"), dict) or not analysis.get("correlations"):
+        # Sans analyse faite avant, il n'y aurait rien à rédiger.
+        analysis = dataset_manager.analyze(dataset_id)
 
     desc = analysis.get("descriptive_stats")
     if isinstance(desc, dict):

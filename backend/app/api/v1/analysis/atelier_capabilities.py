@@ -12,15 +12,24 @@ from typing import Any
 CLES_ATELIER = (
     "bootstrap", "outliers", "testNormality", "chowTest", "granger", "cointegration",
     "clustering", "hierarchicalClustering", "explainability", "regressionDiagnostics",
-    "tsDecomposition", "garch", "countModel", "manifold",
+    "tsDecomposition", "garch", "countModel", "manifold", "testAnova", "insights",
 )
 
 
-def _champ(key: str, label: str, options: list[str], *, multi: bool = False, optional: bool = False) -> dict[str, Any]:
+def _champ(key: str, label: str, options: list[str], *, multi: bool = False, optional: bool = False,
+           libelles: dict[str, str] | None = None) -> dict[str, Any]:
+    """Champ de réglage. `libelles` donne le texte affiché quand l'option est un code."""
     champ: dict[str, Any] = {"key": key, "label": label, "type": "multiselect" if multi else "select", "options": options}
     if optional:
         champ["optional"] = True
+    if libelles:
+        champ["option_labels"] = libelles
     return champ
+
+
+def champ_nombre(key: str, label: str) -> dict[str, Any]:
+    """Champ libre pour un nombre. Vide, le moteur prend sa valeur par défaut."""
+    return {"key": key, "label": label, "type": "number", "options": [], "optional": True}
 
 
 def _entree(key, label, description, category, icon, ok, requires, fields):
@@ -31,7 +40,9 @@ def _entree(key, label, description, category, icon, ok, requires, fields):
     }
 
 
-def build_atelier_capabilities(numeric_cols: list[str], temporal_cols: list[str], all_cols: list[str]) -> list[dict[str, Any]]:
+def build_atelier_capabilities(
+    numeric_cols: list[str], temporal_cols: list[str], all_cols: list[str], grouping_cols: list[str],
+) -> list[dict[str, Any]]:
     """Construit les capacites des analyses de l'Atelier absentes d'Analyser."""
     n_num = len(numeric_cols)
     a_date = len(temporal_cols) >= 1
@@ -40,7 +51,11 @@ def build_atelier_capabilities(numeric_cols: list[str], temporal_cols: list[str]
                 "Intervalle de confiance d'une moyenne ou d'une médiane par rééchantillonnage",
                 "descriptive", "bar_chart", n_num >= 1, "1 variable numérique",
                 [_champ("column", "Variable", numeric_cols),
-                 _champ("statistic", "Statistique", ["mean", "median"])]),
+                 _champ("statistic", "Statistique", ["mean", "median", "std"],
+                        libelles={"mean": "moyenne", "median": "médiane", "std": "écart-type"})]),
+        _entree("insights", "Constats rédigés",
+                "Résume en phrases les points marquants du jeu : liens forts, asymétries, redondances",
+                "descriptive", "sparkles", n_num >= 1, "1 variable numérique", []),
         _entree("outliers", "Valeurs atypiques (Isolation Forest)",
                 "Repère les individus atypiques sur l'ensemble des variables numériques",
                 "descriptive", "alert_triangle", n_num >= 1, "1 variable numérique", []),
@@ -48,10 +63,17 @@ def build_atelier_capabilities(numeric_cols: list[str], temporal_cols: list[str]
                 "Shapiro-Wilk, Jarque-Bera et d'Agostino sur une variable",
                 "hypothesis", "activity", n_num >= 1, "1 variable numérique",
                 [_champ("col", "Variable à tester", numeric_cols)]),
+        _entree("testAnova", "ANOVA et comparaisons par paires",
+                "ANOVA et Kruskal-Wallis, puis quels groupes diffèrent (test post-hoc)",
+                "hypothesis", "git_compare", n_num >= 1 and len(grouping_cols) >= 1,
+                "1 variable de groupe et 1 variable numérique",
+                [_champ("groupCol", "Variable de groupe", grouping_cols),
+                 _champ("valueCol", "Variable à comparer", numeric_cols)]),
         _entree("granger", "Causalité de Granger",
                 "Une série aide-t-elle à prévoir une autre ?",
                 "timeseries", "trending_up", n_num >= 2, "2 variables numériques",
-                [_champ("valueCols", "Séries à tester", numeric_cols, multi=True)]),
+                [_champ("valueCols", "Séries à tester", numeric_cols, multi=True),
+                 _champ("maxLag", "Retard maximum", ["1", "2", "3", "4", "6", "8", "12"], optional=True)]),
         _entree("cointegration", "Cointégration (Johansen)",
                 "Relation de long terme entre plusieurs séries",
                 "timeseries", "trending_up", n_num >= 2 and a_date, "1 date et 2 variables numériques",
@@ -61,8 +83,9 @@ def build_atelier_capabilities(numeric_cols: list[str], temporal_cols: list[str]
                 "La relation change-t-elle à une date donnée ?",
                 "timeseries", "trending_up", n_num >= 2 and a_date, "1 date et 2 variables numériques",
                 [_champ("dateCol", "Variable date", temporal_cols),
-                 _champ("targetCol", "Variable expliquée", numeric_cols)]),
-        _entree("tsDecomposition", "Saisonnalité (STL)",
+                 _champ("targetCol", "Variable expliquée", numeric_cols),
+                 _champ("featureCols", "Variables explicatives", numeric_cols, multi=True, optional=True)]),
+        _entree("tsDecomposition", "Saisonnalité (décomposition)",
                 "Sépare tendance, saisonnalité et résidus",
                 "timeseries", "trending_up", n_num >= 1 and a_date, "1 date et 1 variable numérique",
                 [_champ("dateCol", "Variable date", temporal_cols),
@@ -84,14 +107,20 @@ def build_atelier_capabilities(numeric_cols: list[str], temporal_cols: list[str]
         _entree("countModel", "Modèle de comptage (Poisson)",
                 "Expliquer un nombre d'événements, avec binomiale négative si surdispersion",
                 "modeling", "trending_up", n_num >= 2, "1 comptage et 1 variable explicative",
-                [_champ("targetCol", "Variable de comptage", numeric_cols)]),
-        _entree("clustering", "Groupes (k-means)",
+                [_champ("targetCol", "Variable de comptage", numeric_cols),
+                 _champ("covariates", "Variables explicatives", numeric_cols, multi=True, optional=True),
+                 _champ("exposureCol", "Exposition", numeric_cols, optional=True)]),
+        _entree("clustering", "Groupes automatiques",
                 "Regroupe les individus qui se ressemblent",
-                "factorielle", "layers", n_num >= 2, "2 variables numériques", []),
+                "factorielle", "layers", n_num >= 2, "2 variables numériques",
+                [_champ("method", "Méthode", ["kmeans", "dbscan", "gmm"],
+                        libelles={"kmeans": "k-means", "dbscan": "DBSCAN (densité)", "gmm": "mélange gaussien"})]),
         _entree("hierarchicalClustering", "Groupes (CAH)",
                 "Classification ascendante hiérarchique avec dendrogramme",
                 "factorielle", "layers", n_num >= 2, "2 variables numériques",
-                [_champ("n_clusters", "Nombre de groupes", ["2", "3", "4", "5", "6"], optional=True)]),
+                [_champ("n_clusters", "Nombre de groupes", ["2", "3", "4", "5", "6", "7", "8"], optional=True),
+                 _champ("method", "Liaison", ["ward", "complete", "average", "single"], optional=True,
+                        libelles={"ward": "Ward", "complete": "complète", "average": "moyenne", "single": "simple"})]),
         _entree("manifold", "Projection (t-SNE)",
                 "Représente les individus sur un plan pour voir des groupes",
                 "factorielle", "layers", n_num >= 2, "2 variables numériques", []),

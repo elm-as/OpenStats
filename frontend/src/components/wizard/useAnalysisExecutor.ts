@@ -5,6 +5,7 @@ import {
   useTrainModelsMutation,
   useRunStationarityMutation,
   useRunAdvancedAnalysisMutation,
+  useRunTimeSeriesMutation,
 } from '../../store/api';
 import type {
   AnalysisCapability,
@@ -13,9 +14,11 @@ import type {
 } from '../../types';
 import type { WizardStep } from './WizardTypes';
 import {
+  SANS_RESULTAT,
   getWizardSnapshot,
   subscribeWizardStore,
   updateWizardSession,
+  type WizardSessionState,
 } from './wizardSessionStore';
 
 const ADVANCED_KEYS = new Set([
@@ -28,7 +31,7 @@ const ADVANCED_KEYS = new Set([
   // Analyses de l'Atelier, avec les mêmes exécuteurs
   'bootstrap', 'outliers', 'testNormality', 'chowTest', 'granger', 'cointegration',
   'clustering', 'hierarchicalClustering', 'explainability', 'regressionDiagnostics',
-  'tsDecomposition', 'garch', 'countModel', 'manifold',
+  'tsDecomposition', 'garch', 'countModel', 'manifold', 'testAnova', 'insights',
 ]);
 
 export interface ExecuteAnalysisOptions {
@@ -45,11 +48,12 @@ const TEST_TYPES: Record<string, string> = {
 };
 
 export function useAnalysisExecutor(datasetId: string) {
-  const [runAnalysis, { isLoading: analyzing }] = useRunAnalysisMutation();
-  const [runTest, { isLoading: testing }] = useRunTestMutation();
-  const [runStationarity, { isLoading: testingStationarity }] = useRunStationarityMutation();
-  const [trainModels, { isLoading: training }] = useTrainModelsMutation();
-  const [runAdvancedAnalysis, { isLoading: runningAdvanced }] = useRunAdvancedAnalysisMutation();
+  const [runAnalysis] = useRunAnalysisMutation();
+  const [runTest] = useRunTestMutation();
+  const [runStationarity] = useRunStationarityMutation();
+  const [trainModels] = useTrainModelsMutation();
+  const [runTimeSeries] = useRunTimeSeriesMutation();
+  const [runAdvancedAnalysis] = useRunAdvancedAnalysisMutation();
 
   const session = useSyncExternalStore(
     subscribeWizardStore,
@@ -57,103 +61,95 @@ export function useAnalysisExecutor(datasetId: string) {
     () => getWizardSnapshot(undefined),
   );
 
+  /** Efface les résultats et abandonne le calcul en cours : sa réponse sera ignorée. */
   const resetResults = () => {
     updateWizardSession(datasetId, {
+      ...SANS_RESULTAT,
       error: null,
-      testResult: null,
-      stationarityResult: null,
-      modelResults: null,
-      descriptiveStats: null,
-      correlations: null,
-      vif: [],
-      advancedResult: null,
+      running: false,
+      runId: getWizardSnapshot(datasetId).runId + 1,
     });
   };
 
-  const dispatchAnalysis = async (opts: ExecuteAnalysisOptions) => {
-    const { analysis, config, selectedModels, setWizardStep } = opts;
-    if (analysis.key === 'descriptive_numeric' || analysis.key === 'descriptive_categorical') {
+  /** Lance l'analyse et rend la partie de la session qu'elle remplit. */
+  const calculer = async (opts: ExecuteAnalysisOptions): Promise<Partial<WizardSessionState>> => {
+    const { analysis, config, selectedModels } = opts;
+    const { key } = analysis;
+
+    if (key === 'descriptive_numeric' || key === 'descriptive_categorical') {
       const result = await runAnalysis(datasetId).unwrap();
-      updateWizardSession(datasetId, {
-        descriptiveStats: result.descriptive_stats as DescriptiveStats,
-        correlations: null,
-        vif: [],
-      });
-      return;
+      return { descriptiveStats: result.descriptive_stats as DescriptiveStats };
     }
-    if (analysis.key === 'correlation_pearson' || analysis.key === 'correlation_spearman') {
+    if (key === 'correlation_pearson' || key === 'correlation_spearman') {
       const result = await runAnalysis(datasetId).unwrap();
-      const method = analysis.key === 'correlation_pearson' ? 'pearson' : 'spearman';
-      updateWizardSession(datasetId, {
-        correlations: (result.correlations as Record<string, CorrelationResult>)?.[method] || null,
-        descriptiveStats: null,
-        vif: [],
-      });
-      return;
+      const method = key === 'correlation_pearson' ? 'pearson' : 'spearman';
+      const correlations = (result.correlations as Record<string, CorrelationResult & { error?: string }>)?.[method];
+      if (!correlations || correlations.error) throw new Error(correlations?.error || 'Corrélations non calculées');
+      return { correlations };
     }
-    if (analysis.key === 'vif') {
-      const result = await runAnalysis(datasetId).unwrap();
-      updateWizardSession(datasetId, {
-        vif: result.vif as typeof session.vif,
-        descriptiveStats: null,
-        correlations: null,
-      });
-      return;
+    if (key === 'vif') {
+      const vif = (await runAnalysis(datasetId).unwrap()).vif as WizardSessionState['vif'];
+      if (!vif?.length) {
+        throw new Error('Il faut au moins deux variables numériques, et assez de lignes sans valeur manquante.');
+      }
+      return { vif };
     }
-    if (TEST_TYPES[analysis.key]) {
-      const testType = TEST_TYPES[analysis.key];
+    if (TEST_TYPES[key]) {
+      const testType = TEST_TYPES[key];
       const testConfig: Record<string, string> =
         testType === 'compare_means'
           ? { test_type: testType, group_col: config.group_col, value_col: config.value_col }
           : { test_type: testType, col1: config.col1, col2: config.col2 };
-      updateWizardSession(datasetId, {
-        testResult: await runTest({ id: datasetId, config: testConfig }).unwrap(),
-      });
-      return;
+      return { testResult: await runTest({ id: datasetId, config: testConfig }).unwrap() };
     }
-    if (analysis.key === 'test_stationarity') {
-      updateWizardSession(datasetId, {
-        stationarityResult: await runStationarity({ id: datasetId, col: config.col }).unwrap(),
-        testResult: null,
-      });
-      return;
+    if (key === 'test_stationarity') {
+      return { stationarityResult: await runStationarity({ id: datasetId, col: config.col }).unwrap() };
     }
-    if (analysis.key.startsWith('modeling_')) {
-      if (!config.target_column) {
-        updateWizardSession(datasetId, { error: 'Variable cible requise' });
-        return;
-      }
-      const res = await trainModels({
+    if (key.startsWith('modeling_')) {
+      if (!config.target_column) throw new Error('Variable cible requise');
+      return {
+        modelResults: await trainModels({
+          id: datasetId,
+          target_column: config.target_column,
+          models: selectedModels.length > 0 ? selectedModels : undefined,
+          split_strategy: (config.split_strategy as any) || undefined,
+        }).unwrap(),
+      };
+    }
+    if (key === 'timeseries') {
+      const timeseriesResult = await runTimeSeries({
         id: datasetId,
-        target_column: config.target_column,
-        models: selectedModels.length > 0 ? selectedModels : undefined,
-        split_strategy: (config.split_strategy as any) || undefined,
+        date_col: config.date_col,
+        value_col: config.value_col,
+        forecast_steps: Number(config.forecast_steps) || 10,
       }).unwrap();
-      updateWizardSession(datasetId, { modelResults: res });
-      return;
+      if (timeseriesResult.error) throw new Error(timeseriesResult.error);
+      return { timeseriesResult };
     }
-    if (analysis.key === 'timeseries' || analysis.key === 'timeseries_multivariate') {
-      setWizardStep('results');
-      return;
+    if (key === 'timeseries_multivariate') {
+      return { seriesRun: getWizardSnapshot(datasetId).runId };
     }
-    if (ADVANCED_KEYS.has(analysis.key)) {
-      const res = await runAdvancedAnalysis({ id: datasetId, analysis_key: analysis.key, params: config }).unwrap();
-      updateWizardSession(datasetId, { advancedResult: { key: analysis.key, data: res.result } });
+    if (ADVANCED_KEYS.has(key)) {
+      const res = await runAdvancedAnalysis({ id: datasetId, analysis_key: key, params: config }).unwrap();
+      return { advancedResult: { key, data: res.result } };
     }
+    throw new Error(`Analyse « ${analysis.label} » non prise en charge ici.`);
   };
 
   const executeAnalysis = async (opts: ExecuteAnalysisOptions) => {
-    updateWizardSession(datasetId, { error: null });
+    const runId = getWizardSnapshot(datasetId).runId + 1;
+    updateWizardSession(datasetId, { error: null, running: true, runId });
     opts.setWizardStep('results');
+    let suite: Partial<WizardSessionState>;
     try {
-      await dispatchAnalysis(opts);
+      suite = { ...SANS_RESULTAT, ...(await calculer(opts)) };
     } catch (err: any) {
-      updateWizardSession(datasetId, { error: err?.data?.error || err?.message || 'Erreur inconnue' });
-      opts.setWizardStep('results');
+      suite = { error: err?.data?.error || err?.message || 'Erreur inconnue' };
     }
+    // Une autre analyse a été ouverte entre-temps : ce résultat n'est plus attendu.
+    if (getWizardSnapshot(datasetId).runId !== runId) return;
+    updateWizardSession(datasetId, { ...suite, running: false });
   };
-
-  const isLoading = Boolean(analyzing || testing || training || testingStationarity || runningAdvanced);
 
   return {
     descriptiveStats: session.descriptiveStats,
@@ -163,10 +159,12 @@ export function useAnalysisExecutor(datasetId: string) {
     stationarityResult: session.stationarityResult,
     modelResults: session.modelResults,
     advancedResult: session.advancedResult,
+    timeseriesResult: session.timeseriesResult,
+    seriesRun: session.seriesRun,
     error: session.error,
     setError: (error: string | null) => updateWizardSession(datasetId, { error }),
     resetResults,
     executeAnalysis,
-    isLoading,
+    isLoading: session.running,
   };
 }

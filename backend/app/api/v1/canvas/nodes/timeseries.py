@@ -121,6 +121,14 @@ def execute_multivariate_timeseries(data, dataset_id):
     }
 
 
+def _series_dans_l_ordre(df: pd.DataFrame, value_cols: list[str], date_col: str | None) -> pd.DataFrame:
+    """Séries triées par date, comme dans Auto. Granger et Johansen dépendent de l'ordre des lignes."""
+    if date_col and date_col in df.columns and not df[date_col].duplicated().any():
+        from app.core.timeseries.series_preparation import _prepare_multivariate
+        return _prepare_multivariate(df, date_col, [c for c in value_cols if c != date_col]).dropna()
+    return df[value_cols].dropna()
+
+
 def execute_granger(data, dataset_id):
     df = dataset_manager.get_df(dataset_id)
     if df is None or df.empty:
@@ -136,10 +144,10 @@ def execute_granger(data, dataset_id):
     if len(value_cols) < 2:
         return {"status": "error", "error": "Au moins 2 variables numériques requises pour la causalité de Granger"}
 
-    max_lag = int(data.get("maxLag", 4))
+    max_lag = lire_entier(data, "maxLag", 4)
     from app.core.timeseries import test_granger_causality
     try:
-        res = test_granger_causality(df[value_cols].dropna(), max_lag=max_lag)
+        res = test_granger_causality(_series_dans_l_ordre(df, value_cols, _find_date_col(df)), max_lag=max_lag)
     except Exception as e:
         return {"status": "error", "error": f"Erreur calcul Causalité de Granger: {str(e)}"}
 
@@ -166,8 +174,9 @@ def execute_cointegration(data, dataset_id):
         return {"status": "error", "error": "Au moins 2 variables numériques requises pour la cointégration"}
 
     from statsmodels.tsa.vector_ar.vecm import coint_johansen
+    date_col = lire_texte(data, "dateCol") or _find_date_col(df)
     try:
-        res = coint_johansen(df[value_cols].dropna(), det_order=0, k_ar_diff=1)
+        res = coint_johansen(_series_dans_l_ordre(df, value_cols, date_col), det_order=0, k_ar_diff=1)
         r0_stat = float(res.lr1[0])
         r0_crit = float(res.cvt[0, 1])
         is_coint = bool(r0_stat > r0_crit)
@@ -210,7 +219,7 @@ def execute_ts_decomposition(data, dataset_id):
     if len(series) < 14:
         return {"status": "error", "error": "Série temporelle trop courte (min 14 obs)"}
 
-    period = int(data.get("period", 7))
+    period = lire_entier(data, "period", 7)
     from statsmodels.tsa.seasonal import seasonal_decompose
     try:
         decomp = seasonal_decompose(series, period=period, extrapolate_trend="freq")

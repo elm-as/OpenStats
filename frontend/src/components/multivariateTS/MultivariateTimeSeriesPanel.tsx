@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { DataCapabilities } from '../../types';
 import {
   TrendingUp,
@@ -50,6 +50,14 @@ export default function MultivariateTimeSeriesPanel({
   const forecastSteps = parseInt(configValues.forecast_steps || '10', 10);
 
   const mvRun = useMultivariateRun({ datasetId, dateCol, valueCols, forecastSteps });
+
+  // Le panneau s'ouvre sur le bouton « Exécuter » : le calcul part aussitôt.
+  const lance = useRef(false);
+  useEffect(() => {
+    if (lance.current) return;
+    lance.current = true;
+    void mvRun.handleRun();
+  }, [mvRun]);
 
   const perModelExploration = usePerModelExploration({
     datasetId,

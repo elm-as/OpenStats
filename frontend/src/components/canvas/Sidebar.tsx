@@ -83,7 +83,7 @@ const SIDEBAR_GROUPS: readonly SidebarGroup[] = [
       { type: 'clustering', label: 'Groupes (k-means)', icon: Radar },
       { type: 'hierarchicalClustering', label: 'Groupes (CAH)', icon: Radar },
       { type: 'timeseries', label: 'Prévision (ARIMA)', icon: LineChart },
-      { type: 'tsDecomposition', label: 'Saisonnalité (STL)', icon: LineChart },
+      { type: 'tsDecomposition', label: 'Saisonnalité (décomposition)', icon: LineChart },
       { type: 'garch', label: 'Volatilité (GARCH)', icon: TrendingUp },
       { type: 'multivariateTimeseries', label: 'Plusieurs séries (VAR)', icon: Shuffle },
       { type: 'panel', label: 'Panel (FE / RE)', icon: Grid3x3 },

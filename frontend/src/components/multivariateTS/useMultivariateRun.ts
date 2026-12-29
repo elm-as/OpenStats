@@ -63,7 +63,7 @@ export function useMultivariateRun(opts: UseMultivariateRunOptions) {
         confidence_level: confidenceLevel,
         bootstrap_irf: bootstrapIrf,
         irf_orth: irfOrth,
-        vecm_deterministic: vecmDetOrder,
+        vecm_det_order: vecmDetOrder,
         max_diff_order: maxDiffOrder,
       };
 
