@@ -64,6 +64,8 @@ PARAMS = {
     "sql": {"query": "SELECT * FROM df WHERE y > 0"},
     "python": {"code": "df['ratio'] = df['x1'] / (df['x2'].abs() + 1)"},
     "output": {"format": "csv"},
+    "count_model": {"target_col": "evt", "covariates": ["x1", "x2"]},
+    "regression_diagnostics": {"target_col": "y", "feature_cols": ["x1", "x2"]},
 }
 
 EXECUTABLE_NODES = sorted(set(SUPPORTED_NODE_TYPES) - {"clean", "descriptive", "correlations",
@@ -103,6 +105,15 @@ def test_generated_script_runs(node_type, sample):
 
     proc = _run(directory, result.code, f"node_{node_type}")
     assert proc.returncode == 0, f"{node_type} : {proc.stderr[-400:]}"
+
+
+def test_type_overrides_are_applied_after_loading(sample):
+    """Un type change dans l'application l'est aussi dans le script et le notebook."""
+    directory, _ = sample
+    result = generate_python_script([], [], "sample.csv", lecture={"types": {"evt": "catégoriel_nominal"}, "modifie": True})
+    proc = _run(directory, result.code + "\nprint(pd.api.types.is_numeric_dtype(df['evt']))\n", "fid_types")
+    assert proc.returncode == 0, proc.stderr[-400:]
+    assert proc.stdout.strip().endswith("False") and "ATTENTION" in proc.stdout
 
 
 def test_every_node_compiles():

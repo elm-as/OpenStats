@@ -22,11 +22,13 @@ const SPLITS = [
 
 /** Réglages des modèles prédictifs : cible, découpage train/test, algorithmes. */
 export function ModelingSettings(props: Props) {
-  const suggested = props.candidateTargets.map(c => c.column);
+  // Une date ne se prédit pas : elle n'est pas proposée comme cible.
+  const dates = new Set(props.capabilities?.columns.temporal ?? []);
+  const suggested = props.candidateTargets.map(c => c.column).filter(c => !dates.has(c));
   const others = Array.from(new Set([
     ...(props.analysis.applicable_columns ?? []),
     ...props.allColumns.filter(c => !props.excludedSet.has(c)),
-  ])).filter(c => !suggested.includes(c));
+  ])).filter(c => !suggested.includes(c) && !dates.has(c));
   const target = props.values.target_column ? [props.values.target_column] : [];
   const split = props.values.split_strategy || 'auto';
   const models = getModelsForType(props.analysis.key);

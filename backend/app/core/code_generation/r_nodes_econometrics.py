@@ -2,8 +2,7 @@
 Traduction des noeuds d'econometrie et series temporelles en blocs de code R.
 
 Couvre la stationnarite (ADF/KPSS), cointegration (Johansen),
-previsions ARIMA, VAR, analyse de survie (Kaplan-Meier),
-difference des differences et tests d'hypotheses.
+previsions ARIMA et causalite de Granger.
 """
 
 from __future__ import annotations
@@ -11,7 +10,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.core.code_generation.emitter import CodeBlock, r_cols, r_literal
-from app.core.code_generation.r_nodes_base import TIDY, columns_helper, target_helper
+from app.core.code_generation.r_nodes_base import TIDY, colonnes_du_jeu, columns_helper, target_helper
 
 
 AIDES_TEMPORELLES_R = r"""if (!exists("RESULTATS")) RESULTATS <- list()
@@ -117,13 +116,18 @@ stationnarite <- function(s) {
 IMPORTS_TEMPORELS_R = [TIDY, AIDES_TEMPORELLES_R]
 
 
+def _date(params: dict[str, Any]) -> str | None:
+    """Date choisie, sinon celle que l'application reconnait dans le jeu."""
+    return params.get("date_col") or params.get("dateCol") or next(iter(colonnes_du_jeu(params, "dates")), None)
+
+
 def _date_r(params: dict[str, Any]) -> str:
-    d = params.get("date_col") or params.get("dateCol")
+    d = _date(params)
     return r_literal(str(d)) if d else "NULL"
 
 
 def _sans_date(cols: list[str], params: dict[str, Any]) -> list[str]:
-    d = params.get("date_col") or params.get("dateCol")
+    d = _date(params)
     return [c for c in cols if c != d]
 
 
@@ -138,7 +142,7 @@ def emit_stationarity(params: dict[str, Any]) -> CodeBlock:
     """Tests de stationnarite ADF et KPSS (urca), regle de l'application."""
     return CodeBlock(imports=IMPORTS_TEMPORELS_R, body=[
         "# Tests de stationnarite (ADF et KPSS)",
-        f"ts_df <- series_temporelles(df, {_date_r(params)}, {_colonnes_r(params, 'columns')})",
+        f"ts_df <- series_temporelles(df, {_date_r(params)}, {_colonnes_r(params, 'columns', 'cols', 'col')})",
         "RESULTATS$stationnarite <- list()",
         "for (col in head(names(ts_df), 10)) {",
         "  r <- stationnarite(ts_df[[col]])",
@@ -152,7 +156,7 @@ def emit_cointegration(params: dict[str, Any]) -> CodeBlock:
     """Test de cointegration de Johansen (urca::ca.jo), reglages de l'application."""
     return CodeBlock(imports=IMPORTS_TEMPORELS_R + ["library(urca)"], body=[
         "# Test de cointegration de Johansen (constante, 1 retard en differences)",
-        f"coint_df <- na.omit(series_temporelles(df, {_date_r(params)}, {_colonnes_r(params, 'columns', maximum=5)}))",
+        f"coint_df <- na.omit(series_temporelles(df, {_date_r(params)}, {_colonnes_r(params, 'columns', 'valueCols', maximum=5)}))",
         "jo <- urca::ca.jo(coint_df, type = 'trace', ecdet = 'none', K = 2)",
         "trace <- rev(unname(jo@teststat)); seuils <- rev(unname(jo@cval[, '5pct']))",
         "rang <- 0",
@@ -168,7 +172,7 @@ def emit_cointegration(params: dict[str, Any]) -> CodeBlock:
 def emit_timeseries(params: dict[str, Any]) -> CodeBlock:
     """Prevision ARIMA avec l'ordre retenu par l'application."""
     value = target_helper(params) or params.get("value_col")
-    steps = int(params.get("forecast_steps", 10) or 10)
+    steps = int(params.get("forecast_steps") or params.get("forecastSteps") or 10)
     if not value:
         return CodeBlock(body=["# Prevision : aucune variable a prevoir configuree."],
                          note="serie manquante")
@@ -207,7 +211,7 @@ def emit_multivariate_timeseries(params: dict[str, Any]) -> CodeBlock:
     regime = params.get("_regime_granger")
     body = [
         "# Causalite de Granger par paires (retard choisi par le BIC, 4 au plus)",
-        f"mv_df <- series_temporelles(df, {_date_r(params)}, {_colonnes_r(params, 'value_cols', 'columns', maximum=5)})",
+        f"mv_df <- series_temporelles(df, {_date_r(params)}, {_colonnes_r(params, 'value_cols', 'valueCols', 'columns', maximum=5)})",
         "differencie <- function(s) { o <- 0; while (o < 2 && !stationnarite(s)$stationnaire) { s <- c(NA, diff(s)); s <- s[-1]; o <- o + 1 }; s }",
         "diff_df <- lapply(mv_df, differencie)",
         "longueur <- min(lengths(diff_df))",
@@ -250,62 +254,3 @@ def emit_multivariate_timeseries(params: dict[str, Any]) -> CodeBlock:
         "}",
     ]
     return CodeBlock(imports=IMPORTS_TEMPORELS_R, body=body)
-
-
-def emit_survival(params: dict[str, Any]) -> CodeBlock:
-    """Courbe de survie de Kaplan-Meier (survival)."""
-    duration = params.get("durationCol") or params.get("duration_col")
-    event = params.get("eventCol") or params.get("event_col")
-    if not duration or not event:
-        return CodeBlock(body=["# Analyse de survie : colonnes duree/evenement non configurees."],
-                         note="colonnes duree/evenement manquantes")
-    return CodeBlock(imports=[TIDY, "library(survival)"], body=[
-        "# Analyse de survie (Kaplan-Meier)",
-        f"surv_df <- df[, {r_cols([str(duration), str(event)])}, drop = FALSE] %>% tidyr::drop_na()",
-        f"objet <- survival::Surv(surv_df[[{r_literal(str(duration))}]], "
-        f"surv_df[[{r_literal(str(event))}]])",
-        "ajuste <- survival::survfit(objet ~ 1)",
-        "print(ajuste)",
-        "plot(ajuste, xlab = 'Duree', ylab = 'Survie', main = 'Courbe de Kaplan-Meier')",
-    ])
-
-
-def emit_causal(params: dict[str, Any]) -> CodeBlock:
-    """Inference causale : difference des differences (DiD)."""
-    treat = params.get("treatmentCol") or params.get("treatment_col")
-    outcome = params.get("outcomeCol") or params.get("outcome_col")
-    period = params.get("timeCol") or params.get("time_col")
-    if not (treat and outcome and period):
-        return CodeBlock(body=["# Inference causale : colonnes non configurees."],
-                         note="colonnes DiD manquantes")
-    return CodeBlock(imports=[TIDY], body=[
-        "# Inference causale : difference des differences",
-        f"did_df <- df[, {r_cols([str(outcome), str(treat), str(period)])}, drop = FALSE] "
-        "%>% tidyr::drop_na()",
-        "names(did_df) <- c('resultat', 'traitement', 'periode')",
-        "modele <- lm(resultat ~ traitement * periode, data = did_df)",
-        "print(summary(modele))",
-        'cat(sprintf("Effet causal (ATT) : %.6f\\n", coef(modele)[["traitement:periode"]]))',
-    ])
-
-
-def emit_hypothesis(params: dict[str, Any]) -> CodeBlock:
-    """Comparaison de groupes (test t ou ANOVA)."""
-    group = params.get("groupCol") or params.get("group_col")
-    value = target_helper(params) or params.get("valueCol")
-    if not (group and value):
-        return CodeBlock(body=["# Test d'hypothese : colonnes non configurees."],
-                         note="colonnes de test manquantes")
-    return CodeBlock(imports=[TIDY], body=[
-        "# Comparaison de groupes",
-        f"test_df <- df[, {r_cols([str(group), str(value)])}, drop = FALSE] %>% tidyr::drop_na()",
-        "test_df$groupe <- as.factor(test_df$groupe)",
-        "n_groupes <- nlevels(droplevels(test_df$groupe))",
-        "if (n_groupes == 2) {",
-        "  print(t.test(valeur ~ groupe, data = test_df))",
-        "} else if (n_groupes > 2) {",
-        "  print(summary(aov(valeur ~ groupe, data = test_df)))",
-        "} else {",
-        '  cat("Pas assez de groupes exploitables.\\n")',
-        "}",
-    ])

@@ -7,11 +7,11 @@
 
 [![English](https://img.shields.io/badge/Lang-English-1e293b?style=for-the-badge)](README.md)
 [![Français](https://img.shields.io/badge/Lang-Fran%C3%A7ais-0f172a?style=for-the-badge)](README.fr.md)
-[![Release](https://img.shields.io/badge/Version-v1.0.0--rc.4-0891b2?style=for-the-badge&logo=github&logoColor=white)](https://github.com/elm-as/OpenStats/releases/tag/v1.0.0-rc.4)
+[![Release](https://img.shields.io/badge/Version-v1.0.0--rc.5-0891b2?style=for-the-badge&logo=github&logoColor=white)](https://github.com/elm-as/OpenStats/releases/tag/v1.0.0-rc.5)
 [![Windows Desktop](https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Windows_.exe-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/elm-as/OpenStats/releases/latest)
 [![Licence AGPLv3](https://img.shields.io/badge/Licence-AGPLv3-10b981?style=for-the-badge)](#licence)
 
-[**Télécharger l'installeur Windows (`OpenStats_Setup_v1.0.0-rc.4.exe`)**](https://github.com/elm-as/OpenStats/releases/latest) · [**Guide Utilisateur**](docs/USER_GUIDE.md) · [**Architecture Technique**](docs/TECHNICAL_ARCHITECTURE.md)
+[**Télécharger l'installeur Windows (`OpenStats_Setup_v1.0.0-rc.5.exe`)**](https://github.com/elm-as/OpenStats/releases/latest) · [**Guide Utilisateur**](docs/USER_GUIDE.md) · [**Architecture Technique**](docs/TECHNICAL_ARCHITECTURE.md)
 
 <br/>
 
@@ -29,7 +29,7 @@ Là où la plupart des outils imposent de choisir entre simplicité visuelle (SP
 - **Rapports d'analyse rédigés** : Le rapport suit les analyses réellement lancées : méthode, résultats chiffrés, tableaux et figures numérotés, limites et annexe de reproductibilité, avec vos propres graphiques. Export **PDF**, **Word** ou **HTML**.
 - **Graphiques de niveau publication (Clair & Sombre)** : Palette accessible Okabe-Ito, Forest Plots (`coefplot` β ± IC 95 %), courbes de survie Kaplan-Meier, Love Plots, grilles IRF/FEVD et exports HD PNG (`3×`) / SVG / CSV.
 - **Du Visuel au Code Reproductible** : Assemblez vos flux SQL DuckDB, nettoyages et modèles sur le Canvas Nodal, puis exportez en un clic vers **Python (`.py`)**, **R (`.R`)**, **Jupyter (`.ipynb`)**, **PDF**, **DOCX** ou **PPTX**.
-- **Application Desktop Windows Autonome** : Un seul installeur (`OpenStats_Setup_v1.0.0-rc.4.exe`) embarquant Python, DuckDB, Scikit-Learn, XGBoost, LightGBM, Statsmodels et SHAP sans prérequis système.
+- **Application Desktop Windows Autonome** : Un seul installeur (`OpenStats_Setup_v1.0.0-rc.5.exe`) embarquant Python, DuckDB, Scikit-Learn, XGBoost, LightGBM, Statsmodels et SHAP sans prérequis système.
 
 ---
 
@@ -94,7 +94,7 @@ OpenStats tient en cinq modules, toujours accessibles depuis la barre de gauche 
 
 ### Option 1 : Installeur Windows autonome (Recommandé)
 
-Téléchargez et lancez **`OpenStats_Setup_v1.0.0-rc.4.exe`** depuis [**GitHub Releases**](https://github.com/elm-as/OpenStats/releases/latest). Aucun prérequis Python ou Node.js requis.
+Téléchargez et lancez **`OpenStats_Setup_v1.0.0-rc.5.exe`** depuis [**GitHub Releases**](https://github.com/elm-as/OpenStats/releases/latest). Aucun prérequis Python ou Node.js requis.
 
 ### Option 2 : Lancer depuis les sources
 
@@ -113,7 +113,7 @@ cd frontend && npm install && npm run dev
 <summary><b>Compiler l'installeur Desktop et lancer les suites de tests</b></summary>
 
 ```bash
-# Compilation complète PyInstaller + Electron + Inno Setup -> frontend/release/OpenStats_Setup_v1.0.0-rc.4.exe
+# Compilation complète PyInstaller + Electron + Inno Setup -> frontend/release/OpenStats_Setup_v1.0.0-rc.5.exe
 python scripts/build_installer.py --rebuild-backend
 
 # Validation qualité & tests
@@ -139,7 +139,7 @@ OpenStats documente explicitement ce qui est vérifié par tests automatisés et
 | **Comparaison à une référence naïve** | Aucun score ML ou prévisionniste n'est présenté sans sa baseline |
 | **Zéro erreur avalée** | 61 tests AST interdisent `except Exception` silencieux (`statistical_attempt.py`) |
 | **Périmètre d'exécution local** | Le code Python tourne dans un processus séparé, avec une liste de modules autorisés et 30 s au plus. Il est refusé dans la version en ligne, qui a plusieurs comptes |
-| **Parité du code exporté** | Scripts Python exécutés en sous-processus sur 26 types de nœuds (écart max `8,88e-16`) ; R validé structurellement |
+| **Parité du code exporté** | Le script Python embarque le code même du moteur : chaque bloc d'analyse est lancé dans l'application et dans son script, puis comparé chiffre par chiffre. R est écrit à la main et comparé sur 22 cas ; les blocs que R ne peut pas égaler (Isolation Forest, t-SNE, GARCH, DBSCAN, simulation) le disent dans le script |
 
 ---
 

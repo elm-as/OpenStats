@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.api.v1.analysis.atelier_capabilities import _champ, champ_nombre
+
 
 def build_advanced_capabilities(
     numeric_cols: list[str],
@@ -30,7 +32,8 @@ def build_advanced_capabilities(
             "config_fields": [
                 {"key": "durationCol", "label": "Variable de durée / temps", "type": "select", "options": numeric_cols},
                 {"key": "eventCol", "label": "Marqueur d'événement (0/1)", "type": "select", "options": binary_cols or numeric_cols},
-                {"key": "groupCol", "label": "Groupe de comparaison (optionnel)", "type": "select", "options": categorical_cols + binary_cols, "optional": True},
+                {"key": "groupCol", "label": "Groupe de comparaison (optionnel)", "type": "select", "options": list(dict.fromkeys(categorical_cols + binary_cols)), "optional": True},
+                _champ("covariates", "Variables du modèle de Cox", numeric_cols, multi=True, optional=True),
             ],
             "reason": None if (has_numeric and has_binary) else "Nécessite 1 variable numérique de durée et 1 variable binaire (0/1)",
         },
@@ -43,9 +46,14 @@ def build_advanced_capabilities(
             "available": has_numeric and has_binary,
             "requires": "1 traitement binaire (0/1) + 1 résultat numérique",
             "config_fields": [
-                {"key": "method", "label": "Méthode d'inférence", "type": "select", "options": ["psm", "did"]},
+                _champ("method", "Méthode", ["psm", "did", "iv2sls"], libelles={
+                    "psm": "Groupes comparables (PSM)", "did": "Avant / après (DiD)",
+                    "iv2sls": "Variable instrumentale (2SLS)"}),
                 {"key": "treatmentCol", "label": "Variable de traitement (0/1)", "type": "select", "options": binary_cols},
                 {"key": "outcomeCol", "label": "Variable résultat (Y)", "type": "select", "options": numeric_cols},
+                _champ("timeCol", "Période avant / après (DiD)", binary_cols, optional=True),
+                _champ("instrumentCol", "Instrument (2SLS)", numeric_cols, optional=True),
+                _champ("covariates", "Variables d'appariement (PSM)", numeric_cols, multi=True, optional=True),
             ],
             "reason": None if (has_numeric and has_binary) else "Nécessite 1 variable de traitement binaire et 1 variable résultat numérique",
         },
@@ -61,6 +69,7 @@ def build_advanced_capabilities(
                 {"key": "entityCol", "label": "Variable d'entité (individus/firmes)", "type": "select", "options": categorical_cols},
                 {"key": "timeCol", "label": "Variable de période / temps", "type": "select", "options": temporal_cols or all_cols},
                 {"key": "targetCol", "label": "Variable expliquée (Y)", "type": "select", "options": numeric_cols},
+                _champ("covariates", "Variables explicatives", numeric_cols, multi=True, optional=True),
             ],
             "reason": None if can_panel else "Nécessite 1 colonne d'entité, 1 colonne temporelle et 1 variable numérique",
         },
@@ -74,6 +83,7 @@ def build_advanced_capabilities(
             "requires": "Au moins 2 variables numériques",
             "config_fields": [
                 {"key": "targetCol", "label": "Variable cible (Y)", "type": "select", "options": numeric_cols},
+                _champ("featureCols", "Variables explicatives", numeric_cols, multi=True, optional=True),
             ],
             "reason": None if has_two_numeric else "Nécessite au moins 2 variables numériques",
         },
@@ -88,6 +98,7 @@ def build_advanced_capabilities(
             "config_fields": [
                 {"key": "groupCol", "label": "Variable de groupe (binaire)", "type": "select", "options": binary_cols},
                 {"key": "valueCol", "label": "Variable mesurée", "type": "select", "options": numeric_cols},
+                _champ("targetPower", "Puissance visée", ["0.8", "0.9", "0.95"], optional=True),
             ],
             "reason": None if (has_numeric and has_binary) else "Nécessite 1 variable de groupe binaire et 1 variable numérique",
         },
@@ -102,6 +113,7 @@ def build_advanced_capabilities(
             "config_fields": [
                 {"key": "groupCol", "label": "Variable de groupe (binaire)", "type": "select", "options": binary_cols},
                 {"key": "valueCol", "label": "Variable mesurée", "type": "select", "options": numeric_cols},
+                champ_nombre("margin", "Écart jugé négligeable (vide : 0,2 écart-type)"),
             ],
             "reason": None if (has_numeric and has_binary) else "Nécessite 1 variable de groupe binaire et 1 variable numérique",
         },

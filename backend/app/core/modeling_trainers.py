@@ -260,7 +260,7 @@ def _train_polynomial(data: dict, cv_folds: int) -> dict:
 
     X_train_fit, y_train_fit = X_train, y_train
     if len(X_train) > 10000:
-        idx = np.random.choice(len(X_train), 10000, replace=False)
+        idx = np.random.RandomState(42).choice(len(X_train), 10000, replace=False)
         X_train_fit = X_train.iloc[idx]
         y_train_fit = y_train.iloc[idx]
 

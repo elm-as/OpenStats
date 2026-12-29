@@ -2,7 +2,7 @@ import React from 'react';
 import { X, BarChart2, AlertCircle, FileCode, Zap, Info } from 'lucide-react';
 import CodeViewerModal from './CodeViewerModal';
 import ErrorBoundary from '../ui/ErrorBoundary';
-import { fetchPythonAndRCode } from './canvasCodeExport';
+import { amontDuBloc, fetchPythonAndRCode, jeuDuFlux, resultatsPourScript } from './canvasCodeExport';
 import { Badge, RenderJson, Section, getNodeLabel } from './results/ResultAtoms';
 import {
   DatasetResultView,
@@ -62,7 +62,10 @@ interface CanvasResultModalProps {
   nodeTitle: string;
   nodeType: string;
   resultData: any;
+  /** Bloc ouvert et liaisons du Flux : son script refait aussi les étapes en amont. */
+  nodeId?: string;
   nodes?: any[];
+  edges?: any[];
   pipelineResults?: any;
 }
 
@@ -73,12 +76,15 @@ export default function CanvasResultModal(props: CanvasResultModalProps) {
     nodeTitle,
     nodeType,
     resultData,
+    nodeId,
     nodes,
+    edges,
     pipelineResults,
   } = props;
   const [showCodeModal, setShowCodeModal] = React.useState(false);
   const [pyCode, setPyCode] = React.useState('');
   const [rCode, setRCode] = React.useState('');
+  const [codeErreur, setCodeErreur] = React.useState('');
 
   if (!isOpen) return null;
 
@@ -266,18 +272,25 @@ export default function CanvasResultModal(props: CanvasResultModalProps) {
     );
   };
 
+  // Sans le Flux (page partagée), les réglages du bloc sont inconnus : pas de script à montrer.
+  const scriptPossible = !!nodeId && !!nodes?.some(n => n.id === nodeId);
   const handleOpenCodeModal = async () => {
+    if (!nodeId || !nodes) return;
     setShowCodeModal(true);
+    setPyCode('');
+    setRCode('');
+    setCodeErreur('');
     try {
       const { pythonCode, rCode: generatedR } = await fetchPythonAndRCode({
-        nodes: [{ id: 'node_1', type: nodeType, data: resultData || {} }],
-        edges: [],
-        dataset_name: 'dataset.csv',
+        ...amontDuBloc(nodeId, nodes, edges ?? []),
+        ...jeuDuFlux(nodes),
+        results: resultatsPourScript(pipelineResults),
       });
       if (pythonCode) setPyCode(pythonCode);
       if (generatedR) setRCode(generatedR);
     } catch (err) {
       console.error(err);
+      setCodeErreur(`Script indisponible : ${err instanceof Error ? err.message : 'erreur'}`);
     }
   };
 
@@ -298,13 +311,15 @@ export default function CanvasResultModal(props: CanvasResultModalProps) {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleOpenCodeModal}
-                className="ui-btn text-xs bg-accent-500/15 hover:bg-accent-500/25 text-accent-400 border-accent-500/30"
-              >
-                <FileCode size={14} /> Code Source (Python & R)
-              </button>
+              {scriptPossible && (
+                <button
+                  type="button"
+                  onClick={handleOpenCodeModal}
+                  className="ui-btn text-xs bg-accent-500/15 hover:bg-accent-500/25 text-accent-400 border-accent-500/30"
+                >
+                  <FileCode size={14} /> Code Source (Python & R)
+                </button>
+              )}
               <button
                 onClick={onClose}
                 className="p-2 text-surface-400 hover:text-surface-100 hover:bg-white/10 rounded-lg transition-colors"
@@ -326,6 +341,7 @@ export default function CanvasResultModal(props: CanvasResultModalProps) {
         title={`Code source reproductible: ${nodeTitle}`}
         pythonCode={pyCode}
         rCode={rCode}
+        erreur={codeErreur}
       />
     </>
   );

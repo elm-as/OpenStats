@@ -41,7 +41,7 @@ def emit_r_code(params: dict[str, Any]) -> CodeBlock:
 def emit_chart(params: dict[str, Any]) -> CodeBlock:
     """Graphiques standards via ggplot2."""
     x = params.get("x_col") or params.get("xCol")
-    ys = columns_helper(params, "y_cols", "yCols", "y_col")
+    ys = columns_helper(params, "y_cols", "yCols", "y_col", "yCol")
     kind = str(params.get("chart_type") or params.get("chartType") or "line")
     if not (x and ys):
         return CodeBlock(imports=[TIDY], body=[
@@ -49,6 +49,11 @@ def emit_chart(params: dict[str, Any]) -> CodeBlock:
             "df %>% select(where(is.numeric)) %>% tidyr::pivot_longer(everything()) %>%",
             "  ggplot(aes(value)) + geom_histogram(bins = 30) + facet_wrap(~ name, scales = 'free')",
         ])
+    if kind in ("box", "violin", "histogram"):
+        trace = (f"aes(x = .data[[{r_literal(str(x))}]])) + geom_histogram(bins = 30)" if kind == "histogram" else
+                 f"aes(x = factor(.data[[{r_literal(str(x))}]]), y = .data[[{r_literal(ys[0])}]])) + "
+                 f"geom_{'boxplot' if kind == 'box' else 'violin'}()")
+        return CodeBlock(imports=[TIDY], body=[f"# Graphique {kind}", f"print(ggplot(df, {trace} + theme_minimal())"])
     geom = {"line": "geom_line()", "bar": "geom_col()",
             "scatter": "geom_point()", "area": "geom_area()"}.get(kind, "geom_line()")
     return CodeBlock(imports=[TIDY], body=[

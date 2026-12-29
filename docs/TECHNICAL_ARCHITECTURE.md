@@ -170,10 +170,13 @@ OpenStats résout ce défi via le protocole SSE (`text/event-stream`) :
 
 OpenStats garantit la reproductibilité scientifique intégrale de ses analyses en permettant d'exporter n'importe quel canvas visuel ou pipeline sous forme de script Python, R ou de Notebook Jupyter autonome.
 
-Le générateur de code respecte trois garanties formelles :
+Le générateur de code respecte quatre garanties :
 1. **Ordre topologique garanti** : Le graphe orienté acyclique (DAG) des nœuds est trié topologiquement via l'algorithme de Kahn. Les instructions du script généré s'exécutent dans l'ordre strict des dépendances de données, et non dans l'ordre arbitraire d'instanciation des nœuds par l'utilisateur.
 2. **Agrégation des dépendances** : Toutes les directives d'importation (`import pandas as pd`, `from sklearn...`) sont collectées auprès des nœuds du graphe et dédupliquées en en-tête du fichier.
-3. **Fidélité arithmétique** : Les scripts exportés reproduisent les mêmes opérations numériques de prétraitement (décalage automatique des séries négatives avant transformation logarithmique ou Box-Cox), garantissant une identité numérique parfaite ($|Y_{\text{app}} - Y_{\text{script}}| < 10^{-15}$).
+3. **Même moteur** : Le script Python contient les fonctions mêmes de l'application, extraites avec leurs dépendances par `moteur_embarque.py`. Régressions et classifications rejouent le modèle retenu avec ses réglages. `tests/api/test_parite_scripts.py` compare chaque bloc, chiffre par chiffre.
+4. **Branches** : Un bloc relié avant un nettoyage lit les données d'origine dans le script aussi (`branches.py`).
+
+Le script R reprend les mêmes formules, écrites à la main, et les résultats sont comparés par `tests/api/test_parite_scripts_r.py`. Forêts aléatoires et boosting donnent en R des chiffres proches, pas identiques ; Isolation Forest, t-SNE, GARCH, DBSCAN, mélanges gaussiens et simulations ne sont fournis qu'en Python. Chaque script l'indique.
 
 ### 4.2 Discipline Stricte d'Interception des Exceptions (`core/statistical_attempt.py`)
 
@@ -189,7 +192,7 @@ Dans OpenStats :
 
 ## 5. Chaîne de Compilation & Packaging Windows
 
-Pour fonctionner sur n'importe quel PC Windows sans exiger l'installation préalable de Python, Node.js ou de bibliothèques tierces, OpenStats est distribué sous la forme d'un installeur Windows tout-en-un (`OpenStats_Setup_v1.0.0-rc.4.exe`).
+Pour fonctionner sur n'importe quel PC Windows sans exiger l'installation préalable de Python, Node.js ou de bibliothèques tierces, OpenStats est distribué sous la forme d'un installeur Windows tout-en-un (`OpenStats_Setup_v1.0.0-rc.5.exe`).
 
 ### 5.1 Compilation du Backend via PyInstaller
 
@@ -216,7 +219,7 @@ Le script `backend/build_backend.py` compile le serveur Python en un répertoire
 L'orchestrateur `scripts/build_installer.py` assemble la distribution finale :
 1. Détection automatique du compilateur Inno Setup 6 (`ISCC.exe`) dans les chemins standards système (`LOCALAPPDATA`, `Program Files`).
 2. Lecture du script de configuration `installer.iss`.
-3. Compression **`lzma2/max`** (`SolidCompression=yes`) produisant l'installeur Windows autonome `OpenStats_Setup_v1.0.0-rc.4.exe` embarquant l'interpréteur Python compilé, les bibliothèques scientifiques (DuckDB, Scikit-Learn, Statsmodels, Plotly) et le shell Electron.
+3. Compression **`lzma2/max`** (`SolidCompression=yes`) produisant l'installeur Windows autonome `OpenStats_Setup_v1.0.0-rc.5.exe` embarquant l'interpréteur Python compilé, les bibliothèques scientifiques (DuckDB, Scikit-Learn, Statsmodels, Plotly) et le shell Electron.
 
 ---
 
@@ -279,4 +282,4 @@ L'interface n'embarque que les types de graphiques qu'elle utilise (`frontend/sr
 
 ---
 
-*OpenStats — Architecture Technique v1.0.0-rc.4 — Document établi sous la charte de qualité logicielle ElmasCore.*
+*OpenStats — Architecture Technique v1.0.0-rc.5 — Document établi sous la charte de qualité logicielle ElmasCore.*

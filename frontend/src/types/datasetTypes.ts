@@ -296,9 +296,11 @@ export interface AnalysisCapability {
 export interface ConfigField {
   key: string;
   label: string;
-  type: 'select' | 'multiselect';
+  type: 'select' | 'multiselect' | 'number';
   options: string[];
   optional?: boolean;
+  /** Texte affiché quand l'option est un code (« psm », « did »). */
+  option_labels?: Record<string, string>;
 }
 
 export interface DataCapabilities {

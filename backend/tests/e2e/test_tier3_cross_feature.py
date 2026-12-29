@@ -48,7 +48,7 @@ def test_workflow_ingestion_clean_pca_canvas_python_export(e2e_client, e2e_heade
     assert res_exp.status_code == 200
     exp_data = res_exp.get_json()
     assert exp_data.get("success") is True
-    assert "PCA" in exp_data.get("code", "") or "decomposition" in exp_data.get("code", "")
+    assert "def run_pca(" in exp_data["code"] and exp_data["unsupported_nodes"] == []
 
 
 def test_workflow_timeseries_stationarity_var_forecasting(e2e_client, e2e_headers):

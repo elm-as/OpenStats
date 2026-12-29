@@ -191,8 +191,9 @@ def get_capabilities(dataset_id):
     })
 
     all_active_cols = [c for c in df.columns if c not in excluded]
-    regression_targets = list(dict.fromkeys(numeric_cols + all_active_cols))
-    classification_targets = list(dict.fromkeys(grouping_cols + categorical_cols + binary_cols + all_active_cols))
+    cibles = [c for c in all_active_cols if c not in temporal_cols]  # une date ne se prédit pas
+    regression_targets = list(dict.fromkeys(numeric_cols + cibles))
+    classification_targets = list(dict.fromkeys(grouping_cols + categorical_cols + binary_cols + cibles))
 
     analyses.append({
         "key": "modeling_regression", "label": "Modélisation prédictive : régression",
@@ -323,7 +324,7 @@ def get_capabilities(dataset_id):
     analyses.extend(build_advanced_capabilities(numeric_cols, categorical_cols, temporal_cols, binary_cols, all_cols_list))
 
     from app.api.v1.analysis.atelier_capabilities import build_atelier_capabilities
-    analyses.extend(build_atelier_capabilities(numeric_cols, temporal_cols, all_cols_list))
+    analyses.extend(build_atelier_capabilities(numeric_cols, temporal_cols, all_cols_list, grouping_cols, df))
 
     return jsonify({
         "dataset_id": dataset_id,

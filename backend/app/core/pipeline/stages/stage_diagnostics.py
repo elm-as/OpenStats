@@ -25,31 +25,47 @@ from app.core.pipeline.stages.stage_base import (
     _kinds,
     _numeric_columns,
     _safe,
+    get_current_schema,
 )
+
+
+def _matrice_correlation(df: pd.DataFrame) -> dict[str, Any]:
+    """Même matrice que dans Analyser, Flux et Auto standard, variables 0/1 comprises.
+
+    Seule différence voulue : un code numérique déclaré catégoriel n'est pas une mesure.
+    """
+    from app.core.analysis import compute_correlation_matrix
+
+    schema = get_current_schema()
+    codes = [c for c in df.columns
+             if schema is not None and schema.declared.get(c) == "categorical" and df[c].nunique(dropna=True) > 2]
+    return compute_correlation_matrix(df.drop(columns=codes))
 
 
 def stage_bivariate(df: pd.DataFrame, target: str | None) -> StageResult:
     from scipy import stats as sps
 
     numeric = _numeric_columns(df)
+    matrice = _matrice_correlation(df)
+    croisees = matrice["columns"]
     charts: list[dict[str, Any]] = []
     tables: list[dict[str, Any]] = []
     notes: list[str] = []
 
-    if len(numeric) >= 2:
-        corr = df[numeric].corr()
+    if len(croisees) >= 2:
+        corr = matrice["matrix"]
         charts.append(
             _chart(
                 "heatmap",
                 "Matrice de corrélation",
-                labels=numeric,
-                matrix=[[_safe(corr.loc[a, b]) for b in numeric] for a in numeric],
+                labels=croisees,
+                matrix=[[_safe(corr[b][a]) for b in croisees] for a in croisees],
             )
         )
 
         pairs = []
-        for i, a in enumerate(numeric):
-            for b in numeric[i + 1 :]:
+        for i, a in enumerate(croisees):
+            for b in croisees[i + 1 :]:
                 sub = df[[a, b]].replace([np.inf, -np.inf], np.nan).dropna()
                 if len(sub) < 4:
                     continue
@@ -125,7 +141,7 @@ def stage_bivariate(df: pd.DataFrame, target: str | None) -> StageResult:
         index=5,
         title="Analyse bivariée & multivariée",
         headline=(
-            f"{len(numeric)} variables numériques croisées"
+            f"{len(croisees)} variables numériques croisées"
             + (f", relations avec « {target} » mises en évidence." if target else ".")
         ),
         tables=tables,

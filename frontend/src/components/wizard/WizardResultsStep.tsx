@@ -6,6 +6,7 @@ import type {
   CorrelationResult,
   TestResult,
   ModelResults,
+  TimeSeriesResults,
 } from '../../types';
 import type { StationarityResult } from '../../store/api';
 import {
@@ -30,6 +31,13 @@ import { AnalyticResultView } from '../canvas/results/AnalyticResultView';
 import { ResultatAtelier, CLES_VUE_ATELIER } from './ResultatAtelier';
 const ExtensionPanel = React.lazy(() => import('../extension/ExtensionPanel'));
 
+/** Calculs qui peuvent dépasser quelques secondes : dire ce qui se passe évite de croire à un blocage. */
+const ATTENTE_LONGUE: Record<string, string> = {
+  timeseries: 'Quatre modèles sont ajustés puis testés sur le passé. Comptez jusqu’à une minute au-delà de 1 000 dates.',
+  modeling_regression: 'Les modèles sont entraînés puis comparés. Cela peut prendre une minute.',
+  modeling_classification: 'Les modèles sont entraînés puis comparés. Cela peut prendre une minute.',
+};
+
 interface WizardResultsStepProps {
   datasetId: string;
   selectedAnalysis: AnalysisCapability;
@@ -42,6 +50,8 @@ interface WizardResultsStepProps {
   stationarityResult: StationarityResult | null;
   modelResults: ModelResults | null;
   advancedResult?: { key: string; data: any } | null;
+  timeseriesResult: TimeSeriesResults | null;
+  seriesRun: number;
   isLoading: boolean;
   error: string | null;
   onReset: () => void;
@@ -60,6 +70,8 @@ export function WizardResultsStep({
   stationarityResult,
   modelResults,
   advancedResult,
+  timeseriesResult,
+  seriesRun,
   isLoading,
   error,
   onReset,
@@ -69,7 +81,8 @@ export function WizardResultsStep({
     <>
       {isLoading && (
         <div className="os-ws-status" role="status">
-          <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />Calcul en cours…
+          <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+          {ATTENTE_LONGUE[selectedAnalysis.key] ?? 'Calcul en cours…'}
         </div>
       )}
 
@@ -133,18 +146,14 @@ export function WizardResultsStep({
       )}
 
       {/* Time series (univarié) */}
-      {selectedAnalysis.key === 'timeseries' && capabilities && (
-        <TimeSeriesPanel
-          datasetId={datasetId}
-          capabilities={capabilities}
-          configValues={configValues}
-          onBack={onReset}
-        />
+      {timeseriesResult && selectedAnalysis.key === 'timeseries' && (
+        <TimeSeriesPanel results={timeseriesResult} valueCol={configValues.value_col} />
       )}
 
       {/* Time series (multivarié: VAR / VECM) */}
-      {selectedAnalysis.key === 'timeseries_multivariate' && capabilities && (
+      {selectedAnalysis.key === 'timeseries_multivariate' && seriesRun > 0 && capabilities && (
         <MultivariateTimeSeriesPanel
+          key={seriesRun}
           datasetId={datasetId}
           capabilities={capabilities}
           configValues={configValues}

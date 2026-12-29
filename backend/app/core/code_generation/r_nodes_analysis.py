@@ -1,8 +1,8 @@
 """
 Traduction des noeuds d'analyse et de modelisation en blocs de code R.
 
-Couvre les statistiques descriptives, correlations, VIF, PCA, t-SNE,
-K-Means, regression, classification et explicabilite.
+Couvre les statistiques descriptives, correlations,
+regression, classification et explicabilite.
 """
 
 from __future__ import annotations
@@ -11,7 +11,9 @@ from typing import Any
 
 from app.core.code_generation.emitter import CodeBlock, r_cols, r_literal
 from app.core.code_generation.r_nodes_base import (
+    AIDES_R,
     TIDY,
+    colonnes_du_jeu,
     columns_helper,
     numeric_subset_helper,
     target_helper,
@@ -20,16 +22,18 @@ from app.core.code_generation.r_nodes_base import (
 
 def emit_descriptive_numeric(params: dict[str, Any]) -> CodeBlock:
     """Statistiques descriptives pour les variables numeriques."""
-    return CodeBlock(imports=[TIDY, "library(psych)"], body=[
+    return CodeBlock(imports=[TIDY, AIDES_R, "library(psych)"], body=[
         "# Statistiques descriptives (variables numeriques)",
         f"num <- {numeric_subset_helper(params)}",
         "print(psych::describe(num))",
+        "RESULTATS$descriptives <- lapply(as.list(num), function(v) list(mean = mean(v, na.rm = TRUE), std = sd(v, na.rm = TRUE),",
+        "  median = median(v, na.rm = TRUE), min = min(v, na.rm = TRUE), max = max(v, na.rm = TRUE)))",
     ])
 
 
 def emit_descriptive_categorical(params: dict[str, Any]) -> CodeBlock:
     """Statistiques descriptives pour les variables qualitatives."""
-    cols = columns_helper(params, "columns")
+    cols = columns_helper(params, "columns", "_colonnes")
     subset = (f"df[, {r_cols(cols)}, drop = FALSE]" if cols
               else "df %>% select(where(~ !is.numeric(.)))")
     return CodeBlock(imports=[TIDY], body=[
@@ -45,70 +49,21 @@ def emit_descriptive_categorical(params: dict[str, Any]) -> CodeBlock:
 def emit_correlation(params: dict[str, Any]) -> CodeBlock:
     """Matrice de correlation avec corrplot."""
     method = str(params.get("method", "pearson"))
-    return CodeBlock(imports=[TIDY, "library(corrplot)"], body=[
+    if not columns_helper(params, "columns") and colonnes_du_jeu(params, "analysables"):
+        # Sans les identifiants ni les index de temps, comme l'application
+        params = {**params, "columns": colonnes_du_jeu(params, "analysables")}
+    return CodeBlock(imports=[TIDY, AIDES_R, "library(corrplot)"], body=[
         f"# Matrice de correlation ({method})",
         f"num <- {numeric_subset_helper(params)}",
         f"mat <- cor(num, use = 'pairwise.complete.obs', method = {r_literal(method)})",
         "print(round(mat, 3))",
+        "RESULTATS$correlation <- list(matrix = apply(mat, 1, as.list))",
         "corrplot::corrplot(mat, method = 'color', addCoef.col = 'black', "
         "tl.col = 'black', number.cex = 0.7)",
     ])
 
 
-def emit_vif(params: dict[str, Any]) -> CodeBlock:
-    """Facteurs d'inflation de la variance (car::vif)."""
-    return CodeBlock(imports=[TIDY, "library(car)"], body=[
-        "# Facteurs d'inflation de la variance",
-        "num <- df %>% select(where(is.numeric)) %>% tidyr::drop_na()",
-        "if (ncol(num) >= 3) {",
-        "  cible <- names(num)[1]",
-        "  formule <- as.formula(paste0('`', cible, '` ~ .'))",
-        "  print(car::vif(lm(formule, data = num)))",
-        "} else {",
-        '  cat("VIF : au moins 3 variables numeriques requises.\\n")',
-        "}",
-    ])
-
-
-def emit_pca(params: dict[str, Any]) -> CodeBlock:
-    """Analyse en composantes principales via FactoMineR."""
-    n_components = int(params.get("n_components", 2) or 2)
-    return CodeBlock(imports=[TIDY, "library(FactoMineR)", "library(factoextra)"], body=[
-        "# Analyse en composantes principales",
-        f"num <- {numeric_subset_helper(params)} %>% tidyr::drop_na()",
-        f"acp <- FactoMineR::PCA(num, ncp = {n_components}, graph = FALSE)",
-        "print(acp$eig)",
-        "print(factoextra::fviz_pca_biplot(acp, repel = TRUE))",
-    ])
-
-
-def emit_manifold(params: dict[str, Any]) -> CodeBlock:
-    """Projection non-lineaire (t-SNE via Rtsne)."""
-    return CodeBlock(imports=[TIDY, "library(Rtsne)"], body=[
-        "# Projection non lineaire (t-SNE)",
-        "num <- df %>% select(where(is.numeric)) %>% tidyr::drop_na() %>% distinct()",
-        "perplexite <- max(5, min(30, floor((nrow(num) - 1) / 3)))",
-        "emb <- Rtsne::Rtsne(as.matrix(scale(num)), dims = 2, perplexity = perplexite)",
-        "plot(emb$Y, xlab = 'Dim 1', ylab = 'Dim 2', main = 'Projection t-SNE')",
-    ])
-
-
-def emit_cluster(params: dict[str, Any]) -> CodeBlock:
-    """Clustering K-Means avec silhouette moyenne."""
-    k = int(params.get("n_clusters", params.get("k", 3)) or 3)
-    return CodeBlock(imports=[TIDY, "library(cluster)"], body=[
-        f"# Classification non supervisee (K-Means, k={k})",
-        "num <- df %>% select(where(is.numeric)) %>% tidyr::drop_na()",
-        "mat <- scale(num)",
-        "set.seed(0)",
-        f"km <- kmeans(mat, centers = {k}, nstart = 10)",
-        "print(table(km$cluster))",
-        "sil <- cluster::silhouette(km$cluster, dist(mat))",
-        'cat(sprintf("Silhouette moyenne : %.4f\\n", mean(sil[, 3])))',
-    ])
-
-
-def _regression_application_r(app: dict[str, Any]) -> CodeBlock:
+def _modele_application_r(app: dict[str, Any]) -> CodeBlock:
     """Rejoue en R le modele retenu par l'application : memes variables, meme decoupage.
 
     Les forets et le boosting de R (ranger, gbm) ne tirent pas le hasard comme
@@ -119,9 +74,14 @@ def _regression_application_r(app: dict[str, Any]) -> CodeBlock:
 
     p = app.get("params") or {}
     n = int(app["train_size"])
+    classification = app["task_type"] == "classification"
     classe = app["classe"]
     imports = list(IMPORTS_TEMPORELS_R)
-    if classe == "RandomForestRegressor":
+    if classification:
+        imports.append("library(ranger)")
+        ajuste, predit = "ranger::ranger(formule, data = train, seed = 42)", "predict(modele, data = test)$predictions"
+        note = f"{app.get('model_name') or classe} : foret aleatoire (ranger) a la place, scores proches mais pas identiques."
+    elif classe == "RandomForestRegressor":
         imports.append("library(ranger)")
         profondeur = p.get("max_depth")
         ajuste = (
@@ -161,8 +121,14 @@ def _regression_application_r(app: dict[str, Any]) -> CodeBlock:
             f"# Decoupage temporel : les {n} premieres dates pour l'entrainement, la suite pour le test",
             f"mod_df <- mod_df[order(lire_dates(mod_df[[{r_literal(app['temporal_column'])}]])), , drop = FALSE]",
         ]
+    else:
+        # R ne tire pas les memes lignes que scikit-learn, meme avec la meme graine.
+        body += [f"# Decoupage au hasard : {n} lignes pour l'entrainement, mais pas les memes que l'application",
+                 "mod_df <- mod_df[sample(nrow(mod_df)), , drop = FALSE]"]
+        note = (note + " " if note else "") + "Decoupage au hasard : les scores different un peu de ceux de l'application."
     body += [
         "mod_df <- mod_df[, c(variables, cible), drop = FALSE]",
+        *(["mod_df[[cible]] <- factor(mod_df[[cible]])"] if classification else []),
         f"train <- mod_df[1:{n}, , drop = FALSE]; test <- mod_df[-(1:{n}), , drop = FALSE]",
         "# Valeurs manquantes : mediane (nombres) ou modalite la plus frequente, calculees sur l'entrainement",
         "for (v in variables) {",
@@ -176,18 +142,29 @@ def _regression_application_r(app: dict[str, Any]) -> CodeBlock:
         "formule <- as.formula(paste0('`', cible, '` ~ ', paste0('`', variables, '`', collapse = ' + ')))",
         f"modele <- {ajuste}",
         f"prev <- {predit}",
-        "r2 <- 1 - sum((test[[cible]] - prev)^2) / sum((test[[cible]] - mean(test[[cible]]))^2)",
-        "rmse <- sqrt(mean((test[[cible]] - prev)^2))",
-        'cat(sprintf("Test : R2 = %.4f  RMSE = %.4f  (%d observations)\\n", r2, rmse, nrow(test)))',
-        "RESULTATS$modele <- list(r2 = r2, rmse = rmse)",
+        *(_SCORES_CLASSIFICATION if classification else _SCORES_REGRESSION),
     ]
-    return CodeBlock(imports=imports, body=body)
+    return CodeBlock(imports=imports, body=body, note=note)
+
+
+_SCORES_CLASSIFICATION = [
+    "juste <- mean(as.character(prev) == as.character(test[[cible]]))",
+    'cat(sprintf("Test : exactitude = %.4f (%d observations)\\n", juste, nrow(test)))',
+    "print(table(reel = test[[cible]], prevu = prev))",
+    "RESULTATS$modele <- list(accuracy = juste)",
+]
+_SCORES_REGRESSION = [
+    "r2 <- 1 - sum((test[[cible]] - prev)^2) / sum((test[[cible]] - mean(test[[cible]]))^2)",
+    "rmse <- sqrt(mean((test[[cible]] - prev)^2))",
+    'cat(sprintf("Test : R2 = %.4f  RMSE = %.4f  (%d observations)\\n", r2, rmse, nrow(test)))',
+    "RESULTATS$modele <- list(r2 = r2, rmse = rmse)",
+]
 
 
 def emit_regression(params: dict[str, Any]) -> CodeBlock:
     """Regression lineaire ordinaire ou avec erreurs robustes."""
     if isinstance(params.get("_app"), dict):
-        return _regression_application_r(params["_app"])
+        return _modele_application_r(params["_app"])
     target = target_helper(params)
     if not target:
         return CodeBlock(body=["# Regression : aucune variable cible configuree."],
@@ -215,6 +192,8 @@ def emit_regression(params: dict[str, Any]) -> CodeBlock:
 
 def emit_classification(params: dict[str, Any]) -> CodeBlock:
     """Classification par foret aleatoire (randomForest)."""
+    if isinstance(params.get("_app"), dict):
+        return _modele_application_r(params["_app"])
     target = target_helper(params)
     if not target:
         return CodeBlock(body=["# Classification : aucune variable cible configuree."],

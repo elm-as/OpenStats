@@ -48,9 +48,14 @@ export type StationarityResult = {
   is_stationary: boolean;
 };
 
+const LECTURE_MS = 120_000;
+// Un calcul continue dans le moteur même si l'écran abandonne : entraîner tous
+// les modèles sur un gros fichier peut dépasser plusieurs minutes.
+const CALCUL_MS = 60 * 60_000;
+
 const requete = fetchBaseQuery({
   baseUrl: API_V1_BASE,
-  timeout: 120000,
+  timeout: LECTURE_MS,
   prepareHeaders: headers => buildApiHeaders(headers),
 });
 
@@ -90,7 +95,8 @@ const requeteAvecSession: typeof requete = async (args, api, extra) => {
     demanderCompte('action');
     return { error: { status: 401, data: { code: 'auth_required', error: 'Créez un compte gratuit pour continuer.' } } };
   }
-  const result = await requete(args, api, extra);
+  const longue = typeof args !== 'string' && estUneAction(methode);
+  const result = await requete(longue ? { timeout: CALCUL_MS, ...args } : args, api, extra);
   if (SAAS_MODE && result.error?.status === 401) {
     // Session expirée : on propose de se reconnecter sur place.
     if (isLoggedIn()) {

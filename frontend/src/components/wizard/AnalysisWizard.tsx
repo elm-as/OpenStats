@@ -29,7 +29,7 @@ function validateAnalysisConfig(
     if (!field.optional && !configValues[field.key]) {
       return `Veuillez sélectionner : ${field.label}`;
     }
-    if (field.type === 'multiselect' && configValues[field.key] && configValues[field.key].split(',').filter(Boolean).length < 2) {
+    if (!field.optional && field.type === 'multiselect' && configValues[field.key] && configValues[field.key].split(',').filter(Boolean).length < 2) {
       return `Veuillez sélectionner au moins 2 options pour : ${field.label}`;
     }
   }
@@ -89,6 +89,8 @@ export default function AnalysisWizard({ datasetId }: Props) {
     stationarityResult,
     modelResults,
     advancedResult,
+    timeseriesResult,
+    seriesRun,
     error,
     setError,
     resetResults,
@@ -110,7 +112,8 @@ export default function AnalysisWizard({ datasetId }: Props) {
   }, [capabilities]);
 
   const hasResult = Boolean(
-    descriptiveStats || correlations || vif.length || testResult || stationarityResult || modelResults || advancedResult,
+    descriptiveStats || correlations || vif.length || testResult || stationarityResult || modelResults || advancedResult
+    || timeseriesResult || seriesRun,
   );
 
   const availableCount = capabilities?.analyses.filter(a => a.available).length ?? 0;
@@ -278,6 +281,8 @@ export default function AnalysisWizard({ datasetId }: Props) {
           stationarityResult={stationarityResult}
           modelResults={modelResults}
           advancedResult={advancedResult}
+          timeseriesResult={timeseriesResult}
+          seriesRun={seriesRun}
           hasResult={hasResult}
           isLoading={isLoading}
           error={error}

@@ -14,6 +14,8 @@ os.environ["CELERY_BROKER_URL"] = "redis://127.0.0.1:1/0"
 os.environ["LOCAL_DEV_MODE"] = "false"
 os.environ["FLASK_ENV"] = "testing"
 os.environ["SECRET_KEY"] = "test-secret-key"
+# Les scripts exportés tracent des figures : pas de fenêtre pendant les tests.
+os.environ["MPLBACKEND"] = "Agg"
 
 import pytest
 from app.config import Config

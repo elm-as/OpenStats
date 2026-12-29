@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback } from 'react';
 import type { Node, Edge } from '@xyflow/react';
 import { apiFetch } from '../../lib/apiBase';
 import { useToast } from '../ui/Toast';
-import { fetchPythonAndRCode, requestCanvasCodeExport } from './canvasCodeExport';
+import { fetchPythonAndRCode, jeuDuFlux, requestCanvasCodeExport, resultatsPourScript } from './canvasCodeExport';
 import { saveUserTemplate } from './templates';
 import type { NodeResult } from './canvasGraphConfig';
 
@@ -22,22 +22,11 @@ export function useCanvasExport(props: UseCanvasExportProps) {
   const [pythonCode, setPythonCode] = useState('');
   const [rCode, setRCode] = useState('');
 
-  const activeDatasetName = useMemo(() => {
-    const dsNode = nodes.find(n => n.type === 'dataset');
-    const raw = dsNode?.data?.fileName || dsNode?.data?.file || dsNode?.data?.label;
-    if (typeof raw === 'string' && raw.trim()) return raw;
-    if (raw && typeof raw === 'object' && 'name' in raw && typeof raw.name === 'string') {
-      return raw.name;
-    }
-    return 'dataset.csv';
-  }, [nodes]);
-
-  /** Jeu importé que lit le flux (pas une adresse web) : le script relit son fichier à l'identique. */
-  const activeDatasetId = useMemo(() => {
-    const data = nodes.find(n => n.type === 'dataset')?.data;
-    const importe = (data?.importMode ?? 'existing') === 'existing';
-    return importe && typeof data?.file === 'string' && data.file ? data.file : undefined;
-  }, [nodes]);
+  /** Le script relit le fichier comme à l'import et reprend les modèles retenus par l'exécution. */
+  const contexteScript = useMemo(
+    () => ({ ...jeuDuFlux(nodes), results: resultatsPourScript(pipelineResults) }),
+    [nodes, pipelineResults]
+  );
 
   const handleShare = async () => {
     if (nodes.length === 0) return;
@@ -110,23 +99,22 @@ export function useCanvasExport(props: UseCanvasExportProps) {
       const { pythonCode: generatedPy, rCode: generatedR } = await fetchPythonAndRCode({
         nodes,
         edges,
-        dataset_name: activeDatasetName,
-        dataset_id: activeDatasetId,
+        ...contexteScript,
       });
       if (generatedPy) setPythonCode(generatedPy);
       if (generatedR) setRCode(generatedR);
     } catch (err) {
       console.error('Erreur lors de la génération de code:', err);
+      toast.error({ title: 'Script indisponible', description: err instanceof Error ? err.message : 'Erreur' });
     }
-  }, [nodes, edges, activeDatasetName, activeDatasetId]);
+  }, [nodes, edges, contexteScript, toast]);
 
   const handleExportNotebook = useCallback(async () => {
     try {
       const data = await requestCanvasCodeExport({
         nodes,
         edges,
-        dataset_name: activeDatasetName,
-        dataset_id: activeDatasetId,
+        ...contexteScript,
         language: 'notebook',
       });
       if (data.notebook_json) {
@@ -142,8 +130,9 @@ export function useCanvasExport(props: UseCanvasExportProps) {
       }
     } catch (err) {
       console.error("Erreur lors de l'export notebook:", err);
+      toast.error({ title: 'Notebook indisponible', description: err instanceof Error ? err.message : 'Erreur' });
     }
-  }, [nodes, edges, activeDatasetName, activeDatasetId]);
+  }, [nodes, edges, contexteScript, toast]);
 
   return {
     isSharing,

@@ -28,6 +28,7 @@ export function kindColor(capabilities: DataCapabilities | undefined, column: st
 
 /** « 1 numérique », « 2+ catégorielles »… d'après les options proposées. */
 function needLabel(field: ConfigField, capabilities?: DataCapabilities): string {
+  if (field.option_labels) return field.optional ? 'facultatif' : 'au choix';
   const kinds = new Set(field.options.map(opt => columnKind(capabilities, opt)));
   const kind = kinds.size === 1 ? [...kinds][0] : null;
   const count = field.type === 'multiselect' ? '2 ou plus' : '1';
@@ -44,19 +45,23 @@ interface RoleProps {
   /** Rôle facultatif : replié tant qu'on ne l'ouvre pas. */
   optional?: boolean;
   capabilities?: DataCapabilities;
+  /** Texte affiché quand l'option est un code. */
+  libelles?: Record<string, string>;
   onChange: (next: string[]) => void;
 }
 
 /** Un rôle (ex. « Variable à comparer ») : emplacement rempli + puces à cliquer. */
-export function RoleSlot({ label, need, options, selected, multiple, optional, capabilities, onChange }: RoleProps) {
+export function RoleSlot({ label, need, options, selected, multiple, optional, capabilities, libelles, onChange }: RoleProps) {
+  const texte = (option: string) => libelles?.[option] ?? option;
   // Une fois le rôle rempli, la liste se replie : la colonne reste courte.
+  // À choix multiple, elle reste ouverte : il faut encore ajouter des variables.
   const [editing, setEditing] = useState(false);
   const open = editing || (selected.length === 0 && !optional);
   const toggle = (option: string) => {
     if (selected.includes(option)) onChange(selected.filter(s => s !== option));
     else {
       onChange(multiple ? [...selected, option] : [option]);
-      if (!multiple) setEditing(false);
+      setEditing(multiple);
     }
   };
 
@@ -68,8 +73,8 @@ export function RoleSlot({ label, need, options, selected, multiple, optional, c
           <span className="os-role-placeholder">{optional ? 'Aucune' : 'Cliquez une variable ci-dessous'}</span>
         )}
         {selected.map(option => (
-          <button key={option} type="button" className="os-var-chip is-on ui-focusable" onClick={() => toggle(option)} aria-label={`Retirer ${option}`}>
-            <span className="os-var-swatch" aria-hidden="true" />{option}<X aria-hidden="true" />
+          <button key={option} type="button" className="os-var-chip is-on ui-focusable" onClick={() => toggle(option)} aria-label={`Retirer ${texte(option)}`}>
+            <span className="os-var-swatch" aria-hidden="true" />{texte(option)}<X aria-hidden="true" />
           </button>
         ))}
         {(selected.length > 0 || optional) && (
@@ -93,7 +98,7 @@ export function RoleSlot({ label, need, options, selected, multiple, optional, c
             onClick={() => toggle(option)}
           >
             <span className="os-var-swatch" style={{ background: kindColor(capabilities, option) }} aria-hidden="true" />
-            {option}
+            {texte(option)}
           </button>
         ))}
         {options.length === 0 && <span className="os-role-placeholder">Aucune variable compatible</span>}
@@ -114,6 +119,20 @@ export function RolePicker({ fields, values, capabilities, onChange }: PickerPro
   return (
     <>
       {fields.map(field => {
+        if (field.type === 'number') {
+          return (
+            <label key={field.key} className="os-role">
+              <h3>{field.label}<span>facultatif</span></h3>
+              <input
+                type="number"
+                step="any"
+                className="ui-input ui-focusable"
+                value={values[field.key] || ''}
+                onChange={event => onChange({ ...values, [field.key]: event.target.value })}
+              />
+            </label>
+          );
+        }
         const selected = (values[field.key] || '').split(',').filter(Boolean);
         return (
           <RoleSlot
@@ -125,6 +144,7 @@ export function RolePicker({ fields, values, capabilities, onChange }: PickerPro
             multiple={field.type === 'multiselect'}
             optional={field.optional}
             capabilities={capabilities}
+            libelles={field.option_labels}
             onChange={next => onChange({ ...values, [field.key]: next.join(',') })}
           />
         );

@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.core.code_generation.emitter import CodeBlock, r_cols, r_literal
-from app.core.code_generation.r_nodes_base import TIDY, columns_helper
+from app.core.code_generation.r_nodes_base import TIDY, colonnes_du_jeu, columns_helper
 
 
 def emit_typing(params: dict[str, Any]) -> CodeBlock:
@@ -21,19 +21,30 @@ def emit_typing(params: dict[str, Any]) -> CodeBlock:
     ])
 
 
+_ACTIONS_FLUX = {"drop_duplicates": "remove_duplicates", "fill_median": "impute_missing", "fill_mean": "impute_mean",
+                 "iqr_clipping": "cap_outliers", "winsorize_1_99": "winsorize", "fill_knn": "impute_knn"}
+
+
 def emit_cleaning(params: dict[str, Any]) -> CodeBlock:
     """Reproduit `_exec_clean` : seules les actions demandees sont appliquees."""
     actions = params.get("actions", [])
     if isinstance(actions, str):
         actions = [a.strip() for a in actions.split(",") if a.strip()]
+        # Actions du bloc du Flux ; sans choix, il fait le nettoyage automatique.
+        if params.get("mode", "auto") == "auto" and not actions:
+            actions = ["remove_duplicates", "impute_missing", "cap_outliers"]
+        actions = [_ACTIONS_FLUX.get(a, a) for a in actions]
     actions = [str(a) for a in actions]
+
+    identifiants = r_cols(colonnes_du_jeu(params, "identifiants")) if colonnes_du_jeu(params, "identifiants") else "c()"
+    non_traduites = [a for a in actions if a == "impute_knn"]
 
     body = [f"# Nettoyage - actions du pipeline : {', '.join(actions) or 'aucune'}"]
 
     if "remove_duplicates" in actions:
         body += [
             "n_avant <- nrow(df)",
-            "df <- distinct(df)",
+            f"df <- df[!duplicated(df[setdiff(names(df), {identifiants})]), ]",
             'cat(sprintf("Doublons retires : %d\\n", n_avant - nrow(df)))',
         ]
 
@@ -47,13 +58,20 @@ def emit_cleaning(params: dict[str, Any]) -> CodeBlock:
                 'cat(sprintf("Colonnes retirees : %s\\n", paste(a_retirer, collapse = ", ")))',
             ]
 
-    if "impute_missing" in actions:
+    if "drop_nulls" in actions:
+        body.append("df <- tidyr::drop_na(df)")
+    if "drop_high_missing" in actions:
+        body.append(f"df <- df[, names(df) %in% {identifiants} | colMeans(is.na(df)) <= 0.5]")
+    if "drop_near_constant" in actions:
+        body += ["part <- sapply(df, function(v) if (all(is.na(v))) 1 else max(table(v)) / sum(!is.na(v)))",
+                 f"df <- df[, names(df) %in% {identifiants} | part < 0.95]"]
+    if "impute_missing" in actions or "impute_mean" in actions:
         body += [
             "# Imputation : mediane pour les numeriques, mode pour les qualitatives",
             "for (col in names(df)) {",
             "  if (anyNA(df[[col]])) {",
             "    if (is.numeric(df[[col]])) {",
-            "      valeur <- median(df[[col]], na.rm = TRUE)",
+            f"      valeur <- {'mean' if 'impute_mean' in actions else 'median'}(df[[col]], na.rm = TRUE)",
             "    } else {",
             "      tab <- sort(table(df[[col]]), decreasing = TRUE)",
             '      valeur <- if (length(tab) > 0) names(tab)[1] else "missing"',
@@ -63,19 +81,34 @@ def emit_cleaning(params: dict[str, Any]) -> CodeBlock:
             "}",
         ]
 
+    if "cap_outliers" in actions or "winsorize" in actions:
+        body += [
+            "# Valeurs extremes ramenees a la valeur normale la plus proche (variables a 10 valeurs ou plus)",
+            f"for (col in setdiff(names(df)[sapply(df, function(v) is.numeric(v) && n_distinct(v, na.rm = TRUE) >= 10)], {identifiants})) {{",
+            "  v <- df[[col]]; " + ("q <- quantile(v, c(0.25, 0.75), na.rm = TRUE); bornes <- q + c(-1.5, 1.5) * diff(q)"
+                                    if "cap_outliers" in actions else "bornes <- quantile(v, c(0.01, 0.99), na.rm = TRUE)"),
+            "  normales <- range(v[!is.na(v) & v >= bornes[1] & v <= bornes[2]])",
+            "  df[[col]] <- pmin(pmax(v, normales[1]), normales[2])",
+            "}",
+        ]
+
     if len(body) == 1:
         body.append('cat("Aucune action de nettoyage configuree.\\n")')
     body.append('cat(sprintf("Apres nettoyage : %d lignes, %d colonnes\\n", nrow(df), ncol(df)))')
-    return CodeBlock(imports=[TIDY], body=body)
+    if non_traduites:
+        body.append("warning('Imputation KNN : disponible dans le script Python seulement', call. = FALSE)")
+    return CodeBlock(imports=[TIDY], body=body, supported=not non_traduites,
+                     note="imputation KNN : seulement dans le script Python" if non_traduites else "")
 
 
 def emit_transform(params: dict[str, Any]) -> CodeBlock:
     """Transformations, alignees sur le comportement du moteur (decalages inclus)."""
     transforms = params.get("transforms")
     if not isinstance(transforms, list) or not transforms:
-        key = params.get("transform") or params.get("method")
-        cols = columns_helper(params, "columns", "column")
-        transforms = [{"column": c, "transform": key} for c in cols] if key and cols else []
+        cles = columns_helper(params, "transform", "actions", "action", "method")
+        cols = columns_helper(params, "columns", "column") or colonnes_du_jeu(params, "numeriques")
+        transforms = [{"column": c, "transform": cle, "new_column": f"{c}_{cle}"}
+                      for cle in cles if cle != "auto_recommend" for c in cols]
 
     if not transforms:
         return CodeBlock(imports=[TIDY], body=[
@@ -100,6 +133,11 @@ def emit_transform(params: dict[str, Any]) -> CodeBlock:
             continue
         imports.extend(needed)
         body.append(f"# {column} : {key}")
+        nouvelle = item.get("new_column")
+        if nouvelle and nouvelle != column:
+            # L'application garde la colonne d'origine et en cree une nouvelle
+            cible = f"df[[{r_literal(str(nouvelle))}]] <- "
+            lines = [l.replace(f"df[[{r_literal(str(column))}]] <- ", cible, 1) for l in lines]
         body.extend(lines)
 
     if unknown:

@@ -7,6 +7,8 @@ puis on compare les chiffres clés étape par étape.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -14,6 +16,7 @@ import pytest
 from app.core.auto_pipeline import build_recipe, detect_dataset_profile, execute_recipe
 from app.core.code_generation.python_script import generate_python_script
 from app.core.code_generation.reglages_execution import injecter_reglages
+from tests.api.test_parite_scripts import _comme_json, ecarts, noms_inconnus
 
 
 def _fichier_annuel() -> pd.DataFrame:
@@ -33,65 +36,50 @@ def _fichier_annuel() -> pd.DataFrame:
     return df
 
 
-@pytest.fixture
-def execution(tmp_path, monkeypatch):
-    monkeypatch.setenv("MPLBACKEND", "Agg")
-    df = _fichier_annuel()
-    df.to_csv(tmp_path / "donnees.csv", index=False)
-    df = pd.read_csv(tmp_path / "donnees.csv")
-    profile = detect_dataset_profile(df, user_hint_target="production")
-    recipe = build_recipe(profile, target="production", df=df)
-    resultats = execute_recipe(df, recipe)["steps"]
+# Étape d'Auto -> nom du résultat dans le script.
+ETAPES = {
+    "descriptive": "descriptives", "correlation": "correlation", "vif": "vif", "pca": "pca",
+    "timeseries_stationarity": "stationnarite", "timeseries_cointegration": "johansen",
+    "timeseries": "serie", "timeseries_multivariate": "series_multivariees",
+    "count_model": "comptage", "regression_diagnostics": "diagnostics", "panel": "panel",
+}
 
-    nodes = [
-        {"id": f"node_{i}", "type": s.operation, "data": dict(s.params or {})}
-        for i, s in enumerate(recipe.steps)
-    ]
+
+def _fichier_clients() -> pd.DataFrame:
+    exemple = Path(__file__).resolve().parents[2] / "app" / "exemples" / "clients_banque.csv"
+    return pd.read_csv(exemple).head(500)
+
+
+@pytest.fixture(scope="module", params=[("annuel", "production"), ("clients", "churn")], ids=lambda p: p[0])
+def execution(request, tmp_path_factory):
+    nom, cible = request.param
+    dossier = tmp_path_factory.mktemp(nom)
+    (_fichier_annuel if nom == "annuel" else _fichier_clients)().to_csv(dossier / "donnees.csv", index=False)
+    df = pd.read_csv(dossier / "donnees.csv")
+    profile = detect_dataset_profile(df, user_hint_target=cible)
+    recipe = build_recipe(profile, target=cible, df=df)
+    resultats = execute_recipe(df, recipe)["steps"]
+    nodes = [{"id": f"node_{i}", "type": s.operation, "data": dict(s.params or {})}
+             for i, s in enumerate(recipe.steps)]
     script = generate_python_script(injecter_reglages(nodes, resultats), [], "donnees.csv").code
-    monkeypatch.chdir(tmp_path)
+    assert not noms_inconnus(script)
     espace: dict = {"__name__": "__main__"}
-    exec(compile(script, "script_reproductible.py", "exec"), espace)
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv("MPLBACKEND", "Agg")
+        mp.chdir(dossier)
+        exec(compile(script, "script_reproductible.py", "exec"), espace)
     par_op = {e.get("operation"): e.get("result") for e in resultats.values() if e.get("status") == "success"}
     return par_op, espace["RESULTATS"]
 
 
-def test_stationnarite_identique(execution):
+def test_chaque_etape_d_auto_redonne_le_resultat_complet(execution):
+    """Tous les chiffres de chaque étape, pas seulement quelques-uns."""
     app, script = execution
-    attendu = app.get("timeseries_stationarity")
-    if not attendu:
-        pytest.skip("étape de stationnarité absente de la recette")
-    assert "annee" not in attendu, "la colonne de temps ne doit pas être testée"
-    for col, res in attendu.items():
-        assert script["stationnarite"][col]["adf_p"] == pytest.approx(res["adf"]["p_value"], abs=1e-5), col
-        assert script["stationnarite"][col]["specification"] == res["adf"]["specification"], col
-
-
-def test_johansen_identique(execution):
-    app, script = execution
-    attendu = app.get("timeseries_cointegration")
-    if not attendu or "trace_tests" not in attendu:
-        pytest.skip("étape de cointégration absente de la recette")
-    assert script["johansen"]["rang"] == attendu["cointegration_rank"]
-    traces = [t["statistic"] for t in attendu["trace_tests"]]
-    assert script["johansen"]["trace"] == pytest.approx(traces, abs=1e-4)
-
-
-def test_arima_identique(execution):
-    app, script = execution
-    arima = ((app.get("timeseries") or {}).get("models") or {}).get("arima")
-    if not arima:
-        pytest.skip("prévision absente de la recette")
-    assert script["arima"]["ordre"] == list(arima["order"])
-    assert script["arima"]["aic"] == pytest.approx(arima["aic"], abs=1e-3)
-
-
-def test_granger_identique(execution):
-    app, script = execution
-    granger = (app.get("timeseries_multivariate") or {}).get("granger_causality")
-    if not granger:
-        pytest.skip("analyse multivariée absente de la recette")
-    for d in granger["details"]:
-        assert script["granger"][f"{d['cause']}->{d['effect']}"] == pytest.approx(d["p_value"], abs=1e-5)
+    comparees = [op for op in ETAPES if app.get(op)]
+    assert len(comparees) >= 3
+    for op in comparees:
+        assert not ecarts(_comme_json(app[op]), _comme_json(script[ETAPES[op]])), op
+    assert "annee" not in (app.get("timeseries_stationarity") or {}), "la colonne de temps ne doit pas être testée"
 
 
 def test_modele_identique(execution):
@@ -99,8 +87,8 @@ def test_modele_identique(execution):
     modele = app.get("model")
     if not modele:
         pytest.skip("modélisation absente de la recette")
-    attendu = (modele.get("best") or modele["ranking"][0])["metrics"]["r2"]
-    assert script["modele"]["r2"] == pytest.approx(attendu, abs=1e-4)
+    attendu = (modele.get("best") or modele["ranking"][0])["metrics"]
+    assert not ecarts(_comme_json(attendu), _comme_json(script["modele"]))
 
 
 # --- Script R : mêmes choix, mêmes tests (ADF, Johansen, Granger) -------------

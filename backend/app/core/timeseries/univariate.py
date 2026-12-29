@@ -142,15 +142,18 @@ def _valider_previsions(series, models, period, ordre_impose,
     # le relancer a chaque origine multiplierait le cout par le nombre
     # d'origines, et selectionner l'ordre sur la serie entiere ferait entrer
     # l'avenir dans l'ajustement.
-    ordre = ordre_impose or _auto_arima_order(series.iloc[:max(30, len(series) // 2)])
+    debut = series.iloc[:max(30, len(series) // 2)]
+    ordre = ordre_impose or _auto_arima_order(debut)
 
     ajusteurs = {}
     if "arima" in models:
         ajusteurs["arima"] = lambda h, n: _valeurs(
             fit_arima(h, order=ordre, forecast_steps=n))
-    if "sarima" in models:
+    if "sarima" in models and period > 1:
+        # Sans les deux ordres, fit_sarima relance toute sa recherche à chaque origine.
+        ordre_s, ordre_saison = _auto_sarima_order(debut, period)
         ajusteurs["sarima"] = lambda h, n: _valeurs(
-            fit_sarima(h, order=ordre, forecast_steps=n, period=period))
+            fit_sarima(h, order=ordre_s, seasonal_order=ordre_saison, forecast_steps=n, period=period))
     if "exponential_smoothing" in models:
         ajusteurs["exponential_smoothing"] = lambda h, n: _valeurs(
             fit_exponential_smoothing(h, forecast_steps=n))
@@ -305,6 +308,9 @@ def fit_prophet(
             freq = 'D'
             
         future = model.make_future_dataframe(periods=forecast_steps, freq=freq)
+        # Les bornes de Prophet sont tirées au hasard : sans graine, elles
+        # changeaient à chaque lancement et différaient du script exporté.
+        np.random.seed(42)
         forecast = model.predict(future)
 
         future_forecast = forecast.tail(forecast_steps)

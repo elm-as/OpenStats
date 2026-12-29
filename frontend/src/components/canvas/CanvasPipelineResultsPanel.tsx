@@ -29,7 +29,7 @@ export function CanvasPipelineResultsPanel(props: CanvasPipelineResultsPanelProp
   if (!showResults || !pipelineResults) return null;
 
   return (
-    <div className="ui-panel absolute top-4 right-4 w-[380px] max-h-[calc(100vh-120px)] overflow-y-auto z-20 p-0">
+    <div className="ui-panel absolute top-[52px] right-4 w-[380px] max-h-[calc(100vh-180px)] overflow-y-auto z-20 p-0">
       {/* Header */}
       <div
         className="flex items-center justify-between px-4 py-3 border-b"

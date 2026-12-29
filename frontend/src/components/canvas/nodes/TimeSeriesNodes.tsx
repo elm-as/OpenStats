@@ -227,7 +227,7 @@ export function TSDecompositionNode({ id, data }: NodeProps<Node<CanvasNodeData>
   const { columns } = useConnectedColumns(id);
 
   return (
-    <NodeShell id={id} data={data} color="#f59e0b" icon={LineChart} title="Saisonnalité (STL)" hasInput>
+    <NodeShell id={id} data={data} color="#f59e0b" icon={LineChart} title="Saisonnalité (décomposition)" hasInput>
       <div className="text-surface-400 text-xs leading-relaxed mb-2">
         Isoler la tendance, la saisonnalité et le bruit résiduel d'une série temporelle.
       </div>

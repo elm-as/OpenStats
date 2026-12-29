@@ -192,3 +192,18 @@ def _prepare_multivariate(
 
     freq = _infer_or_guess_freq(tmp.index)
     return _align_to_frequency(tmp, freq)
+
+
+def _series_alignees(df: pd.DataFrame, params: dict) -> pd.DataFrame:
+    """Séries numériques triées par date, sans la colonne de temps.
+
+    Même préparation que la prévision et le VAR : tri par date, une ligne par
+    date, valeur manquante remplacée par la précédente. Sans colonne de date,
+    l'ordre du fichier est gardé.
+    """
+    date_col = params.get("date_col")
+    cols = params.get("columns") or list(df.select_dtypes(include="number").columns)
+    cols = [c for c in cols if c != date_col and c in df.columns]
+    if date_col and date_col in df.columns:
+        return _prepare_multivariate(df, date_col, cols)
+    return df[cols].apply(pd.to_numeric, errors="coerce")

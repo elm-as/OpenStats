@@ -4,6 +4,7 @@ import type {
   DescriptiveStats,
   ModelResults,
   TestResult,
+  TimeSeriesResults,
 } from '../../types';
 import type { StationarityResult } from '../../store/api';
 import type { WizardStep } from './WizardTypes';
@@ -20,7 +21,13 @@ export interface WizardSessionState {
   stationarityResult: StationarityResult | null;
   modelResults: ModelResults | null;
   advancedResult: { key: string; data: unknown } | null;
+  timeseriesResult: TimeSeriesResults | null;
+  /** Numéro du lancement des séries multivariées, dont le panneau calcule lui-même. */
+  seriesRun: number;
   error: string | null;
+  /** Numéro du dernier lancement : un résultat plus ancien est ignoré à son arrivée. */
+  runId: number;
+  running: boolean;
 }
 
 const DEFAULT_WIZARD: WizardSessionState = {
@@ -35,8 +42,25 @@ const DEFAULT_WIZARD: WizardSessionState = {
   stationarityResult: null,
   modelResults: null,
   advancedResult: null,
+  timeseriesResult: null,
+  seriesRun: 0,
   error: null,
+  runId: 0,
+  running: false,
 };
+
+/** Aucun résultat : point de départ de chaque lancement. */
+export const SANS_RESULTAT = {
+  descriptiveStats: null,
+  correlations: null,
+  vif: [],
+  testResult: null,
+  stationarityResult: null,
+  modelResults: null,
+  advancedResult: null,
+  timeseriesResult: null,
+  seriesRun: 0,
+} satisfies Partial<WizardSessionState>;
 
 const sessions = new Map<string, WizardSessionState>();
 const listeners = new Set<() => void>();

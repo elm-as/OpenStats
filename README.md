@@ -7,11 +7,11 @@
 
 [![English](https://img.shields.io/badge/Lang-English-0f172a?style=for-the-badge)](README.md)
 [![Français](https://img.shields.io/badge/Lang-Fran%C3%A7ais-1e293b?style=for-the-badge)](README.fr.md)
-[![Release](https://img.shields.io/badge/Release-v1.0.0--rc.4-0891b2?style=for-the-badge&logo=github&logoColor=white)](https://github.com/elm-as/OpenStats/releases/tag/v1.0.0-rc.4)
+[![Release](https://img.shields.io/badge/Release-v1.0.0--rc.5-0891b2?style=for-the-badge&logo=github&logoColor=white)](https://github.com/elm-as/OpenStats/releases/tag/v1.0.0-rc.5)
 [![Windows Desktop](https://img.shields.io/badge/Download-Windows_.exe-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/elm-as/OpenStats/releases/latest)
 [![License AGPLv3](https://img.shields.io/badge/License-AGPLv3-10b981?style=for-the-badge)](#license)
 
-[**Download Windows Installer (`OpenStats_Setup_v1.0.0-rc.4.exe`)**](https://github.com/elm-as/OpenStats/releases/latest) · [**User Guide (FR)**](docs/USER_GUIDE.md) · [**Technical Architecture (FR)**](docs/TECHNICAL_ARCHITECTURE.md)
+[**Download Windows Installer (`OpenStats_Setup_v1.0.0-rc.5.exe`)**](https://github.com/elm-as/OpenStats/releases/latest) · [**User Guide (FR)**](docs/USER_GUIDE.md) · [**Technical Architecture (FR)**](docs/TECHNICAL_ARCHITECTURE.md)
 
 <br/>
 
@@ -29,7 +29,7 @@ Most tools force a trade-off between point-and-click simplicity (SPSS, Jamovi) a
 - **Written Analysis Reports**: The report follows the analyses you actually ran: method, numeric results, numbered tables and figures, limitations and a reproducibility annex, plus your own charts. Export to **PDF**, **Word** or **HTML**.
 - **Publication-Grade Visuals (Dark & Light)**: Okabe-Ito colorblind-safe palette, Forest Plots (`coefplot` β ± 95% CI), Kaplan-Meier survival curves, Love Plots, VAR/IRF grids, and 3× HD PNG / SVG / CSV export.
 - **Visual Canvas -> Real Code**: Wire DuckDB SQL, cleaning, econometric models, and Python scripts visually, then export topologically ordered **`.py`**, **`.R`**, **`.ipynb`**, **PDF**, **DOCX**, or **PPTX**.
-- **Standalone Windows Desktop App**: Ships as a single Electron + PyInstaller installer (`OpenStats_Setup_v1.0.0-rc.4.exe`) with Python, DuckDB, Scikit-Learn, XGBoost, LightGBM, Statsmodels, and SHAP bundled inside.
+- **Standalone Windows Desktop App**: Ships as a single Electron + PyInstaller installer (`OpenStats_Setup_v1.0.0-rc.5.exe`) with Python, DuckDB, Scikit-Learn, XGBoost, LightGBM, Statsmodels, and SHAP bundled inside.
 
 ---
 
@@ -94,7 +94,7 @@ OpenStats is organised in five modules, always reachable from the left bar (Alt+
 
 ### Option 1: Windows Desktop Installer (Recommended)
 
-Download and run **`OpenStats_Setup_v1.0.0-rc.4.exe`** from [**GitHub Releases**](https://github.com/elm-as/OpenStats/releases/latest). No Python or Node.js installation required.
+Download and run **`OpenStats_Setup_v1.0.0-rc.5.exe`** from [**GitHub Releases**](https://github.com/elm-as/OpenStats/releases/latest). No Python or Node.js installation required.
 
 ### Option 2: Run from Source
 
@@ -113,7 +113,7 @@ cd frontend && npm install && npm run dev
 <summary><b>Build Desktop Installer & Run Verification Suites</b></summary>
 
 ```bash
-# Build PyInstaller backend + Electron + Inno Setup installer -> frontend/release/OpenStats_Setup_v1.0.0-rc.4.exe
+# Build PyInstaller backend + Electron + Inno Setup installer -> frontend/release/OpenStats_Setup_v1.0.0-rc.5.exe
 python scripts/build_installer.py --rebuild-backend
 
 # Run quality & test suites
@@ -139,7 +139,7 @@ OpenStats explicitly documents both what is test-verified and what its boundarie
 | **Baseline comparison** | Every ML & forecasting score is benchmarked against a naïve reference |
 | **No swallowed errors** | 61 AST tests forbid bare `except Exception` in statistical engines (`statistical_attempt.py`) |
 | **Local execution boundary** | Custom Python runs in a separate process with a module allowlist and a 30 s limit. It is refused on the online version, which has several accounts |
-| **Generated code parity** | Exported Python executes in subprocess tests across 26 node types (max numeric drift `8.88e-16`); R generator is structurally validated |
+| **Generated code parity** | Exported Python embeds the app's own engine code: every analysis block is run in the app and in its script, then compared figure by figure. R is handwritten and compared on 22 cases; blocks R cannot match (Isolation Forest, t-SNE, GARCH, DBSCAN, simulation) say so in the script |
 
 ---
 

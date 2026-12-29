@@ -15,15 +15,11 @@ from typing import Any
 from app.core.code_generation.emitter import CodeBlock, r_literal
 from app.core.code_generation.r_nodes_analysis import (
     emit_classification,
-    emit_cluster,
     emit_correlation,
     emit_descriptive_categorical,
     emit_descriptive_numeric,
     emit_explainability,
-    emit_manifold,
-    emit_pca,
     emit_regression,
-    emit_vif,
 )
 from app.core.code_generation.r_nodes_base import (
     STATS,
@@ -34,13 +30,40 @@ from app.core.code_generation.r_nodes_base import (
     target_helper as _target,
 )
 from app.core.code_generation.r_nodes_econometrics import (
-    emit_causal,
     emit_cointegration,
-    emit_hypothesis,
     emit_multivariate_timeseries,
     emit_stationarity,
-    emit_survival,
     emit_timeseries,
+)
+from app.core.code_generation.r_nodes_effets import (
+    SEULEMENT_PYTHON,
+    emit_causal,
+    emit_chow,
+    emit_cluster,
+    emit_decomposition,
+    emit_survival,
+)
+from app.core.code_generation.r_nodes_modeles import (
+    emit_ca,
+    emit_compute,
+    emit_count,
+    emit_diagnostics,
+    emit_hierarchical,
+    emit_mca,
+    emit_panel,
+    emit_pca,
+    emit_quantile,
+    emit_vif,
+)
+from app.core.code_generation.r_nodes_tests import (
+    emit_anova,
+    emit_bootstrap,
+    emit_compare_means,
+    emit_equivalence,
+    emit_independence,
+    emit_normality,
+    emit_power,
+    emit_test_correlation,
 )
 from app.core.code_generation.r_nodes_prep import (
     emit_cleaning,
@@ -64,16 +87,25 @@ _HANDLERS = {
     "descriptiveCategorical": emit_descriptive_categorical,
     "correlation": emit_correlation, "correlations": emit_correlation,
     "vif": emit_vif,
-    "pca": emit_pca, "manifold": emit_manifold, "cluster": emit_cluster, "clustering": emit_cluster,
+    "pca": emit_pca, "cluster": emit_cluster, "clustering": emit_cluster,
     "regression": emit_regression, "classification": emit_classification, "model": emit_regression,
     "explainability": emit_explainability,
     "testStationarity": emit_stationarity, "stationarity": emit_stationarity,
     "timeseries_stationarity": emit_stationarity,
     "cointegration": emit_cointegration, "timeseries_cointegration": emit_cointegration,
-    "timeseries": emit_timeseries, "timeseries_forecast": emit_timeseries,
+    "timeseries": emit_timeseries,
     "multivariateTimeseries": emit_multivariate_timeseries,
     "timeseries_multivariate": emit_multivariate_timeseries,
-    "survival": emit_survival, "causal": emit_causal, "hypothesis": emit_hypothesis,
+    "survival": emit_survival, "causal": emit_causal, "hypothesis": emit_compare_means,
+    "testCompareMeans": emit_compare_means, "testCorrelation": emit_test_correlation,
+    "testIndependence": emit_independence, "testNormality": emit_normality, "testAnova": emit_anova,
+    "bootstrap": emit_bootstrap, "powerAnalysis": emit_power, "equivalenceTest": emit_equivalence,
+    "countModel": emit_count, "count_model": emit_count, "panel": emit_panel,
+    "regressionDiagnostics": emit_diagnostics, "regression_diagnostics": emit_diagnostics,
+    "quantileRegression": emit_quantile, "ca": emit_ca, "mca": emit_mca,
+    "hierarchicalClustering": emit_hierarchical, "computeVariable": emit_compute,
+    "granger": emit_multivariate_timeseries, "tsDecomposition": emit_decomposition, "chowTest": emit_chow,
+    "visualization": emit_chart, **SEULEMENT_PYTHON,
     "sql": emit_sql, "python": emit_r_code, "chart": emit_chart,
     "insights": emit_insights, "output": emit_output, "report": emit_output,
 }

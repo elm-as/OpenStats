@@ -19,6 +19,11 @@ hiddenimports += collect_submodules('app')
 # Fichiers de l'application qui ne sont pas du Python (jeux d'exemple) : PyInstaller
 # ne suit que les imports, sans cette ligne ils manquent dans la version installée.
 datas += collect_data_files('app')
+# Sources du moteur : le script exporté contient le code même des calculs, et la
+# version installée n'embarque sinon que des modules compilés.
+for _racine in ('app/core', 'app/api/v1/canvas/nodes', 'app/api/v1/analysis', 'app/services'):
+    for _source in (SPECDIR / _racine).rglob('*.py'):
+        datas.append((str(_source), str(Path('sources_moteur') / _source.parent.relative_to(SPECDIR))))
 tmp_ret = collect_all('duckdb')
 datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 

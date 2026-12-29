@@ -8,16 +8,19 @@ interface CodeViewerModalProps {
   title: string;
   pythonCode: string;
   rCode: string;
+  /** Raison affichée à la place du script quand il n'a pas pu être écrit. */
+  erreur?: string;
   onExportNotebook?: () => void;
 }
 
 export default function CodeViewerModal(props: CodeViewerModalProps) {
-  const { isOpen, onClose, title, pythonCode, rCode, onExportNotebook } = props;
+  const { isOpen, onClose, title, pythonCode, rCode, erreur, onExportNotebook } = props;
   const [language, setLanguage] = useState<'python' | 'r'>('python');
   const [copied, setCopied] = useState(false);
 
   if (!isOpen) return null;
 
+  // z-[110] : au-dessus du résultat d'un bloc (z-[100]), sinon la fenêtre s'ouvre derrière.
   const currentCode = language === 'python' ? pythonCode : rCode;
 
   const handleCopy = () => {
@@ -38,7 +41,7 @@ export default function CodeViewerModal(props: CodeViewerModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4 nodrag nopan nowheel">
+    <div className="fixed inset-0 z-[110] bg-black/75 flex items-center justify-center p-4 nodrag nopan nowheel">
       <div className="ui-panel w-full max-w-3xl overflow-hidden flex flex-col max-h-[85vh]">
         {/* En-tête */}
         <div
@@ -85,11 +88,11 @@ export default function CodeViewerModal(props: CodeViewerModalProps) {
                 <LogoLangage langage="notebook" /> Notebook (.ipynb)
               </button>
             )}
-            <button type="button" onClick={handleCopy} className="ui-btn text-xs">
+            <button type="button" onClick={handleCopy} disabled={!currentCode} className="ui-btn text-xs">
               {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
               {copied ? 'Copié' : 'Copier'}
             </button>
-            <button type="button" onClick={handleDownload} className="ui-btn ui-btn-primary text-xs">
+            <button type="button" onClick={handleDownload} disabled={!currentCode} className="ui-btn ui-btn-primary text-xs">
               <Download size={13} /> .{language === 'python' ? 'py' : 'R'}
             </button>
           </div>
@@ -100,7 +103,7 @@ export default function CodeViewerModal(props: CodeViewerModalProps) {
           className="flex-1 p-4 overflow-y-auto font-mono text-xs leading-relaxed ui-scroll"
           style={{ background: 'var(--ui-bg-sunken)', color: 'var(--ui-text)' }}
         >
-          <pre className="whitespace-pre-wrap">{currentCode}</pre>
+          <pre className="whitespace-pre-wrap">{currentCode || erreur || 'Écriture du script…'}</pre>
         </div>
 
         {/* Pied de page */}

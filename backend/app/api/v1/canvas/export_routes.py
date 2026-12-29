@@ -23,7 +23,15 @@ def export_canvas_code():
     edges = data.get("edges", [])
     language = (data.get("language") or "python").lower()
     dataset_name = data.get("dataset_name") or "dataset.csv"
-    lecture = dataset_manager.lecture_csv(data.get("dataset_id"))
+    lecture = dataset_manager.contexte_script(data.get("dataset_id"))
+    dataset_name = lecture["fichier"] or dataset_name
+    # Un Flux part toujours du fichier importé ; Auto et le mode rigoureux, de la version nettoyée.
+    lecture["modifie"] = lecture["modifie"] and (not edges or data.get("origin") == "methodology")
+    # Les types réglés dans Données décident des colonnes décrites.
+    nodes = [{**n, "data": {**(n.get("data") or {}), "_colonnes": lecture["colonnes"][n["type"]]}}
+             if n.get("type") in lecture["colonnes"] else n for n in nodes]
+    if language == "r":
+        nodes = [{**n, "data": {**(n.get("data") or {}), "_jeu": lecture["jeu"]}} for n in nodes]
     if isinstance(data.get("results"), dict):
         # Analyse automatique exécutée : le script reprend ses choix.
         from app.core.code_generation.reglages_execution import injecter_reglages
