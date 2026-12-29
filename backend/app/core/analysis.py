@@ -165,11 +165,14 @@ def compute_correlation_matrix(df: pd.DataFrame, method: str = "pearson", bootst
 
     significant = []
     cols = corr.columns.tolist()
-    n_sample = len(computed_on.dropna())
+    # Chaque coefficient porte sur les lignes complètes de sa paire : sa p-value aussi.
+    presents = computed_on.notna().to_numpy(dtype=float)
+    effectifs = presents.T @ presents
     for i in range(len(cols)):
         for j in range(i + 1, len(cols)):
             r = corr.iloc[i, j]
             if pd.notna(r):
+                n_sample = int(effectifs[i, j])
                 # Calcul de la p-value exacte du coefficient de corrélation
                 if n_sample > 2 and abs(r) < 1.0:
                     t_val = r * np.sqrt((n_sample - 2) / (1 - r ** 2))

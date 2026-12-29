@@ -26,6 +26,10 @@ from app.core.auto_pipeline.reporting import (
 logger = logging.getLogger(__name__)
 
 
+# Étapes qui décrivent le jeu tel qu'il est, avant le nettoyage propre à la modélisation.
+SUR_VALEURS_OBSERVEES = {"descriptive", "correlation", "vif"}
+
+
 def execute_recipe(
     df: pd.DataFrame,
     recipe: PipelineRecipe,
@@ -53,6 +57,9 @@ def execute_recipe(
 
     # DataFrame travaillé (peut être muté par cleaning/transforms)
     work_df = df.copy()
+    # Décrire les données, c'est décrire les valeurs observées : remplacer les
+    # manquantes par la médiane affaiblit les corrélations, et les autres écrans
+    # (Analyser, Flux, mode rigoureux) donneraient alors un autre chiffre.
 
     for step in recipe.steps:
         if step.optional and not execute_optional:
@@ -67,7 +74,7 @@ def execute_recipe(
         step_result: dict[str, Any] = {"label": step.label, "operation": step.operation}
 
         try:
-            output = _dispatch(step, work_df, results)
+            output = _dispatch(step, df if step.operation in SUR_VALEURS_OBSERVEES else work_df, results)
             # Mutation du df si cleaning ou transform a renvoyé un nouveau df
             if step.operation in ("clean", "transform") and isinstance(output, dict) and "df" in output:
                 work_df = output["df"]
