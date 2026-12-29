@@ -46,9 +46,27 @@ function estTableau(valeur: unknown): valeur is Record<string, unknown>[] {
   );
 }
 
+/**
+ * Déplie un tableau contenu dans une ligne : un quantile et ses coefficients
+ * donnent une ligne par coefficient, avec le quantile répété.
+ */
+function deplier(lignes: Record<string, unknown>[]): Record<string, unknown>[] {
+  return lignes.flatMap(ligne => {
+    const imbrique = Object.entries(ligne).find(([, v]) => estTableau(v));
+    if (!imbrique) return [ligne];
+    const [cle, sousLignes] = imbrique as [string, Record<string, unknown>[]];
+    const { [cle]: _retire, ...reste } = ligne;
+    return sousLignes.map(sousLigne => ({ ...reste, ...sousLigne }));
+  });
+}
+
 function formater(valeur: unknown): string {
   if (typeof valeur === 'boolean') return valeur ? 'oui' : 'non';
   if (valeur === null || valeur === undefined) return '–';
+  if (Array.isArray(valeur)) return valeur.map(formater).join(', ');
+  if (typeof valeur === 'object') {
+    return Object.entries(valeur).map(([cle, v]) => `${cle} : ${formater(v)}`).join(', ');
+  }
   return String(valeur);
 }
 
@@ -89,8 +107,9 @@ export const AnalyticResultView = ({
       </Section>
 
       {tableaux.map(([cle, lignes]) => {
-        const entetes = Object.keys((lignes as Record<string, unknown>[])[0]);
-        const rangees = (lignes as Record<string, unknown>[]).map(ligne =>
+        const depliees = deplier(lignes as Record<string, unknown>[]);
+        const entetes = Object.keys(depliees[0]);
+        const rangees = depliees.map(ligne =>
           entetes.map(e => formater(ligne[e]))
         );
         return (

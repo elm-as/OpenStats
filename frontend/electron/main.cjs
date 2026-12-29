@@ -10,6 +10,7 @@ const http = require('http');
 const fs = require('fs');
 const crypto = require('crypto');
 const { buildDesktopMenu } = require('./desktopMenu.cjs');
+const { garderSurApplication } = require('./navigationFenetre.cjs');
 
 let mainWindow = null;
 let splashWindow = null;
@@ -238,6 +239,7 @@ function createMainWindow(port) {
   const pageLocale = path.join(__dirname, '../dist/index.html');
 
   if (isPackaged) {
+    garderSurApplication(mainWindow.webContents, pageLocale);
     mainWindow.loadFile(pageLocale);
   } else {
     const devUrl = process.env.VITE_DEV_SERVER_URL || 'http://localhost:3000';

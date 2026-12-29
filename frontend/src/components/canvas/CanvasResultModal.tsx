@@ -1,6 +1,7 @@
 import React from 'react';
 import { X, BarChart2, AlertCircle, FileCode, Zap, Info } from 'lucide-react';
 import CodeViewerModal from './CodeViewerModal';
+import ErrorBoundary from '../ui/ErrorBoundary';
 import { fetchPythonAndRCode } from './canvasCodeExport';
 import { Badge, RenderJson, Section, getNodeLabel } from './results/ResultAtoms';
 import {
@@ -39,6 +40,21 @@ import {
   SimulationResultView,
   ScriptAndCustomResultView,
 } from './results/CustomScriptResultView';
+
+/** Un résultat impossible à afficher ne doit emporter ni les autres, ni l'application. */
+function Protege({ children }: { children: React.ReactNode }) {
+  return (
+    <ErrorBoundary
+      fallback={() => (
+        <p role="alert" className="ui-panel p-4 text-sm">
+          Ce résultat ne peut pas être affiché. Le calcul est terminé : les autres blocs restent utilisables.
+        </p>
+      )}
+    >
+      {children}
+    </ErrorBoundary>
+  );
+}
 
 interface CanvasResultModalProps {
   isOpen: boolean;
@@ -189,14 +205,14 @@ export default function CanvasResultModal(props: CanvasResultModalProps) {
                   <div className="w-1.5 h-5 bg-accent-500 rounded-full" />
                   <h3 className="text-sm font-bold text-strong">{title}</h3>
                 </div>
-                {renderNodeResult(type, r.result)}
+                <Protege>{renderNodeResult(type, r.result)}</Protege>
               </div>
             );
           })}
         </div>
       );
     }
-    return renderNodeResult(nodeType, resultData);
+    return <Protege key={nodeTitle}>{renderNodeResult(nodeType, resultData)}</Protege>;
   };
 
   const renderInsightsBlock = () => {

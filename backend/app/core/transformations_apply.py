@@ -193,6 +193,12 @@ def apply_transforms_to_df(
             logs.append({"column": col, "transform": key, "error": f"Transformation '{key}' inconnue"})
             continue
 
+        if not (pd.api.types.is_numeric_dtype(df_out[col]) or pd.api.types.is_datetime64_any_dtype(df_out[col])):
+            # Sans ce contrôle, pandas répond avec toutes les valeurs de la colonne mises bout à bout.
+            logs.append({"column": col, "transform": key, "label": info["label"], "success": False,
+                         "error": "cette colonne contient du texte, il faut des nombres"})
+            continue
+
         try:
             original_stats = {
                 "mean": _safe_float(df_out[col].mean()),
@@ -232,7 +238,8 @@ def apply_transforms_to_df(
             logs.append({
                 "column": col,
                 "transform": key,
-                "error": str(e),
+                "label": info["label"],
+                "error": str(e)[:200],
                 "success": False,
             })
 

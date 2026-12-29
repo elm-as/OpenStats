@@ -137,9 +137,11 @@ def execute_transform(data, dataset_id):
 
         new_dataset_id = dataset_manager.ingerer_derive(df_result, dataset_id, f"Transformed_{dataset_id}")
 
+        reussies = sum(1 for log in logs if log.get("success"))
+        echecs = len(logs) - reussies
         return {
             "status": "success",
-            "message": f"{len(logs)} transformation(s) appliquée(s)",
+            "message": f"{reussies} transformation(s) appliquée(s)" + (f", {echecs} en échec" if echecs else ""),
             "dataset_id": new_dataset_id,
             "result": _sanitize({"logs": logs, "shape": {"rows": df_result.shape[0], "columns": df_result.shape[1]}}),
         }
