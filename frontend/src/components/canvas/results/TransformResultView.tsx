@@ -3,6 +3,7 @@ import {
   Zap,
   Info,
   CheckCircle2,
+  XCircle,
   Database,
   Layers,
 } from 'lucide-react';
@@ -50,6 +51,23 @@ export const InsightsResultView = ({ resultData }: { resultData: any }) => {
     </Section>
   );
 };
+
+interface JournalTransformation {
+  column: string;
+  new_column?: string;
+  transform: string;
+  label?: string;
+  error?: string;
+  success: boolean;
+}
+
+/** Une ligne du journal en français : « revenu : Logarithme (revenu_log) ». */
+function phraseTransformation(log: JournalTransformation | string): string {
+  if (typeof log === 'string') return log;
+  const nom = `${log.column} : ${log.label || log.transform}`;
+  if (!log.success) return `${nom}, échec${log.error ? ` (${log.error})` : ''}`;
+  return log.new_column && log.new_column !== log.column ? `${nom} (${log.new_column})` : nom;
+}
 
 export const TransformResultView = ({ resultData }: { resultData: any }) => {
   if (Array.isArray(resultData)) {
@@ -110,13 +128,17 @@ export const TransformResultView = ({ resultData }: { resultData: any }) => {
         />
       </div>
       <div className="space-y-1.5">
-        {logs.map((log: string, idx: number) => (
+        {logs.map((log: JournalTransformation | string, idx: number) => (
           <div
             key={idx}
             className="bg-surface-800/30 p-2.5 rounded-lg text-xs text-default flex items-center gap-2 border border-white/[0.03]"
           >
-            <CheckCircle2 size={12} className="text-emerald-400 shrink-0" />
-            {log}
+            {typeof log !== 'string' && !log.success ? (
+              <XCircle size={12} className="text-red-400 shrink-0" aria-hidden="true" />
+            ) : (
+              <CheckCircle2 size={12} className="text-emerald-400 shrink-0" aria-hidden="true" />
+            )}
+            {phraseTransformation(log)}
           </div>
         ))}
       </div>

@@ -1,6 +1,7 @@
 import { Component } from 'react';
 import type { ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
+import { retourAccueil } from '../../lib/accueil';
 
 interface Props {
   children: ReactNode;
@@ -8,6 +9,8 @@ interface Props {
   fallback?: (err: Error, reset: () => void) => ReactNode;
   /** Callback optionnel de journalisation. */
   onError?: (err: Error, info: ErrorInfo) => void;
+  /** L'erreur s'efface quand cette valeur change (par exemple en changeant de page). */
+  resetKey?: string;
 }
 
 interface State {
@@ -29,6 +32,10 @@ export default class ErrorBoundary extends Component<Props, State> {
     // eslint-disable-next-line no-console
     console.error('[ErrorBoundary]', error, info);
     this.props.onError?.(error, info);
+  }
+
+  componentDidUpdate(avant: Props) {
+    if (this.state.error && avant.resetKey !== this.props.resetKey) this.reset();
   }
 
   reset = () => this.setState({ error: null });
@@ -81,10 +88,10 @@ export default class ErrorBoundary extends Component<Props, State> {
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
               Réessayer
             </button>
-            <a href="/" className="ui-btn ui-focusable">
+            <button type="button" onClick={retourAccueil} className="ui-btn ui-focusable">
               <Home className="w-3.5 h-3.5" aria-hidden="true" />
               Accueil
-            </a>
+            </button>
           </div>
         </div>
       </div>

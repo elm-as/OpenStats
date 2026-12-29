@@ -1,3 +1,4 @@
+import { retourAccueil } from './accueil';
 import { getAuthToken, setAuthToken } from './apiBase';
 
 /** Version en ligne : visite libre, compte demandé pour agir. Le desktop et le dev local restent sans compte. */
@@ -10,5 +11,5 @@ export function isLoggedIn(): boolean {
 /** Efface le jeton et revient à l'accueil, que l'on peut visiter sans compte. */
 export function logout(): void {
   setAuthToken(null);
-  if (typeof window !== 'undefined') window.location.assign('/');
+  if (typeof window !== 'undefined') retourAccueil();
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
+import ErrorBoundary from '../ui/ErrorBoundary';
 import TitleBar from './TitleBar';
 import ActivityBar from './ActivityBar';
 import { WORKBENCH_MODULES } from './navigation';
@@ -37,6 +38,7 @@ function readStored<T extends string>(key: string, allowed: readonly T[], fallba
  */
 export default function AppShell() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const dispatch = useDispatch();
   const workspace = useWorkspace();
   const pinnedCount = useSelector((state: RootState) => state.pinnedNotes.items.length);
@@ -253,7 +255,9 @@ export default function AppShell() {
             className="flex-1 min-w-0 flex flex-col overflow-hidden relative"
             style={{ background: 'var(--ui-bg-app)' }}
           >
-            <Outlet />
+            <ErrorBoundary resetKey={pathname}>
+              <Outlet />
+            </ErrorBoundary>
           </main>
         </div>
 
